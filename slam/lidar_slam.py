@@ -180,6 +180,7 @@ class ScanRecorder:
 class ReplayScanSource:
     def __init__(self, path: str, speed: float = 1.0):
         d = np.load(path)
+        # Gonna configurate them according to original data.
         self._a, self._r = d["angles"], d["dists"]
         self._off, self._ts = d["offsets"], d["timestamps"]
         self._i, self._speed = 0, max(speed, 1e-3)
