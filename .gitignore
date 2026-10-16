@@ -1,2 +1,3 @@
 /datasets/*
 /slam_out/*
+*.pt

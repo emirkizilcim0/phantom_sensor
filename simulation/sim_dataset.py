@@ -15,12 +15,6 @@ Returned arrays (grid = cells per side, cell = crop_m / grid):
 Works without S3DIS via demo_pool() (the simulator's small two-room world), so the whole chain can be tested.
 """
 
-#
-# NEEDS "lidar_sim.py". 
-# MAYBE WE DO NOT NEED SIMULATED DATASETS.
-# THIS FILE IS NOT USED IN THE CURRENT PIPELINE.
-#
-
 from __future__ import annotations
 
 import heapq
@@ -30,8 +24,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from csi_sim import CsiSimConfig, make_human_traj, segment_clear, simulate_link_window
-from s3dis_maps import AreaMap, erode
+from .csi_sim import CsiSimConfig, make_human_traj, segment_clear, simulate_link_window
+from .s3dis_maps import AreaMap, erode
 
 try:
     import torch
@@ -73,18 +67,21 @@ class AreaPool:
 
 
 def demo_pool() -> AreaPool:
-    """The two-room demo world from lidar_sim as an AreaMap (no S3DIS needed)."""
-    from lidar_sim import make_demo_scene
-    world, _ = make_demo_scene()
-    occ = world.occ
-    n = occ.shape[0]
+    """Build a small two-room map for smoke tests and example training."""
+    res, size = 0.1, 200
+    occ = np.zeros((size, size), dtype=bool)
+    occ[[0, -1], :] = True
+    occ[:, [0, -1]] = True
+    divider = size // 2
+    occ[1:-1, divider - 1:divider + 1] = True
+    door_half_width = int(1.0 / res)
+    occ[size // 2 - door_half_width:size // 2 + door_half_width, divider - 1:divider + 1] = False
     floor = ~occ
-    floor[:3, :] = floor[-3:, :] = False
-    floor[:, :3] = floor[:, -3:] = False
-    zone = np.zeros(occ.shape, np.int16)
-    zone[floor] = 1
-    zone[:, n // 2:][floor[:, n // 2:]] = 2
-    return AreaPool([AreaMap(occ, occ.copy(), floor, zone, world.resolution_m, (0.0, 0.0), ["left", "right"])])
+    zone = np.zeros((size, size), dtype=np.int16)
+    zone[:, :divider][floor[:, :divider]] = 1
+    zone[:, divider:][floor[:, divider:]] = 2
+    area = AreaMap(occ, occ.copy(), floor, zone, res, (0.0, 0.0), ["left", "right"])
+    return AreaPool([area])
 
 
 # ------------------------------------------------------------------ small geometry helpers
@@ -166,6 +163,8 @@ class SceneSampler:
     def sample(self, rng: np.random.Generator) -> Dict[str, np.ndarray]:
         cfg, g = self.cfg, self.cfg.grid
         am, n, r0, c0, free = self._pick_crop(rng)
+        if g <= 0 or n % g:
+            raise ValueError(f"crop cells ({n}) must be divisible by the model grid ({g})")
         res = am.res
         occ, wall, floor, zone = (_crop(a, r0, c0, n) for a in (am.occ, am.wall, am.floor, am.zone))
         cell_m = cfg.crop_m / g
