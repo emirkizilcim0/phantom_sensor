@@ -13,10 +13,6 @@ Usage:
     python simulation/generate_lidar_simulation.py --map datasets/maps/Area_1.npz --out datasets/lidar_scans/area1_scans.npz
 """
 
-#
-# CONVERSION IS DONE HERE.
-# DECIDING IF IT IS GOING TO BE REDUCED LIKE THAT OR NOT.
-#
 
 from __future__ import annotations
 

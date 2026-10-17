@@ -103,7 +103,7 @@ if torch is not None:
             self.encoder = CSISignalExtractor(in_channels=in_channels, feature_dim=feature_dim)
             self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(feature_dim, n_classes))
 
-        def forward(self, x: "torch.Tensor") -> "torch.Tensor":
+        def forward(self, x: "torch.Tensor") -> "torch.Tensor": # type: ignore
             return self.head(self.encoder(x))                      # [B, 1, 52, T] -> [B, n_classes]
 
     @torch.no_grad()
@@ -116,11 +116,11 @@ if torch is not None:
             ys.append(np.asarray(y))
         return np.concatenate(probs), np.concatenate(ys)
 
-    def save_checkpoint(path: str, model: "nn.Module", config: Dict, threshold: float) -> None:
+    def save_checkpoint(path: str, model: "nn.Module", config: Dict, threshold: float) -> None: # type: ignore
         """config must hold plain python types only (lists/floats/str) so torch.load(weights_only=True) works."""
         torch.save({"model": model.state_dict(), "config": config, "threshold": float(threshold)}, path)
 
-    def load_checkpoint(path: str, device) -> Tuple["nn.Module", Dict, float]:
+    def load_checkpoint(path: str, device) -> Tuple["nn.Module", Dict, float]:  # type: ignore
         ck = torch.load(path, map_location=device)
         cfg = ck["config"]
         model = HumanDetector(cfg["n_classes"], 1).to(device)
@@ -128,7 +128,7 @@ if torch is not None:
         model.eval()
         return model, cfg, float(ck["threshold"])
 
-    def transfer_encoder(dst_encoder: "nn.Module", ckpt_path: str, device="cpu"):
+    def transfer_encoder(dst_encoder: "nn.Module", ckpt_path: str, device="cpu"):  # type: ignore
         """
         Copy the trained CSI encoder weights into another CSISignalExtractor, e.g. LocalizationNet().csi_enc.
         Tensors whose shape differs (the first conv: this model has 1 input channel, LocalizationNet uses 2) stay
