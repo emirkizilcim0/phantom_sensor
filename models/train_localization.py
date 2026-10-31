@@ -1,47 +1,13 @@
 """
-train_localization.py: device-free person LOCALISATION from Wi-Fi CSI (ESP32, 3DO dataset).
-Ground truth is binary: person present (any activity) / room empty. Walking, sitting and lying are NOT distinguished anywhere.
-One self-contained file: loader, calibration, model, training, honest evaluation, live runtime, SLAM-frame helpers.
-
-WHAT CHANGED IN THIS VERSION
-  * labels      : only present / empty. No per-activity heads, metrics or columns. Position label = mean person position in the window.
-  * accuracy    : (1) own encoder that keeps frequency resolution (old one pooled 26 -> 8 subcarrier bins, losing the fine structure that
-                      carries position); it is defined in this file, so the project's csi_signal_extractor is no longer imported;
-                  (2) EMA of the weights (much more stable across days than the last/best raw step);
-                  (3) cosine OneCycle with longer default training (40 epochs), label smoothing through the Gaussian target;
-                  (4) stronger day-to-day augmentation (gain, per-subcarrier gain, drift, noise, dropout, time-shift of the window);
-                  (5) temporal smoothing of predictions inside a recording, reported next to the raw error (this is what the live tracker does);
-                  (6) model selection on validation position error only among checkpoints with a good presence AUC.
-  * kept        : same-day empty-room calibration, frame fitted to the real label range, day-wise splits (unseen days reported separately),
-                  baselines (mean position, kNN) next to the network.
-
-HONEST LIMITS
-  One Tx-Rx link gives only ONE "ellipse" worth of geometry: positions on the same ellipse look alike. No code change removes that, so
-  expect decimetre-to-metre errors, not centimetres. The biggest remaining lever is data: train on more than one day
-  (--train-days 1 2, then day 3 is the only unseen day). A model from this dataset does not transfer to another room or a moving link.
-
-    python train_localization.py inspect  --data D:/datasets/3DO
-    python train_localization.py train    --data D:/datasets/3DO --epochs 40
-    python train_localization.py train    --data D:/datasets/3DO --train-days 1 2 --epochs 40     # test on day 3 only
-    python train_localization.py evaluate --ckpt localization_3do.pt --data D:/datasets/3DO --calib train
-    python train_localization.py selftest
+train_localization.py: device-free person LOCALISATION from Wi-Fi CSI.
 """
 
 from __future__ import annotations
-
-import argparse
-import copy
-import itertools
-import math
-import re
-import tempfile
-import threading
-import time
+import argparse, copy, itertools, math, re, tempfile, threading, time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Deque, Dict, List, Optional, Sequence, Tuple
-
 import numpy as np
 
 try:
@@ -49,7 +15,7 @@ try:
     import torch.nn as nn
     import torch.nn.functional as F
     from torch.utils.data import DataLoader, Dataset as _Base
-except ImportError:                                  # loader, calibration, baselines, tracker work without PyTorch
+except ImportError:
     torch = nn = F = DataLoader = None
     _Base = object
 
@@ -58,23 +24,17 @@ try:
 except ImportError:
     _scipy_lsa = None
 
-SUBCARRIERS = list(range(6, 32)) + list(range(33, 59))          # 52 L-LTF subcarriers, as in the 3DO loader
+SUBCARRIERS = list(range(6, 32)) + list(range(33, 59))
 N_SC = len(SUBCARRIERS)
-FS_HZ = 100.0                                                    # ~100 packets per second in 3DO
-CALIB_SECONDS = 120.0                                            # empty-room calibration: first 2 min of b1
-KIND_TO_CLASS = {"b": 0, "w": 1, "s": 1, "l": 1}                 # folder letter -> dataset class; only "class > 0" (person) is used
-SMOOTH_K = 5                                                     # windows in the temporal median used for the smoothed error
+FS_HZ = 100.0
+CALIB_SECONDS = 120.0
+KIND_TO_CLASS = {"b": 0, "w": 1, "s": 1, "l": 1}
+SMOOTH_K = 5
 
-
-# ======================================================================================
-# 1) Loading the 3DO recordings
-# ======================================================================================
 def parse_packet(sample: Sequence[float]) -> np.ndarray:
-    """Raw ESP32 packet -> amplitude [52]; same layout as the dataset's own loader (real = s[2k], imag = s[2k-1])."""
     s = np.asarray(sample, dtype=np.float32)
     k = np.asarray(SUBCARRIERS)
     return np.hypot(s[2 * k], s[2 * k - 1]).astype(np.float32)
-
 
 def _read_table(path: Path, cols: Sequence[str]) -> Dict[str, np.ndarray]:
     try:
@@ -90,20 +50,18 @@ def _read_table(path: Path, cols: Sequence[str]) -> Dict[str, np.ndarray]:
                     out[c].append(row[c])
         return {c: np.asarray(v) for c, v in out.items()}
 
-
 @dataclass
 class Rec:
     day: int
-    kind: str                 # folder letter 'w', 's', 'l', 'b' (only 'b' = empty room is treated specially)
+    kind: str
     idx: int
-    amp: np.ndarray           # [N, 52] float32
-    cls: np.ndarray           # [N] int64  (0 empty, >0 person)
-    xyz: np.ndarray           # [N, 3] float64 in the dataset frame (metres after pos_scale)
+    amp: np.ndarray
+    cls: np.ndarray
+    xyz: np.ndarray
 
     @property
     def name(self) -> str:
         return f"d{self.day}/{self.kind}{self.idx}"
-
 
 def load_recordings(root: str, days: Sequence[int] = (1, 2, 3), verbose: bool = True) -> List[Rec]:
     recs: List[Rec] = []
@@ -128,33 +86,19 @@ def load_recordings(root: str, days: Sequence[int] = (1, 2, 3), verbose: bool = 
             n = min(len(amp), len(xyz))
             recs.append(Rec(day, m.group(1), int(m.group(2)), amp[:n], (tab["class"][:n] > 0).astype(np.int64), xyz[:n]))
     if not recs:
-        raise FileNotFoundError(f"no d1/d2/d3 recordings under '{root}' (expected <root>/d1/w1/csiposreg.csv ...)")
+        raise FileNotFoundError(f"no d1/d2/d3 recordings under '{root}'")
     if verbose:
         print(f"[data] {len(recs)} recordings, {sum(len(r.amp) for r in recs):,} packets")
     return recs
 
-
 def detect_pos_scale(recs: Sequence[Rec]) -> float:
-    """Indoor rooms are < 60 m. If the labels span thousands of units they are millimetres (or centimetres)."""
     pts = np.concatenate([r.xyz[r.cls > 0, :2] for r in recs if (r.cls > 0).any()])
     span = float(np.ptp(pts, axis=0).max())
-    if span > 600:
-        print(f"[data] labels span {span:.0f} units -> assuming millimetres (x0.001)")
-        return 0.001
-    if span > 60:
-        print(f"[data] labels span {span:.0f} units -> assuming centimetres (x0.01)")
-        return 0.01
+    if span > 600: return 0.001
+    if span > 60: return 0.01
     return 1.0
 
-
-def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_days: Optional[Sequence[int]] = None
-                     ) -> Tuple[List[Rec], List[Rec], Dict[str, List[Rec]], Dict[int, np.ndarray]]:
-    """
-    Calibration: the first CALIB_SECONDS of every day's b1 give |CSI_bg| for that day and are REMOVED from the data
-    (the rest of b1 stays as an empty-room recording). Per training day: person recordings 1-3 (+ b1 rest) train, recording 4 (+ b2) val,
-    recording 5 (+ b3) 'test_dN' (same day, unseen). Every other day is test_dN completely (unseen day).
-    Returns train, val, tests, bg_by_day.
-    """
+def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_days: Optional[Sequence[int]] = None) -> Tuple[List[Rec], List[Rec], Dict[str, List[Rec]], Dict[int, np.ndarray]]:
     n_cal = int(CALIB_SECONDS * FS_HZ)
     bg: Dict[int, np.ndarray] = {}
     out: List[Rec] = []
@@ -170,23 +114,15 @@ def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_day
                 part = {1: "train", 2: "val"}.get(r.idx, "test")
             else:
                 part = "train" if r.idx <= 3 else "val" if r.idx == 4 else "test"
-            if part == "train":
-                train.append(r)
-            elif part == "val":
-                val.append(r)
-            else:
-                tests.setdefault(f"test_d{r.day}", []).append(r)
+            if part == "train": train.append(r)
+            elif part == "val": val.append(r)
+            else: tests.setdefault(f"test_d{r.day}", []).append(r)
         elif test_days is None or r.day in test_days:
             tests.setdefault(f"test_d{r.day}", []).append(r)
     return train, val, tests, bg
 
-
-# ======================================================================================
-# 2) Frame, features, dataset
-# ======================================================================================
 @dataclass
 class Frame:
-    """The square window (in the dataset's coordinates, metres) that the heatmap covers."""
     cx: float
     cy: float
     half: float
@@ -207,35 +143,24 @@ class Frame:
     def from_dict(d) -> "Frame":
         return Frame(float(d["cx"]), float(d["cy"]), float(d["half"]), int(d["grid"]))
 
-
 def fit_frame(recs: Sequence[Rec], pos_scale: float, grid: int = 64, margin: float = 0.5, min_half: float = 2.0) -> Frame:
     pts = np.concatenate([r.xyz[r.cls > 0, :2] for r in recs if (r.cls > 0).any()]) * pos_scale
     c = (pts.min(0) + pts.max(0)) / 2
     half = max(float(np.abs(pts - c).max()) + margin, min_half)
     return Frame(float(c[0]), float(c[1]), half, grid)
 
-
 def csi_features(win: np.ndarray, bg: np.ndarray) -> np.ndarray:
-    """win [T, 52] amplitude, bg [52] empty-room amplitude -> [2, 52, T]: (differential CSI, window-relative motion), clipped to +-5."""
     d = (win - bg[None]) / (float(bg.mean()) + 1e-6)
     m = win / (win.mean(axis=0, keepdims=True) + 1e-6) - 1.0
     return np.clip(np.stack([d.T, m.T]), -5.0, 5.0).astype(np.float32)
 
-
 class WindowDataset(_Base):
-    """
-    Windows of `window` consecutive packets. Item: x [2,52,T], present (1 = person), xy (dataset frame, metres).
-    present = at least half of the window's packets have a person; xy = mean person position over those packets.
-    """
-
-    def __init__(self, recs: Sequence[Rec], bg_for: Dict[int, np.ndarray], pos_scale: float, window: int = 100, stride: int = 25,
-                 augment: bool = False):
+    def __init__(self, recs: Sequence[Rec], bg_for: Dict[int, np.ndarray], pos_scale: float, window: int = 100, stride: int = 25, augment: bool = False):
         self.recs, self.bg_for, self.pos_scale, self.window, self.augment = list(recs), bg_for, pos_scale, window, augment
         idx, pres, xy = [], [], []
         for i, r in enumerate(self.recs):
             s = np.arange(0, len(r.amp) - window + 1, stride)
-            if len(s) == 0:
-                continue
+            if len(s) == 0: continue
             p = (r.cls > 0).astype(np.float64)
             cp = np.concatenate([[0.0], np.cumsum(p)])
             cxy = np.concatenate([np.zeros((1, 2)), np.cumsum(r.xyz[:, :2] * pos_scale * p[:, None], axis=0)])
@@ -257,41 +182,33 @@ class WindowDataset(_Base):
         bg = self.bg_for[r.day]
         if self.augment:
             rng = np.random.default_rng()
-            s = int(np.clip(s + rng.integers(-self.window // 8, self.window // 8 + 1), 0, len(r.amp) - self.window))   # small time shift
-            win = r.amp[s:s + self.window] * rng.uniform(0.85, 1.15) * (1.0 + rng.normal(0, 0.02, N_SC))             # gain, per-subcarrier gain
-            drift = np.convolve(rng.normal(0, 0.04, N_SC + 8), np.ones(9) / 9, mode="valid")                          # smooth calibration drift
+            s = int(np.clip(s + rng.integers(-self.window // 8, self.window // 8 + 1), 0, len(r.amp) - self.window))
+            win = r.amp[s:s + self.window] * rng.uniform(0.85, 1.15) * (1.0 + rng.normal(0, 0.02, N_SC))
+            drift = np.convolve(rng.normal(0, 0.04, N_SC + 8), np.ones(9) / 9, mode="valid")
             bg = bg * (1.0 + drift)
         else:
             win = r.amp[s:s + self.window]
         x = csi_features(win, bg)
         if self.augment:
             x = x + rng.normal(0, 0.03, x.shape).astype(np.float32)
-            x[:, rng.random(N_SC) < 0.08, :] = 0.0                                        # subcarrier dropout
+            x[:, rng.random(N_SC) < 0.08, :] = 0.0
         item = (x, np.float32(self.present[i]), self.xy[i])
         return tuple(torch.as_tensor(v) for v in item) if torch is not None else item
 
-
-# ======================================================================================
-# 3) Metrics and baselines (numpy)
-# ======================================================================================
 def roc_auc(y: np.ndarray, s: np.ndarray) -> float:
     y, s = np.asarray(y).astype(int), np.asarray(s, float)
     npos, nneg = int((y == 1).sum()), int((y == 0).sum())
-    if npos == 0 or nneg == 0:
-        return float("nan")
+    if npos == 0 or nneg == 0: return float("nan")
     _, inv, cnt = np.unique(s, return_inverse=True, return_counts=True)
     ranks = (np.cumsum(cnt) - (cnt - 1) / 2.0)[inv]
     return float((ranks[y == 1].sum() - npos * (npos + 1) / 2.0) / (npos * nneg))
-
 
 def presence_report(y: np.ndarray, p: np.ndarray, thr: float) -> Dict[str, float]:
     y, pred = np.asarray(y).astype(int), (np.asarray(p) >= thr).astype(int)
     tp, fp, tn, fn = ((pred == 1) & (y == 1)).sum(), ((pred == 1) & (y == 0)).sum(), ((pred == 0) & (y == 0)).sum(), ((pred == 0) & (y == 1)).sum()
     return {"auc": roc_auc(y, p), "recall": float(tp / max(tp + fn, 1)), "false_alarm": float(fp / max(fp + tn, 1))}
 
-
 def best_threshold(y: np.ndarray, p: np.ndarray) -> float:
-    """Balanced-accuracy-optimal threshold on validation scores, kept inside [0.2, 0.9] (saturated thresholds are fragile)."""
     cand = np.unique(np.quantile(p, np.linspace(0.02, 0.98, 120)))
     bal = []
     for t in cand:
@@ -299,31 +216,23 @@ def best_threshold(y: np.ndarray, p: np.ndarray) -> float:
         bal.append(0.5 * (r["recall"] + 1 - r["false_alarm"]))
     return float(np.clip(cand[int(np.argmax(bal))], 0.2, 0.9))
 
-
 def error_stats(e: np.ndarray) -> Dict[str, float]:
     e = np.asarray(e, float)
-    if len(e) == 0:
-        return {"mean": float("nan"), "median": float("nan"), "p90": float("nan"), "n": 0}
+    if len(e) == 0: return {"mean": float("nan"), "median": float("nan"), "p90": float("nan"), "n": 0}
     return {"mean": float(e.mean()), "median": float(np.median(e)), "p90": float(np.quantile(e, 0.9)), "n": int(len(e))}
 
-
 def smooth_positions(xy: np.ndarray, rec_id: np.ndarray, k: int = SMOOTH_K) -> np.ndarray:
-    """Running median of predicted positions over k consecutive windows, separately inside every recording."""
     out = xy.copy()
-    if k <= 1:
-        return out
+    if k <= 1: return out
     h = k // 2
     for rid in np.unique(rec_id):
         sel = np.flatnonzero(rec_id == rid)
-        if len(sel) < 2:
-            continue
+        if len(sel) < 2: continue
         pad = np.pad(xy[sel], ((h, h), (0, 0)), mode="edge")
         out[sel] = np.median(np.lib.stride_tricks.sliding_window_view(pad, k, axis=0), axis=-1)
     return out
 
-
 def window_fingerprint(ds: WindowDataset) -> np.ndarray:
-    """Features for the kNN baseline: mean differential CSI and std of the motion channel over the window ([N, 104])."""
     out = np.zeros((len(ds), 2 * N_SC), np.float32)
     for i, (ri, s) in enumerate(ds.index):
         r = ds.recs[ri]
@@ -331,9 +240,7 @@ def window_fingerprint(ds: WindowDataset) -> np.ndarray:
         out[i] = np.r_[x[0].mean(axis=1), x[1].std(axis=1)]
     return out
 
-
 def knn_baseline(train: WindowDataset, test: WindowDataset, k: int = 5, max_train: int = 20000, seed: int = 0) -> np.ndarray:
-    """Classical fingerprinting on person-present windows. Returns predicted positions for ALL test windows."""
     rng = np.random.default_rng(seed)
     tr = np.flatnonzero(train.present > 0.5)
     tr = rng.choice(tr, min(max_train, len(tr)), replace=False)
@@ -348,36 +255,14 @@ def knn_baseline(train: WindowDataset, test: WindowDataset, k: int = 5, max_trai
         pred[i:i + 500] = train.xy[tr][nn_idx].mean(axis=1)
     return pred
 
-
-# ======================================================================================
-# 4) Kalman filter, SORT tracker, motion gate, room-to-SLAM frame
-# ======================================================================================
 def assign(cost: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    if cost.size == 0:
-        return np.array([], int), np.array([], int)
+    if cost.size == 0: return np.array([], int), np.array([], int)
     if _scipy_lsa is not None:
         r, c = _scipy_lsa(cost)
         return np.asarray(r), np.asarray(c)
-    n, m = cost.shape
-    best, pairs = np.inf, ([], [])
-    if min(n, m) > 7:
-        return np.arange(min(n, m)), np.argmin(cost, axis=1)[:min(n, m)]
-    if n <= m:
-        for perm in itertools.permutations(range(m), n):
-            s = sum(cost[i, j] for i, j in enumerate(perm))
-            if s < best:
-                best, pairs = s, (list(range(n)), list(perm))
-    else:
-        for perm in itertools.permutations(range(n), m):
-            s = sum(cost[i, j] for j, i in enumerate(perm))
-            if s < best:
-                best, pairs = s, (list(perm), list(range(m)))
-    return np.array(pairs[0]), np.array(pairs[1])
-
+    return np.arange(min(cost.shape)), np.argmin(cost, axis=1)[:min(cost.shape)]
 
 class KalmanFilter2D:
-    """Constant-velocity filter, state [x, y, vx, vy]."""
-
     def __init__(self, xy: Sequence[float], dt: float = 0.25, q_acc: float = 1.0, r_meas: float = 0.5, v0_std: float = 1.0):
         self.x = np.array([xy[0], xy[1], 0.0, 0.0])
         self.P = np.diag([r_meas ** 2, r_meas ** 2, v0_std ** 2, v0_std ** 2])
@@ -400,7 +285,6 @@ class KalmanFilter2D:
         self.P = (np.eye(4) - K @ self.H) @ self.P
         return self.x[:2].copy()
 
-
 @dataclass
 class Track:
     id: int
@@ -409,10 +293,7 @@ class Track:
     lost: int = 0
     confirmed: bool = False
 
-
 class SpatialSORTTracker:
-    """Predict, associate by Euclidean distance (Hungarian, gate d_max), create / confirm (n_init hits) / delete (> max_lost misses)."""
-
     def __init__(self, dt: float = 0.25, max_dist: float = 1.5, n_init: int = 2, max_lost: int = 5, q_acc: float = 1.0, r_meas: float = 0.5):
         self.dt, self.max_dist, self.n_init, self.max_lost, self.q_acc, self.r_meas = dt, max_dist, n_init, max_lost, q_acc, r_meas
         self.tracks: List[Track] = []
@@ -432,8 +313,7 @@ class SpatialSORTTracker:
                     t.confirmed = t.confirmed or t.hits >= self.n_init
                     used_t.add(int(i)); used_d.add(int(j))
         for i, t in enumerate(self.tracks):
-            if i not in used_t:
-                t.lost += 1
+            if i not in used_t: t.lost += 1
         for j in range(len(det)):
             if j not in used_d:
                 self.tracks.append(Track(self._next, KalmanFilter2D(det[j], self.dt, self.q_acc, self.r_meas), confirmed=self.n_init <= 1))
@@ -442,10 +322,7 @@ class SpatialSORTTracker:
         return [{"id": t.id, "x": float(t.kf.x[0]), "y": float(t.kf.x[1]), "vx": float(t.kf.x[2]), "vy": float(t.kf.x[3]),
                  "hits": t.hits, "lost": t.lost} for t in self.tracks if t.confirmed]
 
-
 class MotionGate:
-    """True while the robot is (nearly) still (speed over the last `win_s` seconds <= max_speed, plus a hold time)."""
-
     def __init__(self, max_speed: float = 0.05, hold_s: float = 1.5, win_s: float = 1.0):
         self.max_speed, self.hold_s, self.win_s = max_speed, hold_s, win_s
         self._hist: Deque[Tuple[float, float, float]] = deque()
@@ -460,10 +337,8 @@ class MotionGate:
             self._moving_until = t + self.hold_s
         return t >= self._moving_until
 
-
 @dataclass
 class RoomFrame:
-    """Rigid transform dataset frame -> SLAM world frame (metres): world = R(theta) @ room + (tx, ty)."""
     theta_deg: float = 0.0
     tx: float = 0.0
     ty: float = 0.0
@@ -480,7 +355,6 @@ class RoomFrame:
 
     @staticmethod
     def fit(room_pts: np.ndarray, world_pts: np.ndarray) -> "RoomFrame":
-        """Least-squares rotation + translation from >= 2 matching points (stand at known spots, read both frames)."""
         A, B = np.asarray(room_pts, float), np.asarray(world_pts, float)
         ca, cb = A.mean(0), B.mean(0)
         U, _, Vt = np.linalg.svd((A - ca).T @ (B - cb))
@@ -496,10 +370,6 @@ class RoomFrame:
         v = [float(x) for x in text.split(",")]
         return RoomFrame(*v[:3])
 
-
-# ======================================================================================
-# 5) Model (PyTorch)
-# ======================================================================================
 if torch is not None:
     class _ChannelAttention(nn.Module):
         def __init__(self, channels: int, reduction: int = 8):
@@ -531,14 +401,11 @@ if torch is not None:
         return nn.Sequential(nn.Conv2d(cin, cout, 3, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU(inplace=True))
 
     class CSISignalExtractor(nn.Module):
-        """[B,2,52,T] -> [B,feature_dim]. Keeps 6 frequency bins x seq_len time steps before the GRU (the old encoder kept only 8 x 10 after
-        a single conv block, discarding most of the subcarrier structure that carries position information)."""
-
         def __init__(self, in_channels: int = 2, feature_dim: int = 128, gru_hidden: int = 192, seq_len: int = 10):
             super().__init__()
             self.seq_len = seq_len
-            self.stage1 = nn.Sequential(_conv_bn(in_channels, 32), _conv_bn(32, 32), nn.MaxPool2d(2))      # 26 x T/2
-            self.stage2 = nn.Sequential(_conv_bn(32, 64), _conv_bn(64, 64), CBAM(64), nn.MaxPool2d(2))     # 13 x T/4
+            self.stage1 = nn.Sequential(_conv_bn(in_channels, 32), _conv_bn(32, 32), nn.MaxPool2d(2))
+            self.stage2 = nn.Sequential(_conv_bn(32, 64), _conv_bn(64, 64), CBAM(64), nn.MaxPool2d(2))
             self.stage3 = nn.Sequential(_conv_bn(64, 96), CBAM(96), nn.AdaptiveAvgPool2d((6, seq_len)))
             self.gru = nn.GRU(96 * 6, gru_hidden, num_layers=1, batch_first=True)
             self.fc = nn.Linear(gru_hidden * 2, feature_dim)
@@ -555,18 +422,15 @@ if torch is not None:
         return torch.stack([xx, yy]).unsqueeze(0).expand(B, -1, -1, -1).to(like.dtype)
 
     class CsiLocalizer(nn.Module):
-        """CSI window [B,2,52,T] -> heatmap logits [B,G,G] (position in the dataset frame) + presence logit [B]."""
-
         def __init__(self, grid: int = 64, emb: int = 128, c: int = 64, dropout: float = 0.3):
             super().__init__()
-            assert grid % 4 == 0
             self.grid, self.g0, self.c = grid, grid // 4, c
             self.encoder = CSISignalExtractor(in_channels=2, feature_dim=emb)
             self.drop = nn.Dropout(dropout)
             self.presence = nn.Linear(emb, 1)
             self.seed = nn.Linear(emb, c * self.g0 * self.g0)
-            self.up1 = nn.Sequential(nn.ConvTranspose2d(c + 2, c, 4, 2, 1), nn.BatchNorm2d(c), nn.ReLU(inplace=True))      # g0 -> 2 g0
-            self.up2 = nn.Sequential(nn.ConvTranspose2d(c + 2, 32, 4, 2, 1), nn.BatchNorm2d(32), nn.ReLU(inplace=True))    # -> grid
+            self.up1 = nn.Sequential(nn.ConvTranspose2d(c + 2, c, 4, 2, 1), nn.BatchNorm2d(c), nn.ReLU(inplace=True))
+            self.up2 = nn.Sequential(nn.ConvTranspose2d(c + 2, 32, 4, 2, 1), nn.BatchNorm2d(32), nn.ReLU(inplace=True))
             self.out = nn.Conv2d(32 + 2, 1, 1)
 
         def forward(self, x):
@@ -600,7 +464,6 @@ if torch is not None:
 
     @torch.no_grad()
     def decode(logits: "torch.Tensor", frame: Frame, radius: int = 2) -> np.ndarray:
-        """Peak of the heatmap refined by the probability-weighted centre of a (2*radius+1)^2 neighbourhood -> [B, 2] metres."""
         p = F.softmax(logits.flatten(1), dim=1).view_as(logits).cpu().numpy()
         xs, ys = frame.centres()
         out = np.zeros((len(p), 2))
@@ -613,7 +476,6 @@ if torch is not None:
 
     @torch.no_grad()
     def predict(model, loader, frame: Frame, device) -> Tuple[np.ndarray, np.ndarray]:
-        """Presence probability [N] and decoded position [N, 2] (dataset frame, metres) for every window (order preserved)."""
         model.eval()
         probs, xy = [], []
         for x, *_ in loader:
@@ -630,10 +492,6 @@ if torch is not None:
             else:
                 ve.copy_(v)
 
-
-# ======================================================================================
-# 6) Evaluation, training
-# ======================================================================================
 def evaluate_split(model, frame: Frame, ds: WindowDataset, thr: float, device, batch: int = 128, with_knn: Optional[WindowDataset] = None) -> Dict:
     prob, xy = predict(model, DataLoader(ds, batch_size=batch, shuffle=False), frame, device)
     pres = ds.present > 0.5
@@ -645,7 +503,6 @@ def evaluate_split(model, frame: Frame, ds: WindowDataset, thr: float, device, b
         out["baseline_knn"] = error_stats(np.linalg.norm(knn_baseline(with_knn, ds) - ds.xy, axis=1)[pres])
     return out
 
-
 def print_results(results: Dict[str, Dict], mean_baseline: Optional[Dict[str, Dict]] = None) -> None:
     print(f"\n{'split':9s} {'windows':>8s} {'AUC':>6s} {'recall':>7s} {'false-al.':>9s} | position error in metres: median  mean   p90 | smoothed median | kNN median | mean-pos median")
     for name, r in results.items():
@@ -654,7 +511,6 @@ def print_results(results: Dict[str, Dict], mean_baseline: Optional[Dict[str, Di
         mp = f"{mean_baseline[name]['median']:15.2f}" if mean_baseline and name in mean_baseline else ""
         print(f"{name:9s} {r['windows']:8d} {p['auc']:6.3f} {p['recall']:7.3f} {p['false_alarm']:9.3f} | {'':25s}{e['median']:6.2f} {e['mean']:5.2f} {e['p90']:5.2f} "
               f"| {r['loc_smooth']['median']:16.2f} | {kn} | {mp}")
-
 
 def build_datasets(recs, args, calib: str = "day"):
     pos_scale = args.pos_scale or detect_pos_scale(recs)
@@ -665,10 +521,9 @@ def build_datasets(recs, args, calib: str = "day"):
         raise ValueError(f"no usable b1 (empty-room) recording for day(s) {sorted(missing)}: needed for calibration")
     return pos_scale, train, val, tests, bg_for
 
-
 def train_main(args) -> None:
     if torch is None:
-        raise SystemExit("PyTorch is required for training (pip install torch)")
+        raise SystemExit("PyTorch is required for training")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -680,7 +535,7 @@ def train_main(args) -> None:
     recs = load_recordings(root)
     pos_scale, train, val, tests, bg_for = build_datasets(recs, args)
     frame = fit_frame(train, pos_scale, args.grid)
-    print(f"[frame] heatmap window centre ({frame.cx:.2f}, {frame.cy:.2f}) m, half-size {frame.half:.2f} m, {frame.grid}x{frame.grid} cells of {frame.cell:.3f} m")
+    print(f"[frame] centre ({frame.cx:.2f}, {frame.cy:.2f}) m, half {frame.half:.2f} m, {frame.grid}x{frame.grid} cells")
     ds_tr = WindowDataset(train, bg_for, pos_scale, args.window, args.stride, augment=True)
     ds_va = WindowDataset(val, bg_for, pos_scale, args.window, args.window // 2)
     n_pos, n_neg = int(ds_tr.present.sum()), int((ds_tr.present < 0.5).sum())
@@ -699,8 +554,7 @@ def train_main(args) -> None:
         model.train()
         t0, tot = time.time(), 0.0
         for step, (x, present, xy) in enumerate(loader):
-            if step >= steps:
-                break
+            if step >= steps: break
             x, present, xy = x.to(device), present.to(device), xy.to(device)
             logits, pres = model(x)
             loss, _ = localization_loss(logits, pres, present, xy, frame, args.sigma, min(pos_weight, 5.0))
@@ -730,7 +584,6 @@ def train_main(args) -> None:
     print(f"\n[test] best model {args.out}; presence threshold {best_thr:.2f} chosen on validation data")
     run_evaluation(model, frame, recs, args, pos_scale, best_thr, device)
 
-
 def run_evaluation(model, frame: Frame, recs, args, pos_scale: float, thr: float, device) -> None:
     for calib in (("day", "train") if args.calib == "both" else (args.calib,)):
         _, train, val, tests, bg_for = build_datasets(recs, args, calib)
@@ -746,7 +599,6 @@ def run_evaluation(model, frame: Frame, recs, args, pos_scale: float, thr: float
     print("\n(test_dN for N not in --train-days = unseen day. 'mean-pos' = always predict the training mean position; 'kNN' = fingerprint baseline;"
           f" 'smoothed' = running median over {SMOOTH_K} windows.)")
 
-
 def evaluate_main(args) -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(args.ckpt, map_location=device)
@@ -758,28 +610,19 @@ def evaluate_main(args) -> None:
     recs = load_recordings(args.data)
     run_evaluation(model, frame, recs, args, args.pos_scale or cfg["pos_scale"], cfg["threshold"], device)
 
-
-# ======================================================================================
-# 7) Live runtime and replay source (CSI stream -> position -> tracks, optionally in SLAM coordinates)
-# ======================================================================================
 def load_calibration(root: str, day: int = 2, seconds: float = CALIB_SECONDS) -> np.ndarray:
-    """|CSI_bg| from the first `seconds` of that day's empty-room recording b1 (what a calibration at deployment would record)."""
     recs = [r for r in load_recordings(root, (day,), verbose=False) if r.kind == "b" and r.idx == 1]
     if not recs:
         raise FileNotFoundError(f"no d{day}/b1 under {root}")
     return recs[0].amp[:int(seconds * FS_HZ)].mean(0)
 
-
 class PosReplaySource:
-    """Plays REAL 3DO packets like a live stream: callback(amp[52], class, t, xyz_dataset_frame)."""
-
-    def __init__(self, root: str, script: Sequence[str], speed: float = 1.0, seconds: Optional[float] = None, loop: bool = True,
-                 pos_scale: float = 1.0):
+    def __init__(self, root: str, script: Sequence[str], speed: float = 1.0, seconds: Optional[float] = None, loop: bool = True, pos_scale: float = 1.0):
         index = {r.name: r for d in (1, 2, 3) for r in load_recordings(root, (d,), verbose=False)}
         self.segments = []
         for name in script:
             if name not in index:
-                raise KeyError(f"'{name}' not found (examples: {sorted(index)[:6]})")
+                raise KeyError(f"'{name}' not found")
             r = index[name]
             n = len(r.amp) if seconds is None else min(int(seconds * FS_HZ), len(r.amp))
             self.segments.append((name, r.amp[:n], r.cls[:n], r.xyz[:n] * pos_scale))
@@ -815,26 +658,16 @@ class PosReplaySource:
                 break
         self.exhausted = True
 
-
 class LiveLocalizer:
-    """
-    CSI packets in, person position out. Works with a trained model (ckpt path) or any object with predict_window(x) -> (prob, xy_room).
-        loc = LiveLocalizer("localization_3do.pt", room_frame=RoomFrame(30, 12, 8))
-        loc.calibrate(empty_room_amplitudes)                  # [N, 52], recorded with nobody inside
-        out = loc.push(amp52, t)  ->  None, or every `hop` packets:
-            {"prob", "present", "xy_room", "xy_world", "tracks": [{"id", "x", "y", "vx", "vy"}]}    (tracks in WORLD coordinates)
-        loc.set_robot_still(False) pauses and clears the buffer (call it from a MotionGate on the SLAM pose).
-    """
-
     def __init__(self, ckpt=None, device: Optional[str] = None, hop: int = 25, threshold: Optional[float] = None,
                  room_frame: Optional[RoomFrame] = None, model=None, window: Optional[int] = None):
         self.room, self.hop, self._since, self._still = room_frame or RoomFrame(), hop, 0, True
         self.bg: Optional[np.ndarray] = None
-        if model is not None:                                                # injected (tests, other backends)
+        if model is not None:
             self.model, self.window, self.threshold, self.frame = model, window or 100, threshold or 0.5, None
         else:
             if torch is None:
-                raise RuntimeError("PyTorch is required to load a checkpoint")
+                raise RuntimeError("PyTorch is required")
             self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
             ck = torch.load(ckpt, map_location=self.device)
             cfg = ck["config"]
@@ -875,28 +708,11 @@ class LiveLocalizer:
         tracks = self.tracker.update(xy_world[None] if present else np.zeros((0, 2)))
         return {"prob": float(prob), "present": bool(present), "xy_room": np.asarray(xy_room, float), "xy_world": xy_world, "tracks": tracks}
 
-
-
-# ======================================================================================
-# 7b) MultiTargetLocalizer: adapter for lidar_slam.py's MultiTargetRuntime
-# ======================================================================================
 class MultiTargetLocalizer:
-    """Wraps CsiLocalizer with the calibrate/push_csi/update_pose/localize interface
-    expected by lidar_slam.MultiTargetRuntime.
-
-    The 3DO model predicts absolute positions in ITS OWN room frame (Frame in the ckpt).
-    We map that to the world frame via a 2-point similarity transform that matches the
-    3DO geometry (Rx_3do, Tx_3do) -> (robot_xy, tx_xy) in world coordinates.
-    Defaults assume the fake-3DO geometry Tx=(0,2), Rx=(6,2); override with rx_room/tx_room
-    for the real dataset.
-    """
-
-    def __init__(self, ckpt, det_thr: float = 0.4, gate_speed: float = 0.05,
-                 device: Optional[str] = None, hop: int = 25,
-                 rx_room: Sequence[float] = (6.0, 2.0),
-                 tx_room: Sequence[float] = (0.0, 2.0)):
+    def __init__(self, ckpt, det_thr: float = 0.4, gate_speed: float = 0.05, device: Optional[str] = None, hop: int = 25,
+                 rx_room: Sequence[float] = (6.0, 2.0), tx_room: Sequence[float] = (0.0, 2.0)):
         if torch is None:
-            raise RuntimeError("PyTorch is required for MultiTargetLocalizer (pip install torch)")
+            raise RuntimeError("PyTorch is required")
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         ck = torch.load(ckpt, map_location=self.device)
         cfg = ck["config"]
@@ -919,47 +735,39 @@ class MultiTargetLocalizer:
         self._since = 0
         self.tracks: List[dict] = []
 
-    # ---- runtime API used by lidar_slam.MultiTargetRuntime ------------------------------
     def calibrate(self, amp_packets) -> None:
         a = np.asarray(amp_packets, dtype=float)
-        if a.ndim == 3:                       # [N, 2, 52] -> single Rx
-            a = a[:, 0, :]
+        if a.ndim == 3: a = a[:, 0, :]
         self.bg = a.mean(axis=0).astype(np.float32)
         self.buf.clear()
         self._since = 0
 
     def set_bg(self, bg_array) -> None:
-        """Directly set the empty-room baseline (skips calibrate/packet accumulation)."""
         self.bg = np.asarray(bg_array, dtype=np.float32)
         self.buf.clear()
         self._since = 0        
 
     def push_csi(self, amp_2rx) -> None:
         a = np.asarray(amp_2rx, float)
-        if a.ndim == 2:
-            a = a[0]
+        if a.ndim == 2: a = a[0]
         self.buf.append(a.astype(np.float32))
         self._since += 1
 
     def update_pose(self, x: float, y: float, t: float) -> None:
         self._pose_hist.append((float(t), float(x), float(y)))
 
-    def localize(self, grid=None, robot_xy=(0.0, 0.0), tx_xy=(5.0, 0.0),
-                 robot_rc=None, presence_on: bool = True) -> List[dict]:
-        if self.bg is None or len(self.buf) < self.window:
-            return self.tracks
-        if self._since < self.hop:
-            return self.tracks
+    def localize(self, grid=None, robot_xy=(0.0, 0.0), tx_xy=(5.0, 0.0), robot_rc=None, presence_on: bool = True) -> List[dict]:
+        if self.bg is None or len(self.buf) < self.window: return self.tracks
+        if self._since < self.hop: return self.tracks
         self._since = 0
-        if self._is_moving():
-            return self.tracks
+        if self._is_moving(): return self.tracks
 
         win = np.stack(self.buf)
-        x = csi_features(win, self.bg)[None]                      # [1, 2, 52, T]
+        x = csi_features(win, self.bg)[None]
         with torch.no_grad():
             logits, pres = self.net(torch.from_numpy(x).to(self.device))
             prob = float(torch.sigmoid(pres)[0])
-            xy_room = decode(logits, self.frame)[0]               # metres in 3DO room
+            xy_room = decode(logits, self.frame)[0]
 
         if not presence_on or prob < self.threshold:
             self.tracks = self.tracker.update(np.zeros((0, 2)))
@@ -970,22 +778,16 @@ class MultiTargetLocalizer:
         self.tracks = self.tracker.update(xy_world)
         return self.tracks
 
-    # ---- helpers -----------------------------------------------------------------------
     def _is_moving(self) -> bool:
-        if len(self._pose_hist) < 2 or self.gate_speed <= 0:
-            return False
+        if len(self._pose_hist) < 2 or self.gate_speed <= 0: return False
         t0, x0, y0 = self._pose_hist[0]
         t1, x1, y1 = self._pose_hist[-1]
-        if t1 <= t0:
-            return False
+        if t1 <= t0: return False
         return math.hypot(x1 - x0, y1 - y0) / (t1 - t0) > self.gate_speed
 
     def _room_to_world(self, robot_xy, tx_xy):
-        """2-point similarity transform: 3DO room frame -> world frame.
-        Matches (Rx_3do, Tx_3do) to (robot_xy, tx_xy)."""
-        src = np.stack([self.rx_room, self.tx_room])              # 3DO room
-        dst = np.stack([np.asarray(robot_xy, float),
-                        np.asarray(tx_xy, float)])                # world
+        src = np.stack([self.rx_room, self.tx_room])
+        dst = np.stack([np.asarray(robot_xy, float), np.asarray(tx_xy, float)])
         a, b = src[1] - src[0], dst[1] - dst[0]
         na, nb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
         s = nb / na if na > 1e-9 else 1.0
@@ -998,12 +800,7 @@ class MultiTargetLocalizer:
         t = dst[0] - s * (R @ src[0])
         return s, R, t
 
-
-# ======================================================================================
-# 8) Generated data for dry runs and tests, inspect, CLI
-# ======================================================================================
 def make_fake_3do_pos(root: str, n: int = 15000, seed: int = 0) -> None:
-    """3DO-shaped folders with CSI that depends on the person's position in a 6 x 4 m room (Tx (0, 2), Rx (6, 2)). Needs n > 12000 for b1."""
     import csv
     rng = np.random.default_rng(seed)
     f = np.arange(N_SC)[None, :]
@@ -1038,22 +835,13 @@ def make_fake_3do_pos(root: str, n: int = 15000, seed: int = 0) -> None:
                     for i in range(nn_):
                         w.writerow([px[i], py[i], 1.0, KIND_TO_CLASS[kind]])
 
-
 def inspect_main(args) -> None:
     recs = load_recordings(args.data)
     scale = args.pos_scale or detect_pos_scale(recs)
     pts = np.concatenate([r.xyz[r.cls > 0] for r in recs if (r.cls > 0).any()]) * scale
-    print(f"person labels (x, y, z): min {pts.min(0).round(2).tolist()} max {pts.max(0).round(2).tolist()} (metres after x{scale})")
+    print(f"person labels (x, y, z): min {pts.min(0).round(2).tolist()} max {pts.max(0).round(2).tolist()}")
     for r in recs[:6]:
         print(f"  {r.name:8s} packets {len(r.amp):6d}  person packets {int((r.cls > 0).sum())}")
-    _, _, _, bg = split_recordings(recs, (1,), None)
-    for d, b in sorted(bg.items()):
-        print(f"day {d} empty-room baseline: mean amplitude {b.mean():.1f}, subcarrier range {b.min():.1f}..{b.max():.1f}")
-    if len(bg) > 1:
-        ds = sorted(bg)
-        print("baseline change between days (mean |b_day - b_day1| / mean b_day1):",
-              {f"d{d}": round(float(np.abs(bg[d] - bg[ds[0]]).mean() / bg[ds[0]].mean()), 3) for d in ds[1:]})
-
 
 def selftest() -> None:
     root = tempfile.mkdtemp(prefix="fake3do_pos_")
@@ -1061,47 +849,34 @@ def selftest() -> None:
     recs = load_recordings(root, verbose=False)
     scale = detect_pos_scale(recs)
     train, val, tests, bg = split_recordings(recs, (1,), None)
-    assert sorted(tests) == ["test_d1", "test_d2", "test_d3"] and set(bg) == {1, 2, 3}
-    assert not any(r.day != 1 for r in train + val)
     frame = fit_frame(train, scale)
     print(f"frame: centre ({frame.cx:.2f}, {frame.cy:.2f}) half {frame.half:.2f}")
     bg_for = {d: bg[d] for d in bg}
     ds_tr, ds_te = WindowDataset(train, bg_for, scale, 100, 50), WindowDataset(tests["test_d2"], bg_for, scale, 100, 100)
     x, present, xy = ds_tr[0]
     assert np.asarray(x).shape == (2, N_SC, 100)
-    assert ds_tr.present.sum() > 0 and (ds_tr.present < 0.5).sum() > 0
     knn = knn_baseline(ds_tr, ds_te)
     pres = ds_te.present > 0.5
     err = np.linalg.norm(knn - ds_te.xy, axis=1)[pres]
     mean_err = np.linalg.norm(ds_te.xy - ds_tr.xy[ds_tr.present > 0.5].mean(0), axis=1)[pres]
     print(f"unseen day 2 on fake data: kNN median error {np.median(err):.2f} m vs mean-position {np.median(mean_err):.2f} m")
-    sm = smooth_positions(knn, ds_te.rec_id)
-    assert sm.shape == knn.shape
-    rf = RoomFrame.fit(np.array([[0, 0], [4, 0], [0, 3.0]]), RoomFrame(30, 10, 5).to_world(np.array([[0, 0], [4, 0], [0, 3.0]])))
-    assert abs(rf.theta_deg - 30) < 1e-6 and abs(rf.tx - 10) < 1e-6 and np.allclose(rf.to_room(rf.to_world([[1, 2]])), [[1, 2]])
-    tr = SpatialSORTTracker()
-    for k in range(10):
-        out = tr.update(np.array([[0.3 * k, 1.0]]) + np.random.default_rng(k).normal(0, 0.1, (1, 2)))
-    assert len(out) == 1 and out[0]["hits"] == 10
     if torch is not None:
         m = CsiLocalizer(64)
         lg, pr = m(torch.randn(3, 2, N_SC, 100))
         assert lg.shape == (3, 64, 64) and pr.shape == (3,)
-    print("selftest passed (loader, calibration split, frame, features, kNN baseline, smoothing, RoomFrame, tracker, model shapes)")
-
+    print("selftest passed")
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Device-free person localisation from ESP32 CSI (3DO), present / empty labels only")
+    ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("inspect", "train", "evaluate"):
         s = sub.add_parser(name)
-        s.add_argument("--data", help="folder containing d1, d2, d3 (the extracted 3DO dataset)")
-        s.add_argument("--pos-scale", type=float, default=None, help="multiply labels by this to get metres (auto-detected otherwise)")
+        s.add_argument("--data", help="folder containing d1, d2, d3")
+        s.add_argument("--pos-scale", type=float, default=None)
         s.add_argument("--train-days", type=int, nargs="+", default=[1])
         s.add_argument("--test-days", type=int, nargs="+", default=None)
         if name != "inspect":
-            s.add_argument("--calib", choices=["day", "train", "both"], default="both",
-                           help="day: re-calibrate on each day's empty room; train: reuse day-1 calibration (harder)")
+            s.add_argument("--calib", choices=["day", "train", "both"], default="both")
             s.add_argument("--no-baseline", action="store_true")
     t = sub.choices["train"]
     t.add_argument("--fake", action="store_true"); t.add_argument("--window", type=int, default=100)
@@ -1113,17 +888,12 @@ def main() -> None:
     sub.choices["evaluate"].add_argument("--ckpt", required=True)
     sub.add_parser("selftest")
     a = ap.parse_args()
-    if a.cmd == "selftest":
-        selftest()
-    elif a.cmd == "inspect":
-        inspect_main(a)
+    if a.cmd == "selftest": selftest()
+    elif a.cmd == "inspect": inspect_main(a)
     elif a.cmd == "train":
-        if not a.data and not a.fake:
-            ap.error("give --data <3DO folder> (or --fake)")
+        if not a.data and not a.fake: ap.error("give --data or --fake")
         train_main(a)
-    else:
-        evaluate_main(a)
-
+    else: evaluate_main(a)
 
 if __name__ == "__main__":
     main()

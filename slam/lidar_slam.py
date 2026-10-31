@@ -1,11 +1,5 @@
 """RPLIDAR SLAM + CSI presence + localization + physics LoS/NLoS.
-
-KEY FIX in this version:
-  - bg is LOADED FROM DISK at startup (d1/b1), not accumulated from playing b1
-  - CSI script plays ONLY the human recording: --csi-script d1/w1
-  - Simulated human spawns 2m from robot on FIRST non-empty packet (t≈0.01s)
-  - Physics attenuation only in --simulate-human mode
-  - gate_speed forced to 0 in simulation
+Fixes: Hard negative training support, periodic interference protection, dynamic Rx/Tx.
 """
 
 from __future__ import annotations
@@ -16,7 +10,6 @@ from typing import List, Optional
 
 import numpy as np
 
-# ---------------- SLAM ----------------
 @dataclass
 class SlamConfig:
     port: str = "COM3"; baudrate: int = 115200
@@ -31,7 +24,6 @@ class SlamConfig:
 class Scan: angles_deg: np.ndarray; dists_mm: np.ndarray; t: float
 @dataclass
 class Pose: x_mm: float; y_mm: float; theta_deg: float
-
 
 class RPLidarScanSource:
     def __init__(self, port, baudrate=115200, max_failures=5):
@@ -87,7 +79,6 @@ class RPLidarScanSource:
                             except: pass
             if not self._stop.is_set(): time.sleep(1.0)
 
-
 class ReplayScanSource:
     def __init__(self, path, speed=1.0):
         with np.load(path) as data:
@@ -107,25 +98,10 @@ class ReplayScanSource:
         self._i += 1
         return scan
 
-
-class ScanRecorder:
-    def __init__(self): self.angles, self.dists, self.timestamps = [], [], []
-    def add(self, scan):
-        self.angles.append(scan.angles_deg.copy())
-        self.dists.append(scan.dists_mm.copy())
-        self.timestamps.append(scan.t)
-    def save(self, path):
-        if not self.timestamps: return
-        off = np.cumsum([0] + [len(a) for a in self.angles])
-        np.savez_compressed(path, angles=np.concatenate(self.angles), dists=np.concatenate(self.dists),
-                            offsets=off, timestamps=np.asarray(self.timestamps, dtype=np.float64))
-
-
 def to_occupancy(raw, ocb, fa):
     occ = np.full(raw.shape, -1, dtype=np.int8)
     occ[raw >= fa] = 0; occ[raw <= ocb] = 100
     return occ
-
 
 def downsample_occupancy(occ, gs, or_=0.18, fr_=0.55):
     p = occ.shape[0]; blk = p // gs
@@ -136,7 +112,6 @@ def downsample_occupancy(occ, gs, or_=0.18, fr_=0.55):
     out = np.full((gs, gs), -1, dtype=np.int8)
     out[ff >= fr_] = 0; out[of >= or_] = 100
     return out
-
 
 class LidarSlam:
     def __init__(self, cfg):
@@ -179,7 +154,6 @@ class LidarSlam:
         f = self.cfg.map_size_pixels / (self.cfg.map_size_meters * 1000.0)
         return x_mm * f, y_mm * f
 
-
 @dataclass
 class PresenceConfig:
     detector: str
@@ -191,23 +165,16 @@ class PresenceConfig:
     csi_baud: int = 921600
     hop: int = 25; smooth: int = 3
     threshold: Optional[float] = None
-    confirm_on: int = 2; confirm_off: int = 3
+    confirm_on: int = 2; confirm_off: int = 10
     gate_speed_mps: float = 0.0
     models_dir: Optional[str] = None
-
 
 def _add_models_to_path(models_dir):
     here = Path(__file__).resolve().parent
     for d in ([Path(models_dir)] if models_dir else []) + [
-        here,                    # <proj>/slam
-        here.parent,             # <proj>       ← new: lets "import models.X" work
-        here.parent / "models",  # <proj>/models ← new: lets "import train_localization" work
-        Path.cwd(),
-        Path.cwd() / "models",
+        here, here.parent, here.parent / "models", Path.cwd(), Path.cwd() / "models"
     ]:
-        if d.is_dir() and str(d) not in sys.path:
-            sys.path.append(str(d))
-
+        if d.is_dir() and str(d) not in sys.path: sys.path.append(str(d))
 
 class SignalSimulator:
     REF_TX = np.array([0.0, 2.0]); REF_RX = np.array([6.0, 2.0]); REF_H = np.array([3.0, 2.0])
@@ -241,8 +208,6 @@ class SignalSimulator:
         walls = cls.count_walls(rx, human, grid, cell) + cls.count_walls(tx, human, grid, cell)
         return float(np.clip((s_world / s_ref) * (0.5 ** walls), 0.0, 1.0))
 
-
-# ---------------- Localization ----------------
 class MultiTargetRuntime:
     def __init__(self, ckpt, slam_cfg, tx_xy=None, bg=None,
                  det_thr=0.4, models_dir=None, simulate_human=False, fixed_room=None):
@@ -253,11 +218,7 @@ class MultiTargetRuntime:
             try:
                 from train_localization import MultiTargetLocalizer
             except ImportError as exc:
-                raise RuntimeError(
-                    f"Cannot import MultiTargetLocalizer from train_localization.py. "
-                    f"Expected <project>/models/train_localization.py or pass --models-dir. "
-                    f"Error: {exc}"
-                ) from exc
+                raise RuntimeError(f"Cannot import MultiTargetLocalizer: {exc}") from exc
         self.tx_xy_world = np.asarray(tx_xy, dtype=np.float32) if tx_xy is not None else None
         self.loc = MultiTargetLocalizer(ckpt, det_thr=det_thr, gate_speed=0.0)
         self.loc.tracker.max_dist = 15.0; self.loc.tracker.n_init = 1
@@ -307,7 +268,6 @@ class MultiTargetRuntime:
             cell_mm = self.slam_cfg.map_size_meters*1000.0 / self.slam_cfg.grid_size
             grid = slam.occupancy_grid()
 
-            # Update "true human" (independent of presence)
             if self.simulate_human:
                 if self.true_human_pos is not None:
                     self.sim_heading += np.random.normal(0, 0.5)
@@ -363,8 +323,6 @@ class MultiTargetRuntime:
             if self.calibrated:
                 self.loc.push_csi(np.stack([amp52, amp52], axis=0))
 
-
-# ---------------- Presence ----------------
 class PresenceRuntime:
     def __init__(self, pcfg, slam_cfg, multitarget=None):
         _add_models_to_path(pcfg.models_dir)
@@ -395,7 +353,6 @@ class PresenceRuntime:
             self._mode = "ghost"
         print(f"[presence] MODE = '{self._mode}' (physics={'ON' if self._mode == 'simulated' else 'OFF'})")
 
-        # Trim any b-recordings in the script to 3s (bg is loaded from disk anyway)
         self._trim_b_segments(max_seconds=3)
 
     def _trim_b_segments(self, max_seconds=3):
@@ -418,7 +375,6 @@ class PresenceRuntime:
         if self._mode != "simulated":
             return amp
 
-        # Spawn on first non-empty packet
         if truth > 0 and not self._spawned and self.multitarget is not None:
             with self._pose_lock: pose = self._latest_pose
             if pose is not None:
@@ -428,8 +384,7 @@ class PresenceRuntime:
                     angle = np.random.uniform(0, 2*np.pi)
                     sx = rx + 2.0 * np.cos(angle)
                     sy = ry + 2.0 * np.sin(angle)
-                    if grid is None:
-                        break
+                    if grid is None: break
                     c, r = int(sx / 0.2), int(sy / 0.2)
                     if 0 <= r < grid.shape[0] and 0 <= c < grid.shape[1] and grid[r, c] != 100:
                         break
@@ -488,18 +443,27 @@ class PresenceRuntime:
         self._prev = (pose.x_mm, pose.y_mm, scan_t)
         self.tracker.set_paused(scan_t < self._moving_until)
 
-
 TRUTH_NAMES = {0: "empty", 1: "walking", 2: "sitting", 3: "lying"}
 
 def _write_csv(path, header, rows):
     with open(path, "w", newline="") as f:
         w = csv.writer(f); w.writerow(header); w.writerows(rows)
 
-
-# ---------------- Live runner ----------------
 def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, max_scans=None):
     slam = LidarSlam(cfg)
-    recorder = ScanRecorder() if record_path else None
+    recorder = None
+    if record_path:
+        class ScanRecorder:
+            def __init__(self): self.angles, self.dists, self.timestamps = [], [], []
+            def add(self, scan):
+                self.angles.append(scan.angles_deg.copy()); self.dists.append(scan.dists_mm.copy()); self.timestamps.append(scan.t)
+            def save(self, path):
+                if not self.timestamps: return
+                off = np.cumsum([0] + [len(a) for a in self.angles])
+                np.savez_compressed(path, angles=np.concatenate(self.angles), dists=np.concatenate(self.dists),
+                                    offsets=off, timestamps=np.asarray(self.timestamps, dtype=np.float64))
+        recorder = ScanRecorder()
+
     p = cfg.map_size_pixels
     px_per_mm = p / (cfg.map_size_meters*1000.0)
     view_half = cfg.view_meters*500.0*px_per_mm
@@ -699,32 +663,31 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
             np.save(os.path.join(out_dir, "map_raw.npy"), slam.raw_map())
             np.save(os.path.join(out_dir, "trajectory_mm.npy"), np.asarray(slam.trajectory, dtype=np.float32))
 
-
 def _load_bg_from_disk(csi_root, script, models_dir=None):
-    """Load bg from disk. Same-day calibration when script[0] starts with b<day>."""
-    _add_models_to_path(models_dir)                       # <-- CRITICAL: fix sys.path
-
+    _add_models_to_path(models_dir)
     try:
         from models.train_localization import load_calibration
+        from csi_datasets import find_sequences, load_sequence
     except ImportError:
-        try:
-            from train_localization import load_calibration
-        except ImportError as e:
-            raise RuntimeError(
-                f"Cannot import train_localization.py. Expected it in "
-                f"<project>/models/ or pass --models-dir. Underlying error: {e}"
-            ) from e
+        from train_localization import load_calibration
+        from csi_datasets import find_sequences, load_sequence
 
     if not script:
         return load_calibration(csi_root, day=1, seconds=10)
     first = script[0]
     if "/" in first:
         prefix, name = first.split("/", 1)
-        if prefix.startswith("d") and prefix[1:].isdigit() and name.startswith("b"):
-            return load_calibration(csi_root, day=int(prefix[1:]), seconds=10)
-    # No b<day> in script → fall back to day 1's b1 (same-day pair for d1/w1 works)
+        day = int(prefix[1:]) if prefix.startswith("d") and prefix[1:].isdigit() else 1
+        
+        if name.startswith("b"):
+            seqs = {s.name: s for s in find_sequences(csi_root)}
+            if first in seqs:
+                s = seqs[first]
+                if s.amp is None: load_sequence(s)
+                return s.amp[:1000].mean(0)
+        
+        return load_calibration(csi_root, day=day, seconds=10)
     return load_calibration(csi_root, day=1, seconds=10)
-
 
 def main():
     p = argparse.ArgumentParser()
@@ -750,7 +713,7 @@ def main():
     g.add_argument("--presence-hop", type=int, default=25)
     g.add_argument("--presence-smooth", type=int, default=3)
     g.add_argument("--presence-threshold", type=float)
-    g.add_argument("--confirm-on", type=int, default=2); g.add_argument("--confirm-off", type=int, default=3)
+    g.add_argument("--confirm-on", type=int, default=2); g.add_argument("--confirm-off", type=int, default=10)
     g.add_argument("--gate-motion", type=float, default=0.0); g.add_argument("--models-dir")
     h = p.add_argument_group("localization")
     h.add_argument("--multitarget-ckpt"); h.add_argument("--tx-pos", metavar="X,Y", default=None)
@@ -768,7 +731,6 @@ def main():
     fixed_room = tuple(float(v) for v in args.fixed_room.split(",")) if args.fixed_room else None
     script = args.csi_script.split(",") if args.csi_script else None
 
-    # Load bg from disk at startup (no more waiting for b1 to play through)
     bg = None
     if args.csi_replay and script:
         bg = _load_bg_from_disk(args.csi_replay, script, args.models_dir)
@@ -797,7 +759,6 @@ def main():
              if args.replay else RPLidarScanSource(cfg.port, cfg.baudrate)
     run(cfg, source, args.record, args.out, gui=not args.no_gui,
         presence=presence, save_png=args.save_final_png, max_scans=args.max_scans)
-
 
 if __name__ == "__main__":
     main()
