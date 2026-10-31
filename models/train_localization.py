@@ -928,6 +928,12 @@ class MultiTargetLocalizer:
         self.buf.clear()
         self._since = 0
 
+    def set_bg(self, bg_array) -> None:
+        """Directly set the empty-room baseline (skips calibrate/packet accumulation)."""
+        self.bg = np.asarray(bg_array, dtype=np.float32)
+        self.buf.clear()
+        self._since = 0        
+
     def push_csi(self, amp_2rx) -> None:
         a = np.asarray(amp_2rx, float)
         if a.ndim == 2:
