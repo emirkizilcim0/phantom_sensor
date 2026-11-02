@@ -769,7 +769,15 @@ class MultiTargetLocalizer:
             prob = float(torch.sigmoid(pres)[0])
             xy_room = decode(logits, self.frame)[0]
 
-        if not presence_on or prob < self.threshold:
+        # --- REDUNDANCY LOGIC ---
+        # 1. If external detector is ON, force localizer to output, UNLESS it's very sure there is NO human (prob < 0.1).
+        # 2. If external detector is OFF, but localizer is very confident there IS a human (prob > 0.8), override.
+        localizer_is_confident = prob > 0.8
+        localizer_is_sure_empty = prob < 0.1
+        
+        effective_presence = (presence_on and not localizer_is_sure_empty) or localizer_is_confident
+
+        if not effective_presence:
             self.tracks = self.tracker.update(np.zeros((0, 2)))
             return self.tracks
 
@@ -800,6 +808,10 @@ class MultiTargetLocalizer:
         t = dst[0] - s * (R @ src[0])
         return s, R, t
 
+
+###
+### DATA AUGMENTATION AND SYNTHETIC DATA GENERATION
+###
 def make_fake_3do_pos(root: str, n: int = 15000, seed: int = 0) -> None:
     import csv
     rng = np.random.default_rng(seed)

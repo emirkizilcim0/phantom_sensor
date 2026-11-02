@@ -171,6 +171,15 @@ class PresenceTracker:
                 self._on_run = self._off_run = 0
             self._state.paused = bool(paused)
 
+    def force_state(self, present: bool, prob: float = 1.0) -> None:
+        """Overrides the current presence state (used for redundancy with the localizer)."""
+        with self._lock:
+            if self._state.present != present:
+                self._state.present = present
+                self._state.prob = float(prob)
+                kind = "ON" if present else "OFF"
+                self._events.append(PresenceEvent(kind, time.time(), float(prob), self._state.truth))
+
     # ---- consumer side (GUI thread)
     def snapshot(self) -> PresenceState:
         with self._lock:

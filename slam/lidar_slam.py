@@ -212,13 +212,9 @@ class MultiTargetRuntime:
     def __init__(self, ckpt, slam_cfg, tx_xy=None, bg=None,
                  det_thr=0.4, models_dir=None, simulate_human=False, fixed_room=None):
         _add_models_to_path(models_dir)
-        try:
-            from models.train_localization import MultiTargetLocalizer
-        except ImportError:
-            try:
-                from train_localization import MultiTargetLocalizer
-            except ImportError as exc:
-                raise RuntimeError(f"Cannot import MultiTargetLocalizer: {exc}") from exc
+        
+        from models.train_localization import MultiTargetLocalizer
+
         self.tx_xy_world = np.asarray(tx_xy, dtype=np.float32) if tx_xy is not None else None
         self.loc = MultiTargetLocalizer(ckpt, det_thr=det_thr, gate_speed=0.0)
         self.loc.tracker.max_dist = 15.0; self.loc.tracker.n_init = 1
@@ -326,8 +322,8 @@ class MultiTargetRuntime:
 class PresenceRuntime:
     def __init__(self, pcfg, slam_cfg, multitarget=None):
         _add_models_to_path(pcfg.models_dir)
-        try: import models.human_presence as hp
-        except ImportError: import human_presence as hp
+        import models.human_presence as hp
+        
         self.pcfg = pcfg
         self.detector = hp.make_detector(pcfg.detector, hop=pcfg.hop,
                                           smooth=pcfg.smooth, threshold=pcfg.threshold)
@@ -443,7 +439,7 @@ class PresenceRuntime:
         self._prev = (pose.x_mm, pose.y_mm, scan_t)
         self.tracker.set_paused(scan_t < self._moving_until)
 
-TRUTH_NAMES = {0: "empty", 1: "walking", 2: "sitting", 3: "lying"}
+TRUTH_NAMES = {0: "empty", 1: "human presence", 2: "human presence", 3: "human presence"}
 
 def _write_csv(path, header, rows):
     with open(path, "w", newline="") as f:
@@ -521,10 +517,13 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
             scan = source.get(timeout=1.0)
             if scan is None:
                 if getattr(source, "exhausted", False): break
+                time.sleep(0.005) # YIELD TO OS
                 continue
             if recorder: recorder.add(scan)
             pose = slam.update(scan); n += 1
-            if pose is None: continue
+            if pose is None: 
+                time.sleep(0.005) # YIELD TO OS
+                continue
 
             if presence:
                 presence.on_scan(pose, scan.t)
@@ -548,6 +547,16 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
             if mt is not None and st is not None:
                 presence_on = bool(st.present) and not st.paused
                 tracks = mt.on_scan(slam, pose, scan.t, presence_on)
+                
+                # --- REDUNDANCY: Synchronize Localizer and Presence Detector ---
+                if not st.paused:
+                    if tracks and not presence_on:
+                        presence.tracker.force_state(True, 0.99)
+                        st = presence.tracker.snapshot()
+                    elif not tracks and presence_on:
+                        presence.tracker.force_state(False, 0.01)
+                        st = presence.tracker.snapshot()
+
                 rx_m, ry_m = pose.x_mm/1000.0, pose.y_mm/1000.0
                 for tk in tracks:
                     d = float(np.hypot(tk["x"]-rx_m, tk["y"]-ry_m))
@@ -641,7 +650,10 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
                         fill_truth = ax_prob.fill_between(xs, 0, 1, where=truth_arr > 0,
                                                             facecolor="none", edgecolor="black",
                                                             hatch="//", alpha=0.35, step="post", linewidth=0)
-                plt.pause(0.001)
+                
+                # CRITICAL FIX: Yield to the OS and flush the event queue
+                fig.canvas.flush_events()
+                plt.pause(0.01) # Increased from 0.001 to 0.01
     except KeyboardInterrupt:
         print("\n[slam] stopped")
     finally:
@@ -665,12 +677,9 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
 
 def _load_bg_from_disk(csi_root, script, models_dir=None):
     _add_models_to_path(models_dir)
-    try:
-        from models.train_localization import load_calibration
-        from csi_datasets import find_sequences, load_sequence
-    except ImportError:
-        from train_localization import load_calibration
-        from csi_datasets import find_sequences, load_sequence
+    
+    from models.train_localization import load_calibration
+    from models.csi_datasets import find_sequences, load_sequence
 
     if not script:
         return load_calibration(csi_root, day=1, seconds=10)
