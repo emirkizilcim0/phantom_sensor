@@ -254,13 +254,19 @@ class MultiTargetRuntime:
         t = np.clip(np.dot(ap, ab) / (np.dot(ab, ab) + 1e-9), 0, 1)
         return float(np.linalg.norm(p - (a + t*ab)))
 
-    def on_scan(self, slam, pose, t, presence_on):
+    def on_scan(self, slam, pose, t, presence_on, det_prob=None, det_thr=None):
         with self.lock:
             if not self.calibrated: return []
             robot_xy = (pose.x_mm/1000.0, pose.y_mm/1000.0)
             tx_xy = tuple(float(v) for v in self.tx_xy_world) if self.tx_xy_world is not None \
                     else (robot_xy[0]+5.0, robot_xy[1])
             self.loc.update_pose(robot_xy[0], robot_xy[1], t)
+            # Give the localizer the detector's PROBABILITY (a bare bool throws the score away).
+            # det_prob is None while paused / warming up -> bool path (presence_on) is used instead.
+            loc_presence_on = presence_on
+            if det_prob is not None:
+                self.loc.update_detector(prob=float(det_prob), thr=det_thr)
+                loc_presence_on = None
             cell_mm = self.slam_cfg.map_size_meters*1000.0 / self.slam_cfg.grid_size
             grid = slam.occupancy_grid()
 
@@ -277,7 +283,7 @@ class MultiTargetRuntime:
                     self.true_human_pos = (self.sim_x, self.sim_y)
             elif self.fixed_room is not None:
                 raw = self.loc.localize(grid=None, robot_xy=(6.0,2.0), tx_xy=(0.0,2.0),
-                                        robot_rc=None, presence_on=True)
+                                        robot_rc=None, presence_on=loc_presence_on)
                 if raw:
                     self.true_human_pos = (self.fixed_room[0] + (raw[0]['x']-6.0),
                                             self.fixed_room[1] + (raw[0]['y']-2.0))
@@ -291,7 +297,7 @@ class MultiTargetRuntime:
                                "hits": 10, "lost": 0}]
             elif self.fixed_room is not None:
                 raw = self.loc.localize(grid=None, robot_xy=(6.0,2.0), tx_xy=(0.0,2.0),
-                                        robot_rc=None, presence_on=presence_on)
+                                        robot_rc=None, presence_on=loc_presence_on)
                 tracks = [{"id": tk["id"],
                            "x": self.fixed_room[0] + (tk["x"]-6.0),
                            "y": self.fixed_room[1] + (tk["y"]-2.0),
@@ -300,7 +306,7 @@ class MultiTargetRuntime:
                 tracks = self.loc.localize(grid=grid, robot_xy=robot_xy, tx_xy=tx_xy,
                                             robot_rc=(int(robot_xy[1]*1000/cell_mm),
                                                       int(robot_xy[0]*1000/cell_mm)),
-                                            presence_on=presence_on)
+                                            presence_on=loc_presence_on)
 
             tx_np, rx_np = np.array(tx_xy), np.array(robot_xy)
             for tk in tracks:
@@ -544,18 +550,22 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
                                         f"{x_m:.3f}", f"{y_m:.3f}", f"{pose.theta_deg:.1f}"])
 
             tracks = []
+            st_raw_prob = float(st.prob) if (st is not None and not np.isnan(st.prob)) else 0.0
+            
             if mt is not None and st is not None:
                 presence_on = bool(st.present) and not st.paused
-                tracks = mt.on_scan(slam, pose, scan.t, presence_on)
-                
-                # --- REDUNDANCY: Synchronize Localizer and Presence Detector ---
-                if not st.paused:
-                    if tracks and not presence_on:
-                        presence.tracker.force_state(True, 0.99)
-                        st = presence.tracker.snapshot()
-                    elif not tracks and presence_on:
-                        presence.tracker.force_state(False, 0.01)
-                        st = presence.tracker.snapshot()
+                det_ok = (not st.paused) and not np.isnan(st.prob)
+                tracks = mt.on_scan(slam, pose, scan.t, presence_on,
+                                    det_prob=float(st.prob) if det_ok else None,
+                                    det_thr=getattr(presence.detector, "threshold", None))
+
+                # Override st.prob / st.present with the FUSED decision, so the banner
+                # and prob graph reflect what the fused pipeline actually decided.
+                # NOTE: `presence` lives on mt.loc (the MultiTargetLocalizer), not on mt.
+                if mt.loc.presence:
+                    fused_m = float(mt.loc.presence.get("margin", 0.0))
+                    st.prob = float(1.0 / (1.0 + np.exp(-fused_m)))
+                    st.present = bool(mt.loc.presence.get("present", st.present))
 
                 rx_m, ry_m = pose.x_mm/1000.0, pose.y_mm/1000.0
                 for tk in tracks:
@@ -565,6 +575,10 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
                                         f"{tk.get('dist_to_link',-1):.2f}"])
 
             if not gui and n % 10 == 0:
+                if mt is not None and mt.loc.presence:
+                    print(f"  [fusion] det={st_raw_prob:.2f}  p_loc={mt.loc.presence.get('p_loc', 0):.2f}"
+                          f"  margin={mt.loc.presence.get('margin', 0):.2f}  "
+                          f"mode={mt.loc.presence.get('mode', '?')}  present={mt.loc.presence.get('present')}")
                 msg = f"[slam] scan {n}: pose=({pose.x_mm/1000:.1f},{pose.y_mm/1000:.1f})"
                 if st is not None: msg += f" | human={'YES' if st.present else 'no'} p={st.prob:.2f}"
                 if tracks:
@@ -630,6 +644,12 @@ def run(cfg, source, record_path, out_dir, gui, presence=None, save_png=None, ma
                     elif np.isnan(st.prob): txt, c = "warming up...", cb["pause"]
                     elif st.present: txt, c = f"HUMAN p={st.prob:.2f}", cb["on"]
                     else: txt, c = f"no human p={st.prob:.2f}", cb["off"]
+                    
+                    if mt is not None and mt.loc.presence:
+                        txt += (f"\np_loc={mt.loc.presence.get('p_loc', 0):.2f}"
+                                f"  det={st_raw_prob:.2f}"
+                                f"  mode={mt.loc.presence.get('mode', '?')}")
+                                
                     if st.truth is not None: txt += f"\ntruth: {TRUTH_NAMES.get(st.truth, st.truth)}"
                     txt += f"\nmode={presence._mode}"
                     if presence._mode == "simulated":

@@ -1,0 +1,20 @@
+# Core numerical and data-processing dependencies
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+
+# Machine learning and model training
+torch>=2.0
+
+# Visualization
+matplotlib>=3.7
+
+# Wireless simulation (Sionna / Mitsuba)
+mitsuba>=3.5
+drjit>=0.4
+sionna>=1.0
+
+# Live hardware interfaces
+pyserial>=3.5
+rplidar-roboticia>=0.9
+breezyslam>=0.1

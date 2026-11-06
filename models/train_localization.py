@@ -24,6 +24,12 @@ try:
 except ImportError:
     _scipy_lsa = None
 
+from presence_fusion import FusionConfig, PresenceFusion
+
+# Same interference recordings the HumanDetector trains on. Both models must see them,
+# otherwise one model's false alarms are exactly what the other one is asked to catch.
+DEFAULT_HARD_NEGATIVES = ("d2/b2", "d3/b2")
+
 SUBCARRIERS = list(range(6, 32)) + list(range(33, 59))
 N_SC = len(SUBCARRIERS)
 FS_HZ = 100.0
@@ -98,8 +104,13 @@ def detect_pos_scale(recs: Sequence[Rec]) -> float:
     if span > 60: return 0.01
     return 1.0
 
-def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_days: Optional[Sequence[int]] = None) -> Tuple[List[Rec], List[Rec], Dict[str, List[Rec]], Dict[int, np.ndarray]]:
+def _slice_rec(r: Rec, a: int, b: int) -> Rec:
+    return Rec(r.day, r.kind, r.idx, r.amp[a:b], r.cls[a:b], r.xyz[a:b])
+
+def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_days: Optional[Sequence[int]] = None,
+                     hard_negatives: Sequence[str] = (), hn_val_frac: float = 0.2, hn_gap: int = 200) -> Tuple[List[Rec], List[Rec], Dict[str, List[Rec]], Dict[int, np.ndarray]]:
     n_cal = int(CALIB_SECONDS * FS_HZ)
+    hard_neg = set(hard_negatives)
     bg: Dict[int, np.ndarray] = {}
     out: List[Rec] = []
     for r in recs:
@@ -109,6 +120,16 @@ def split_recordings(recs: List[Rec], train_days: Sequence[int] = (1,), test_day
         out.append(r)
     train, val, tests = [], [], {}
     for r in out:
+        if r.name in hard_neg:
+            # Interference recordings: first part trains, last part is held out so the presence
+            # threshold is chosen on data that contains interference. The gap keeps windows apart.
+            cut = int(len(r.amp) * (1.0 - hn_val_frac))
+            if hn_val_frac > 0 and cut - hn_gap > 0 and len(r.amp) - cut > 0:
+                train.append(_slice_rec(r, 0, cut - hn_gap))
+                val.append(_slice_rec(r, cut, len(r.amp)))
+            else:
+                train.append(r)
+            continue
         if r.day in train_days:
             if r.kind == "b":
                 part = {1: "train", 2: "val"}.get(r.idx, "test")
@@ -514,7 +535,8 @@ def print_results(results: Dict[str, Dict], mean_baseline: Optional[Dict[str, Di
 
 def build_datasets(recs, args, calib: str = "day"):
     pos_scale = args.pos_scale or detect_pos_scale(recs)
-    train, val, tests, bg = split_recordings(recs, args.train_days, args.test_days)
+    train, val, tests, bg = split_recordings(recs, args.train_days, args.test_days,
+                                             getattr(args, "hard_negatives", None) or (), getattr(args, "hn_val_frac", 0.2))
     bg_for = {d: (bg[d] if calib == "day" else bg[args.train_days[0]]) for d in bg}
     missing = {r.day for r in train + val + [x for v in tests.values() for x in v]} - set(bg)
     if missing:
@@ -578,7 +600,8 @@ def train_main(args) -> None:
         if score < best:
             best, best_state, best_thr = score, {k: v.detach().clone() for k, v in ema.state_dict().items()}, thr
             torch.save({"model": best_state, "config": {"window": args.window, "frame": frame.to_dict(), "threshold": float(thr),
-                                                        "pos_scale": float(pos_scale), "train_days": list(args.train_days)}}, args.out)
+                                                        "pos_scale": float(pos_scale), "train_days": list(args.train_days),
+                                                        "hard_negatives": list(args.hard_negatives or []), "hn_val_frac": float(args.hn_val_frac)}}, args.out)
             print(f"          saved best -> {args.out}")
     model.load_state_dict(best_state)
     print(f"\n[test] best model {args.out}; presence threshold {best_thr:.2f} chosen on validation data")
@@ -607,6 +630,7 @@ def evaluate_main(args) -> None:
     model = CsiLocalizer(frame.grid).to(device)
     model.load_state_dict(ck["model"])
     args.window, args.train_days = cfg["window"], tuple(cfg["train_days"])
+    args.hard_negatives, args.hn_val_frac = cfg.get("hard_negatives", []), cfg.get("hn_val_frac", 0.2)
     recs = load_recordings(args.data)
     run_evaluation(model, frame, recs, args, args.pos_scale or cfg["pos_scale"], cfg["threshold"], device)
 
@@ -709,8 +733,11 @@ class LiveLocalizer:
         return {"prob": float(prob), "present": bool(present), "xy_room": np.asarray(xy_room, float), "xy_world": xy_world, "tracks": tracks}
 
 class MultiTargetLocalizer:
-    def __init__(self, ckpt, det_thr: float = 0.4, gate_speed: float = 0.05, device: Optional[str] = None, hop: int = 25,
-                 rx_room: Sequence[float] = (6.0, 2.0), tx_room: Sequence[float] = (0.0, 2.0)):
+    def __init__(self, ckpt, det_thr: Optional[float] = None, gate_speed: float = 0.05, device: Optional[str] = None, hop: int = 25,
+                 rx_room: Sequence[float] = (6.0, 2.0), tx_room: Sequence[float] = (0.0, 2.0),
+                 loc_thr: Optional[float] = None, fusion_cfg: Optional[FusionConfig] = None):
+        # det_thr: fallback threshold of the external HumanDetector (used only if update_detector() is not given one).
+        # loc_thr: this model's own presence threshold; defaults to the value validated at training time.
         if torch is None:
             raise RuntimeError("PyTorch is required")
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -718,10 +745,12 @@ class MultiTargetLocalizer:
         cfg = ck["config"]
         self.frame = Frame.from_dict(cfg["frame"])
         self.window = int(cfg["window"])
-        self.threshold = float(det_thr)
+        self.threshold = float(loc_thr if loc_thr is not None else cfg["threshold"])
         self.net = CsiLocalizer(self.frame.grid).to(self.device)
         self.net.load_state_dict(ck["model"])
         self.net.eval()
+        self.fusion = PresenceFusion(fusion_cfg, loc_thr=self.threshold, det_thr=0.5 if det_thr is None else det_thr)
+        self.presence: Dict[str, object] = {}
 
         self.gate_speed = float(gate_speed)
         self.hop = int(hop)
@@ -741,11 +770,17 @@ class MultiTargetLocalizer:
         self.bg = a.mean(axis=0).astype(np.float32)
         self.buf.clear()
         self._since = 0
+        self.fusion.reset()
 
     def set_bg(self, bg_array) -> None:
         self.bg = np.asarray(bg_array, dtype=np.float32)
         self.buf.clear()
-        self._since = 0        
+        self._since = 0
+        self.fusion.reset()
+
+    def update_detector(self, prob: Optional[float] = None, thr: Optional[float] = None, decision: Optional[bool] = None) -> None:
+        """Feed the external HumanDetector result (prob = 1 - P(class 0), thr = its saved threshold)."""
+        self.fusion.update_detector(prob, thr, decision)
 
     def push_csi(self, amp_2rx) -> None:
         a = np.asarray(amp_2rx, float)
@@ -756,7 +791,7 @@ class MultiTargetLocalizer:
     def update_pose(self, x: float, y: float, t: float) -> None:
         self._pose_hist.append((float(t), float(x), float(y)))
 
-    def localize(self, grid=None, robot_xy=(0.0, 0.0), tx_xy=(5.0, 0.0), robot_rc=None, presence_on: bool = True) -> List[dict]:
+    def localize(self, grid=None, robot_xy=(0.0, 0.0), tx_xy=(5.0, 0.0), robot_rc=None, presence_on: Optional[bool] = None) -> List[dict]:
         if self.bg is None or len(self.buf) < self.window: return self.tracks
         if self._since < self.hop: return self.tracks
         self._since = 0
@@ -769,16 +804,15 @@ class MultiTargetLocalizer:
             prob = float(torch.sigmoid(pres)[0])
             xy_room = decode(logits, self.frame)[0]
 
-        # --- REDUNDANCY LOGIC ---
-        # 1. If external detector is ON, force localizer to output, UNLESS it's very sure there is NO human (prob < 0.1).
-        # 2. If external detector is OFF, but localizer is very confident there IS a human (prob > 0.8), override.
-        localizer_is_confident = prob > 0.8
-        localizer_is_sure_empty = prob < 0.1
-        
-        effective_presence = (presence_on and not localizer_is_sure_empty) or localizer_is_confident
-
-        if not effective_presence:
+        # --- REDUNDANCY: fuse this model's presence head with the external HumanDetector ---
+        # presence_on is only for callers that have a bare bool; prefer update_detector(prob, thr).
+        if presence_on is not None:
+            self.fusion.update_detector(decision=presence_on)
+        info = self.fusion.update(prob)
+        self.presence = {**info, "p_loc": prob}
+        if not info["present"]:
             self.tracks = self.tracker.update(np.zeros((0, 2)))
+            self.tracks = []
             return self.tracks
 
         s, R, t = self._room_to_world(robot_xy, tx_xy)
@@ -890,6 +924,9 @@ def main() -> None:
         if name != "inspect":
             s.add_argument("--calib", choices=["day", "train", "both"], default="both")
             s.add_argument("--no-baseline", action="store_true")
+            s.add_argument("--hard-negatives", nargs="*", default=list(DEFAULT_HARD_NEGATIVES),
+                           help="interference recordings used as extra empty-room training data (pass nothing to disable)")
+            s.add_argument("--hn-val-frac", type=float, default=0.2)
     t = sub.choices["train"]
     t.add_argument("--fake", action="store_true"); t.add_argument("--window", type=int, default=100)
     t.add_argument("--stride", type=int, default=25); t.add_argument("--grid", type=int, default=64)
