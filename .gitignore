@@ -1,3 +1,4 @@
 /datasets/*
 /slam_out/*
 *.pt
+*.ini

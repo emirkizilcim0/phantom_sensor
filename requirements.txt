@@ -13,8 +13,10 @@ matplotlib>=3.7
 mitsuba>=3.5
 drjit>=0.4
 sionna>=1.0
+sionna-rt
+sionna-rt-gui
 
-# Live hardware interfaces
 pyserial>=3.5
 rplidar-roboticia>=0.9
 breezyslam>=0.1
+
