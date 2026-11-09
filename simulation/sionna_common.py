@@ -6,16 +6,13 @@ Canonical layout everywhere: csi_rx is (N, 52, T)  (subcarriers, time).  Models 
 """
 import numpy as np
 import torch
+from scipy.signal import butter, filtfilt
 
 N_SC = 52
 
-
 # ---------------------------------------------------------------- data
 def load_sionna(path, rx=0, strength=1.0, window=200, hop=50, return_groups=False):
-    """Returns csi_rx (N, 52, T), presence (N,), xy (N, 2) [, groups (N,)].
-    v2 datasets (continuous sessions) are cut into sliding windows: label = person present in at least half of the
-    last 100 packets, xy = last seen position; groups = session id (session without a person = calibration recording).
-    v1 datasets (independent windows) are returned as they are, groups = None."""
+    """Returns csi_rx (N, 52, T), presence (N,), xy (N, 2) [, groups (N,)]."""
     d = np.load(path)
     groups = None
     if "csi_stream" in d.files:
@@ -70,8 +67,6 @@ def amplitude_report(csi_rx, presence):
 
 
 def dynamics_report(csi_rx, presence):
-    """Does a simulated person change the channel in the way the 3DO-trained models look at it?
-    The real-data detector mostly sees TEMPORAL fluctuation (motion). A static ray-traced snapshot has almost none."""
     e, p = csi_rx[presence == 0], csi_rx[presence == 1]
     if not len(e) or not len(p):
         return
@@ -85,9 +80,6 @@ def dynamics_report(csi_rx, presence):
 
 
 def split_indices(presence, xy, seed=0, val_frac=0.2, test_frac=0.2, groups=None):
-    """Deterministic split. With sessions (groups) whole sessions go to one split, so overlapping windows never
-    straddle train/test; the person-free calibration session always goes to train. Without sessions, person windows
-    are split BY POSITION and empty windows individually."""
     rng = np.random.default_rng(seed)
     out = {"train": [], "val": [], "test": []}
     if groups is not None:
@@ -121,8 +113,7 @@ def split_indices(presence, xy, seed=0, val_frac=0.2, test_frac=0.2, groups=None
 
 # ---------------------------------------------------------------- domain adaptation
 def resample_time(x, n):
-    """(52, T) -> (n, 52). n == T: as is. n < T: keep the most recent n packets (real-time dynamics preserved).
-    n > T: linear interpolation along TIME (this STRETCHES the dynamics, so prefer generating windows >= model window)."""
+    """(52, T) -> (n, 52). n == T: as is. n < T: keep the most recent n packets. n > T: linear interpolation."""
     T = x.shape[-1]
     if n == T:
         return x.T.copy()
@@ -136,13 +127,18 @@ def resample_time(x, n):
 
 
 class DomainAdapter:
-    """One global gain (fit on empty windows) + measurement noise. Nothing here depends on the individual
-    window, so the person's effect on the channel is preserved."""
-
-    def __init__(self, target_mean=45.0, noise_rel=0.02, agc_rel=0.01, seed=0):
+    """Includes Butterworth filtering to isolate human gait and measure HF noise (robot veto)."""
+    def __init__(self, target_mean=45.0, noise_rel=0.02, agc_rel=0.01, seed=0, 
+                 lowcut=0.3, highcut=8.0, fs=100.0):
         self.target_mean, self.noise_rel, self.agc_rel = target_mean, noise_rel, agc_rel
+        self.fs = fs
         self.rng = np.random.default_rng(seed)
         self.gain = 1.0
+        self._last_hf_energy = 0.0
+        
+        # 4th order Butterworth Bandpass Filter
+        nyq = 0.5 * fs
+        self._b, self._a = butter(4, [lowcut / nyq, highcut / nyq], btype='band')
 
     def fit(self, empty_windows):
         self.gain = self.target_mean / float(np.mean(empty_windows))
@@ -152,17 +148,29 @@ class DomainAdapter:
 
     def adapt(self, w, n_t):                       # w: (52, T)  ->  (n_t, 52) float32
         x = resample_time(w * self.gain, n_t)
-        x = x * (1.0 + self.rng.normal(0, self.noise_rel, x.shape))
-        x = x * (1.0 + self.rng.normal(0, self.agc_rel, (n_t, 1)))
-        return np.clip(x, 1e-3, None).astype(np.float32)
+        
+        # 1. Apply Butterworth Filter (Keep Human Gait, Remove Motor Vibration)
+        if x.shape[0] >= 30: # filtfilt needs enough samples for padding
+            x_filtered = filtfilt(self._b, self._a, x, axis=0)
+            # 2. Measure Rejected High-Frequency Energy
+            hf_component = x - x_filtered
+            self._last_hf_energy = float(np.std(hf_component, axis=0).mean())
+        else:
+            x_filtered = x
+            self._last_hf_energy = 0.0
+            
+        # 3. Add simulated hardware noise (to the in-band signal)
+        x_filtered = x_filtered * (1.0 + self.rng.normal(0, self.noise_rel, x_filtered.shape))
+        x_filtered = x_filtered * (1.0 + self.rng.normal(0, self.agc_rel, (n_t, 1)))
+        
+        return np.clip(x_filtered, 1e-3, None).astype(np.float32)
 
 
 def fit_adapter(csi_rx, presence, splits, target_mean=45.0, noise=0.02, agc=0.01, seed=0):
-    """Fit gain + background on TRAIN empty windows only (the 'empty-room recording')."""
     tr_empty = np.array([i for i in splits["train"] if presence[i] == 0])
     adapter = DomainAdapter(target_mean, noise, agc, seed)
     adapter.fit(csi_rx[tr_empty])
-    bg = adapter.clean(csi_rx[tr_empty]).mean(axis=(0, 2)).astype(np.float32)      # (52,)
+    bg = adapter.clean(csi_rx[tr_empty]).mean(axis=(0, 2)).astype(np.float32)
     print(f"[adapt] gain {adapter.gain:.3g}; background mean {bg.mean():.1f} (from {len(tr_empty)} empty train windows)")
     return adapter, bg
 
@@ -196,18 +204,16 @@ class NNDetector:
                 break
         print(f"[det] window={self.window} norm={self.norm} threshold={self.threshold:.2f} (from {src})")
 
-    def features(self, w_tc):                      # (T, 52) -> (1, 52, T)
+    def features(self, w_tc):
         return np.asarray(self._normalize(w_tc, self.norm, self.stats), np.float32)[None]
 
     @torch.no_grad()
-    def prob(self, feats):                         # (B, 1, 52, T) -> (B,)   score = 1 - P(class 0), as in training
+    def prob(self, feats):
         logits = self.model(torch.from_numpy(feats).to(self.device))
         return (1.0 - torch.softmax(logits, dim=1)[:, 0]).cpu().numpy()
 
 
 def adapt_batchnorm(model, feats, device, bs=64):
-    """AdaBN test-time adaptation: re-estimate BatchNorm statistics on unlabeled target-domain inputs.
-    Weights are untouched and nothing is saved to disk."""
     bns = [m for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
     if not bns:
         return 0
@@ -223,7 +229,6 @@ def adapt_batchnorm(model, feats, device, bs=64):
 
 
 def load_geometry(path):
-    """TX/RX/room geometry stored in the dataset (older datasets fall back to the original layout)."""
     d = np.load(path)
     g = {"tx": np.array([0.5, 3.0]), "rx": np.array([7.0, 3.2]), "room": np.array([8.0, 6.0]), "wall_x": 2.0}
     for k in ("tx", "rx", "room"):
@@ -235,26 +240,34 @@ def load_geometry(path):
 
 
 def inside_frame(xy_world, frame, s, R, t):
-    """True where a Sionna-world point lies inside the localizer's frame (room->world is s*R@room + t)."""
     xy = np.atleast_2d(np.asarray(xy_world, float))
     r = (R.T @ ((xy - t).T / s)).T
     return (np.abs(r[:, 0] - frame.cx) <= frame.half) & (np.abs(r[:, 1] - frame.cy) <= frame.half)
 
 
 class CalibratedDetector:
-    """Presence detector with NO training: it learns what the CURRENT environment looks like empty (the calibration
-    recording) and flags windows that deviate. Features: static spectrum change vs the empty background, temporal
-    fluctuation, fast-motion energy; each is z-scored against the empty windows. Works in any room by construction."""
-
+    """Presence detector with a physics-based High-Frequency Veto to reject robots."""
     def __init__(self, adapter, csi_rx, cal_idx, bg, n_t):
         self.bg = bg
+        self.adapter = adapter # Store adapter to access _last_hf_energy
+        
+        # Calibrate spatial/static features
         F = np.stack([self._features(adapter.adapt(csi_rx[i], n_t)) for i in cal_idx])
         self.mu = F.mean(0)
         self.sd = np.maximum(F.std(0), 0.1 * np.abs(self.mu) + 1e-6)
+        
+        # Calibrate the High-Frequency baseline on the empty room
+        hf_cal = []
+        for i in cal_idx:
+            adapter.adapt(csi_rx[i], n_t) # Trigger to update _last_hf_energy
+            hf_cal.append(adapter._last_hf_energy)
+        self.hf_mu = np.mean(hf_cal)
+        self.hf_sd = np.std(hf_cal) + 1e-6
+        
         zc = ((F - self.mu) / self.sd).max(1)
         self.z_thr = max(float(np.quantile(zc, 0.99)), 3.0)
 
-    def _features(self, x):                                   # x: (T, 52)
+    def _features(self, x):
         m = x.mean(0)
         return np.array([np.abs(m - self.bg).mean() / self.bg.mean(),
                          (x.std(0) / (m + 1e-9)).mean(),
@@ -263,13 +276,19 @@ class CalibratedDetector:
     def z(self, x):
         return float(np.max((self._features(x) - self.mu) / self.sd))
 
-    def prob(self, x):                                        # 0.5 exactly at the calibrated threshold
-        return float(1.0 / (1.0 + np.exp(-np.clip((self.z(x) - self.z_thr) / (0.3 * self.z_thr), -50, 50))))
+    def prob(self, x):
+        # 1. Base probability from standard features
+        base_prob = float(1.0 / (1.0 + np.exp(-np.clip((self.z(x) - self.z_thr) / (0.3 * self.z_thr), -50, 50))))
+        
+        # 2. High-Frequency Veto (Anti-Robot)
+        hf_z = (self.adapter._last_hf_energy - self.hf_mu) / self.hf_sd
+        if hf_z > 6.0:
+            return 0.0
+            
+        return base_prob
 
 
 def window_fraction(path, window=200, hop=50):
-    """Fraction of each window's packets in which the person is present, aligned with load_sionna(..., window, hop).
-    0 < fraction < 1 means the window straddles an enter/leave moment. None for old window datasets."""
     d = np.load(path)
     if "csi_stream" not in d.files:
         return None
@@ -283,15 +302,16 @@ def window_fraction(path, window=200, hop=50):
 
 
 class FingerprintLocalizer:
-    """Site-survey localizer. A short walk with KNOWN positions in the new room is turned into a fingerprint database
-    (static spectrum change vs the empty background); a window is localized by its k nearest fingerprints.
-    This is calibration in the room, not offline training on other data."""
-
-    def __init__(self, bg, k=5):
+    """Site-survey localizer. Uses temporal variance and derivatives to match movement patterns."""
+    def __init__(self, bg, k=3): 
         self.bg, self.k = bg, k
 
-    def features(self, x):                                   # x: (T, 52) adapted window -> (52,)
-        return (x.mean(0) - self.bg) / self.bg.mean()
+    def features(self, x):
+        m = x.mean(0)
+        static = (m - self.bg) / self.bg.mean()
+        temporal = x.std(0) / (m + 1e-9)
+        deriv = np.abs(np.diff(x, axis=0)).mean(0) / (m + 1e-9)
+        return np.r_[static, temporal, deriv]
 
     def fit(self, F, xy):
         self.mu, self.sd = F.mean(0), F.std(0) + 1e-9
