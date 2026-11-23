@@ -135,16 +135,20 @@ class CalibratedDetector:
         return base
 
 
+def fingerprint_features(x, bg):
+    mean = x.mean(0)
+    static = (mean - bg) / bg.mean()
+    temporal = x.std(0) / (mean + 1e-9)
+    derivative = np.abs(np.diff(x, axis=0)).mean(0) / (mean + 1e-9)
+    return np.r_[static, temporal, derivative]
+
+
 class FingerprintLocalizer:
     def __init__(self, bg, k=5):
         self.bg, self.k = bg, k
 
     def features(self, x):
-        m = x.mean(0)
-        static = (m - self.bg) / self.bg.mean()
-        temporal = x.std(0) / (m + 1e-9)
-        deriv = np.abs(np.diff(x, axis=0)).mean(0) / (m + 1e-9)
-        return np.r_[static, temporal, deriv]
+        return fingerprint_features(x, self.bg)
 
     def fit(self, F, xy):
         self.mu, self.sd = F.mean(0), F.std(0) + 1e-9

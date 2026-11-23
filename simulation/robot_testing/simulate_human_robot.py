@@ -1,5 +1,5 @@
 """
-simulate_human_robot.py: Full TTA (Detector + Localizer) using Fingerprint Site Survey.
+Replay the saved robot model by default. The original TTA demo is under --legacy-tta.
 
 Fixes vs. the original version
 ------------------------------
@@ -33,18 +33,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 
 root_dir = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(root_dir))
 sys.path.append(str(root_dir / "models"))
 sys.path.append(str(Path(__file__).resolve().parent))
 
-from models.train_localization import MultiTargetLocalizer, csi_features, decode, Frame
-from robot_common import CalibratedDetector, DomainAdapter, NNDetector, load_sionna_robot, FingerprintLocalizer
-from safe_adaptation import ReplayTrustAdapter, LocalizerReplayTrustAdapter
-from band_filters import HumanRobotClassifier, LineDetector, FEATURE_NAMES
+from simulation.robot_testing.band_filters import LineDetector
 
 ROOM_W, ROOM_H = 8.0, 6.0
 TX_WORLD = np.array([0.5, 3.0])
@@ -85,12 +80,50 @@ def main():
     ap.add_argument("--data", default="datasets/robot_test/sionna_robot.npz")
     ap.add_argument("--human-ckpt", default="human_detector_rba.pt")
     ap.add_argument("--multitarget-ckpt", default="localization_3do_rba.pt")
-    ap.add_argument("--localizer", choices=["3do", "fingerprint"], default="fingerprint")
-    ap.add_argument("--speed", type=float, default=1.0)
+    ap.add_argument("--localizer", choices=["3do", "fingerprint"], default="fingerprint",
+                    help="localizer for --legacy-tta")
+    ap.add_argument("--speed", type=float, default=1.0, help="recorded-time playback multiplier")
     ap.add_argument("--no-robot-cal", action="store_true",
                     help="do not use robot-only windows to calibrate the 'both' decision")
-    ap.add_argument("--no-gui", action="store_true", help="headless run, print summary only")
+    ap.add_argument("--no-gui", action="store_true", help="process the replay without opening a window")
+    ap.add_argument("--student-ckpt", type=Path, help="saved robot model (default: slam_out/sionna_robot_student.pt)")
+    ap.add_argument("--hide-truth", action="store_true", help="hide recorded labels and human XY from the animation")
+    ap.add_argument("--benchmark", action="store_true", help="headless comparison on held-out windows")
+    ap.add_argument("--proof-csv", type=Path, help="run the held-out benchmark and export window-level predictions")
+    ap.add_argument("--legacy-tta", action="store_true", help="run the original teacher-controlled animation")
     args = ap.parse_args()
+    if not np.isfinite(args.speed) or args.speed <= 0:
+        ap.error("--speed must be positive and finite")
+    if args.legacy_tta and (args.student_ckpt or args.benchmark or args.proof_csv or args.hide_truth):
+        ap.error("--legacy-tta cannot be combined with saved-model options")
+    if not args.legacy_tta:
+        if args.no_robot_cal or args.localizer != "fingerprint":
+            ap.error("--no-robot-cal and --localizer 3do require --legacy-tta")
+        checkpoint = args.student_ckpt or root_dir / "slam_out" / "sionna_robot_student.pt"
+        if not checkpoint.is_file():
+            ap.error(f"Missing robot model {checkpoint}. Run python -m models.train_tta_student --scenario robot")
+        torch.set_num_threads(1)
+        if args.benchmark or args.proof_csv is not None:
+            from models.train_tta_student import train_robot
+
+            train_robot(None, args.data, None, checkpoint=checkpoint,
+                        legacy=(args.human_ckpt, args.multitarget_ckpt), csv_path=args.proof_csv)
+        else:
+            from simulation.robot_testing.robot_student_replay import run_replay
+
+            run_replay(args.data, checkpoint, gui=not args.no_gui, speed=args.speed,
+                       show_truth=not args.hide_truth)
+        return
+
+    import matplotlib.pyplot as plt
+    import matplotlib.patches as patches
+    from models.train_localization import MultiTargetLocalizer, csi_features, decode, Frame
+    from simulation.robot_testing.band_filters import HumanRobotClassifier, FEATURE_NAMES
+    from simulation.robot_testing.robot_common import (
+        CalibratedDetector, DomainAdapter, NNDetector, load_sionna_robot, FingerprintLocalizer,
+    )
+    from simulation.robot_testing.safe_adaptation import ReplayTrustAdapter, LocalizerReplayTrustAdapter
+
     gui = not args.no_gui
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

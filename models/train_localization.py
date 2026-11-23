@@ -24,7 +24,10 @@ try:
 except ImportError:
     _scipy_lsa = None
 
-from presence_fusion import FusionConfig, PresenceFusion
+if __package__:
+    from .presence_fusion import FusionConfig, PresenceFusion
+else:
+    from presence_fusion import FusionConfig, PresenceFusion
 
 # Same interference recordings the HumanDetector trains on. Both models must see them,
 # otherwise one model's false alarms are exactly what the other one is asked to catch.
@@ -559,7 +562,7 @@ def train_main(args) -> None:
     frame = fit_frame(train, pos_scale, args.grid)
     print(f"[frame] centre ({frame.cx:.2f}, {frame.cy:.2f}) m, half {frame.half:.2f} m, {frame.grid}x{frame.grid} cells")
     ds_tr = WindowDataset(train, bg_for, pos_scale, args.window, args.stride, augment=True)
-    ds_va = WindowDataset(val, bg_for, pos_scale, args.window, args.window // 2)
+    ds_va = WindowDataset(val, bg_for, pos_scale, args.window, args.eval_stride or args.window // 2)
     n_pos, n_neg = int(ds_tr.present.sum()), int((ds_tr.present < 0.5).sum())
     print(f"[data] train windows {len(ds_tr)} (person {n_pos}, empty {n_neg}); val {len(ds_va)}; test recordings {({k: len(v) for k, v in tests.items()})}")
     pos_weight = n_neg / max(n_pos, 1)
@@ -601,7 +604,8 @@ def train_main(args) -> None:
             best, best_state, best_thr = score, {k: v.detach().clone() for k, v in ema.state_dict().items()}, thr
             torch.save({"model": best_state, "config": {"window": args.window, "frame": frame.to_dict(), "threshold": float(thr),
                                                         "pos_scale": float(pos_scale), "train_days": list(args.train_days),
-                                                        "hard_negatives": list(args.hard_negatives or []), "hn_val_frac": float(args.hn_val_frac)}}, args.out)
+                                                        "hard_negatives": list(args.hard_negatives or []), "hn_val_frac": float(args.hn_val_frac),
+                                                        "background": bg_for[args.train_days[0]].tolist()}}, args.out)
             print(f"          saved best -> {args.out}")
     model.load_state_dict(best_state)
     print(f"\n[test] best model {args.out}; presence threshold {best_thr:.2f} chosen on validation data")
@@ -614,7 +618,7 @@ def run_evaluation(model, frame: Frame, recs, args, pos_scale: float, thr: float
         results, base_mean = {}, {}
         mean_pos = ds_train.xy[ds_train.present > 0.5].mean(0)
         for name, rs in sorted({"val": val, **tests}.items()):
-            ds = WindowDataset(rs, bg_for, pos_scale, args.window, 50)
+            ds = WindowDataset(rs, bg_for, pos_scale, args.window, args.eval_stride or 50)
             results[name] = evaluate_split(model, frame, ds, thr, device, with_knn=None if args.no_baseline else ds_train)
             base_mean[name] = error_stats(np.linalg.norm(ds.xy - mean_pos, axis=1)[ds.present > 0.5])
         print(f"\n=== calibration: {'empty-room recording of the SAME day' if calib == 'day' else 'day-1 empty room only (no re-calibration)'} ===")
@@ -924,6 +928,7 @@ def main() -> None:
         if name != "inspect":
             s.add_argument("--calib", choices=["day", "train", "both"], default="both")
             s.add_argument("--no-baseline", action="store_true")
+            s.add_argument("--eval-stride", type=int, help="packet stride for validation and evaluation")
             s.add_argument("--hard-negatives", nargs="*", default=list(DEFAULT_HARD_NEGATIVES),
                            help="interference recordings used as extra empty-room training data (pass nothing to disable)")
             s.add_argument("--hn-val-frac", type=float, default=0.2)
@@ -937,6 +942,8 @@ def main() -> None:
     sub.choices["evaluate"].add_argument("--ckpt", required=True)
     sub.add_parser("selftest")
     a = ap.parse_args()
+    if a.cmd in ("train", "evaluate") and a.eval_stride is not None and a.eval_stride < 1:
+        ap.error("--eval-stride must be at least 1")
     if a.cmd == "selftest": selftest()
     elif a.cmd == "inspect": inspect_main(a)
     elif a.cmd == "train":

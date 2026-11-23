@@ -101,6 +101,7 @@ def main():
     ap.add_argument("--data", default="datasets/sionna_results/sionna_walk.npz")
     ap.add_argument("--human-ckpt", required=True)
     ap.add_argument("--multitarget-ckpt", required=True)
+    ap.add_argument("--student-ckpt", help="Drive presence and XY with a saved walking TTA student")
     ap.add_argument("--adapt", choices=["none", "bn", "tent"], default="tent")
     ap.add_argument("--strength", type=float, default=1.0)
     ap.add_argument("--presence-source", choices=["fusion", "detector"], default="detector")
@@ -124,6 +125,18 @@ def main():
     ap.add_argument("--no-gui", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    student = None
+    if args.student_ckpt:
+        if args.localizer != "fingerprint" or args.presence_source != "detector":
+            ap.error("--student-ckpt requires --localizer fingerprint and --presence-source detector")
+        from models.train_tta_student import Student
+
+        student = Student(args.student_ckpt)
+        if student.kind != "walk":
+            ap.error("--student-ckpt requires a walking student checkpoint")
+        config = student.config
+        if (args.noise, args.agc, args.hop) != (config["noise"], config["agc"], config["hop"]):
+            ap.error("Use the student checkpoint's noise, AGC and hop settings")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     rng = np.random.default_rng(args.seed)
@@ -144,8 +157,12 @@ def main():
         cal = np.flatnonzero(groups == cal_g)[:args.calib]
         walk_sessions = [g for g in sessions if g != cal_g]
         fp_g = walk_sessions[:args.fp_sessions] if args.localizer == "fingerprint" else []
+        if student is not None and fp_g != student.config["survey_sessions"]:
+            ap.error("Use the student checkpoint's survey sessions")
         stream = np.flatnonzero((groups != cal_g) & ~np.isin(groups, fp_g))
     else:
+        if student is not None:
+            ap.error("--student-ckpt requires a continuous session dataset")
         empties = rng.permutation(np.flatnonzero(presence == 0))
         cal = empties[:args.calib]
         rest_empty = np.sort(empties[args.calib:])
@@ -157,6 +174,8 @@ def main():
     adapter = DomainAdapter(45.0, args.noise, args.agc, args.seed)
     adapter.fit(csi_rx[cal])
     bg = adapter.clean(csi_rx[cal]).mean(axis=(0, 2)).astype(np.float32)
+    if student is not None and not np.allclose(bg, student.config["bg"].numpy()):
+        ap.error("The student's saved empty-room reference differs from this replay's reference")
     
     fp = None
     if args.localizer == "fingerprint":
@@ -208,10 +227,15 @@ def main():
         cal_line, = ax_prob.plot([], [], color="tab:purple", lw=2.5, label="CALIBRATED detector (drives decisions)")
         gt_line, = ax_prob.plot([], [], color="black", lw=1, alpha=0.5, drawstyle="steps-post", label="Ground truth")
         thr_line, = ax_prob.plot([], [], color="black", lw=1, ls=":", label="Det thr")
+        if student is not None:
+            student_line, = ax_prob.plot([], [], color="tab:red", lw=2, label="Saved student (drives decisions)")
+            hs = deque(maxlen=100)
+            cal_line.set_label("Calibrated teacher")
         ax_prob.legend(loc="lower left", ncol=4, fontsize=7)
         hx, hd, hfd, hl, hf, hc, hg = (deque(maxlen=100) for _ in range(7))
 
-    keys = ("gt", "det", "det0", "loc", "loc0", "fused", "x", "y", "x0", "y0", "thr", "cal")
+    keys = ("gt", "det", "det0", "loc", "loc0", "fused", "x", "y", "x0", "y0", "thr", "cal",
+            "student", "student_x", "student_y")
     rec = {k: [] for k in keys}
     
     try:
@@ -249,10 +273,15 @@ def main():
             info = loc.fusion.update(p_loc)
             fused_present = bool(info["present"]) if args.presence_source == "fusion" else bool(p_used >= thr_used)
             fused_prob = 1.0 / (1.0 + np.exp(-float(info.get("margin", 0.0))))
+            p_student, display_xy = float("nan"), raw_xy
+            if student is not None:
+                probability, estimate = student.predict_windows(w_det[None])
+                p_student, display_xy = float(probability[0]), estimate[0]
+                fused_present = p_student >= 0.5
             
             track_xy = None
             if fused_present:
-                tracks = loc.tracker.update(raw_xy.reshape(1, 2))
+                tracks = loc.tracker.update(display_xy.reshape(1, 2))
                 if tracks:
                     track_xy = (tracks[0]["x"], tracks[0]["y"])
             else:
@@ -262,12 +291,13 @@ def main():
             ad_det.update(torch.from_numpy(f_det).to(device), teacher_presence, teacher_conf=teacher_conf)
             ad_loc.update(x_loc, teacher_presence, teacher_xy_room, teacher_conf=teacher_conf)
 
-            for k, v in zip(keys, (gt, p_det, p_det0, p_loc, p_loc0, fused_present, raw_xy[0], raw_xy[1], raw_xy0[0], raw_xy0[1], det_thr, p_cal)):
+            for k, v in zip(keys, (gt, p_det, p_det0, p_loc, p_loc0, fused_present, raw_xy[0], raw_xy[1],
+                                   raw_xy0[0], raw_xy0[1], det_thr, p_cal, p_student, *display_xy)):
                 rec[k].append(v)
 
             if gui:
                 true_dot.set_data([true_pos[0]], [true_pos[1]]) if gt else true_dot.set_data([], [])
-                raw_dot.set_data([raw_xy[0]], [raw_xy[1]]) if fused_present else raw_dot.set_data([], [])
+                raw_dot.set_data([display_xy[0]], [display_xy[1]]) if fused_present else raw_dot.set_data([], [])
                 pred_dot.set_data([track_xy[0]], [track_xy[1]]) if track_xy else pred_dot.set_data([], [])
                 gt_hist.append(tuple(true_pos)) if gt else gt_hist.clear()
                 pr_hist.append(tuple(track_xy)) if track_xy else pr_hist.clear()
@@ -278,6 +308,9 @@ def main():
                     h.append(v)
                 det_line.set_data(hx, hd); fdet_line.set_data(hx, hfd); loc_line.set_data(hx, hl); fused_line.set_data(hx, hf); cal_line.set_data(hx, hc); gt_line.set_data(hx, hg)
                 thr_line.set_data([hx[0], hx[-1]], [det_thr, det_thr])
+                if student is not None:
+                    hs.append(p_student)
+                    student_line.set_data(hx, hs)
                 ax_prob.set_xlim(max(0, n - 100), max(100, n))
                 
                 fig.suptitle(f"Teacher-Student TTA | Win {n+1}/{len(stream)} | GT: {'YES' if gt else 'NO'} | "
@@ -323,7 +356,13 @@ def main():
             c = presence_report(gt, np.asarray(rec["cal"]), 0.5)
             print(f"calibrated (no network, label-free)| detector AUC {c['auc']:.3f} recall {c['recall']:.2f} FA {c['false_alarm']:.2f}")
             f = presence_report(gt, np.asarray(rec["fused"], float), 0.5)
-            print(f"fused (adapted)| recall {f['recall']:.3f} false-alarm {f['false_alarm']:.3f}")
+            if student is None:
+                print(f"fused (adapted)| recall {f['recall']:.3f} false-alarm {f['false_alarm']:.3f}")
+            else:
+                student_error = error_stats(np.hypot(rec["student_x"][pm] - tp[:, 0],
+                                                     rec["student_y"][pm] - tp[:, 1]))
+                print(f"saved student | recall {f['recall']:.3f} false-alarm {f['false_alarm']:.3f} "
+                      f"| position median {student_error['median']:.2f} m")
             print(f"reference: always guess the mean true position -> median {base['median']:.2f} m (correlation 0)")
             print(f"BN-affine drift: det {ad_det.drift():.3f}, loc {ad_loc.drift():.3f} (trust region {args.max_delta})")
             

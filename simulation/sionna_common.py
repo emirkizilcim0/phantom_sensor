@@ -241,6 +241,18 @@ def inside_frame(xy_world, frame, s, R, t):
     return (np.abs(r[:, 0] - frame.cx) <= frame.half) & (np.abs(r[:, 1] - frame.cy) <= frame.half)
 
 
+def calibration_features(x, bg):
+    """Background deviation, temporal coefficient of variation and fast variation."""
+    m = x.mean(0)
+    return np.array([np.abs(m - bg).mean() / bg.mean(),
+                     (x.std(0) / (m + 1e-9)).mean(),
+                     np.diff(x, axis=0).std() / m.mean()])
+
+
+def fingerprint_features(x, bg):
+    return (x.mean(0) - bg) / bg.mean()
+
+
 class CalibratedDetector:
     """Presence detector with NO training: it learns what the CURRENT environment looks like empty (the calibration
     recording) and flags windows that deviate. Features: static spectrum change vs the empty background, temporal
@@ -255,10 +267,7 @@ class CalibratedDetector:
         self.z_thr = max(float(np.quantile(zc, 0.99)), 3.0)
 
     def _features(self, x):                                   # x: (T, 52)
-        m = x.mean(0)
-        return np.array([np.abs(m - self.bg).mean() / self.bg.mean(),
-                         (x.std(0) / (m + 1e-9)).mean(),
-                         np.diff(x, axis=0).std() / m.mean()])
+        return calibration_features(x, self.bg)
 
     def z(self, x):
         return float(np.max((self._features(x) - self.mu) / self.sd))
@@ -291,7 +300,7 @@ class FingerprintLocalizer:
         self.bg, self.k = bg, k
 
     def features(self, x):                                   # x: (T, 52) adapted window -> (52,)
-        return (x.mean(0) - self.bg) / self.bg.mean()
+        return fingerprint_features(x, self.bg)
 
     def fit(self, F, xy):
         self.mu, self.sd = F.mean(0), F.std(0) + 1e-9
