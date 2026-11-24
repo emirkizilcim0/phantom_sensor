@@ -5,16 +5,17 @@ on an S3DIS floor plan.
 
     python slam/robot_rx_pygame.py          # start the simulator (this file is the engine behind it)
 
-Sensing:
-* LiDAR (5.5 Hz) -> scan-matching SLAM with wheel odometry -> person detection (LoS), always.
-* CSI streams continuously whenever the robot is still: a separate worker process ray-traces the
-  Tx -> robot-Rx channel 0.5 s at a time with Sionna; the models decide every 0.25 s on the latest
-  4 s (3DO network + multi-room detector + fusion filter + motion check). Ray tracing is slower than
-  real time, so the simulated clock follows the CSI stream while the robot is still.
+Sensing (slam/person_fusion.py, the same models and rules as the mission replay):
+* LiDAR (5.5 Hz) -> scan-matching SLAM with wheel odometry. The person appears to the LiDAR as two
+  walking legs, and a DR-SPAAM-style network (models/lidar_person_detector.py) finds them -> LoS.
+* CSI streams continuously whenever the robot is still. A separate worker process ray-traces the
+  Tx -> robot-Rx channel 0.5 s at a time with Sionna. The 3DO network and the multi-room detector
+  feed the learned robot-link head, which decides every 0.25 s on the latest 4 s. Ray tracing is
+  slower than real time, so the simulated clock follows the CSI stream while the robot is still.
   While the robot drives there is no CSI reading: a receiver that moves cannot be compared with an
-  empty reference (measured: its own motion leaves 13x the noise floor, the person is invisible).
-* Occlusion tracker: where the person can be, given where LiDAR last saw them and everything LiDAR
-  currently sees as empty. While CSI senses a person, that is where the NLoS person is reported.
+  empty reference (measured: its own motion leaves 13x the noise floor, and the person is invisible).
+* Person tracker: a Bayes filter over walkable cells that combines the walking model, LiDAR
+  detections, LiDAR's negative information and the CSI link-zone likelihood.
 """
 from __future__ import annotations
 
@@ -32,8 +33,7 @@ for p in (ROOT, ROOT / "slam"):
         sys.path.insert(0, str(p))
 
 from scan_matching_slam import ScanMatchingSlam  # noqa: E402
-from robot_rx_slam import (HISTORY, HOP, CSI_MOTION_GATE, HOLD_S, HOLD_SPREAD_M, LOCAL_CELL,  # noqa: E402
-                           OcclusionTracker, person_clusters, scaled)
+from person_fusion import HISTORY, HOP, PersonFusion  # noqa: E402  (no torch here: the CSI worker stays light)
 from simulation import s3dis_robot_mission as sim  # noqa: E402
 
 SCAN_DT = 1.0 / sim.SCAN_HZ
@@ -85,8 +85,8 @@ class PlanMap:
 # --------------------------------------------------------------------------- CSI worker process
 def csi_worker(conn, area, window, tx, rays, depth, person):
     """Owns the Sionna scene. Protocol:
-    in : ("start", spot_xy, k0, present) | ("stop",) | ("present", bool) | None (exit)
-    out: ("ready",) | ("empty", [800, 52]) | ("seg", [50, 52]) | ("error", text)"""
+    in : ("start", spot_xy, k0, present, stop_id) | ("stop",) | ("present", bool) | None
+    out: ("ready",) | ("empty", stop_id, [800, 52]) | ("seg", stop_id, [50, 52]) | ("error", text)"""
     import warnings
 
     warnings.filterwarnings("ignore")
@@ -124,14 +124,14 @@ def csi_worker(conn, area, window, tx, rays, depth, person):
             return
         if msg[0] != "start":
             continue
-        _, spot, k, present = msg
+        _, spot, k, present, stop_id = msg
         try:
             robot.position = [float(spot[0]), float(spot[1]), zr]
             rx.position = [float(spot[0]), float(spot[1]), sim.RX_HEIGHT]
             body.position = [0.0, 0.0, -50.0]
             empty = np.repeat(trace(1), 800, axis=0)              # the empty reference at this spot
             noise = 0.02 * float(empty.mean())
-            conn.send(("empty", np.abs(empty + rng.normal(0, noise, empty.shape)).astype(np.float32)))
+            conn.send(("empty", stop_id, np.abs(empty + rng.normal(0, noise, empty.shape)).astype(np.float32)))
             while True:                                       # stream until told to stop
                 command = None
                 while conn.poll():
@@ -154,7 +154,7 @@ def csi_worker(conn, area, window, tx, rays, depth, person):
                 else:
                     body.position = [0.0, 0.0, -50.0]
                 seg = trace(SEG)
-                conn.send(("seg", np.abs(seg + rng.normal(0, noise, seg.shape)).astype(np.float32)))
+                conn.send(("seg", stop_id, np.abs(seg + rng.normal(0, noise, seg.shape)).astype(np.float32)))
                 k += SEG
         except (EOFError, OSError):
             return
@@ -167,12 +167,6 @@ class Simulator:
     def __init__(self, args, status=print):
         import multiprocessing as mp
 
-        from models.domain_presence import DomainPresence
-        from models.room_calibration import calibration_motion
-        from models.train_presence_3do import SupervisedPresenceModel
-        from models.transfer_room_detector import PresenceFilter
-
-        self._DP, self._SP, self._PF, self._motion = DomainPresence, SupervisedPresenceModel, PresenceFilter, calibration_motion
         self.args = args
         status("Loading the building ...")
         self.win = sim.load_window(args.area, tuple(args.window))
@@ -187,18 +181,23 @@ class Simulator:
         self._origin = self.pose.copy()                       # the SLAM frame starts here
         status("Generating the person's walk ...")
         self.person = sim.human_walk(self.win, 1800, args.seed)
+        # Gait for the LiDAR legs: walking direction and phase (one cycle per ~1.2 m walked).
+        step = np.diff(self.person, axis=0, append=self.person[-1:])
+        self.walk_heading = np.arctan2(*np.roll(step, 1, axis=1).T)
+        for k in range(1, len(step)):                         # keep the last heading while standing
+            if not step[k].any():
+                self.walk_heading[k] = self.walk_heading[k - 1]
+        self.walk_phase = 2 * np.pi * np.cumsum(np.linalg.norm(step, axis=1)) / 1.2
         self.present, self.t = True, 0.0
         self.slam = ScanMatchingSlam()
         self.rng = np.random.default_rng(args.seed)
-        self.ckpt = Path(args.checkpoints)
-        xs = np.arange(self.win.origin[0] + LOCAL_CELL / 2, self.win.origin[0] + self.win.size[0], LOCAL_CELL)
-        ys = np.arange(self.win.origin[1] + LOCAL_CELL / 2, self.win.origin[1] + self.win.size[1], LOCAL_CELL)
-        self.cells = np.column_stack([np.repeat(xs, len(ys)), np.tile(ys, len(xs))])
-        free_cells = self.plan.known_free(self.cells) & (self.plan.clearance(self.cells) > 0.15)
-        self.tracker = OcclusionTracker(self.cells, (len(xs), len(ys)), free_cells)
-        self.lidar_track, self.last_seen, self.last_drive = [], -1e9, time.perf_counter()
-        self._vis_at, self._visible = None, None
-        self.csi = dict(state="starting", b=None, motion=None, p3=None, det=None, person=False, history=[])
+        status("Loading the models (LiDAR DR-SPAAM, CSI head, link zones) ...")
+        bounds = (*self.win.origin, *(np.asarray(self.win.origin) + self.win.size))
+        self.fusion = PersonFusion(args.checkpoints, self.plan, bounds, self.tx[:2], csi_zones=not args.no_csi_zones)
+        self.cells = self.fusion.tracker.cells
+        self.stop_id = 0
+        self.last_drive = time.perf_counter()
+        self.csi = dict(state="starting", history=[])
         self.conn, child = mp.Pipe()
         self.worker = mp.Process(target=csi_worker, daemon=True,
                                  args=(child, args.area, list(args.window), self.tx.tolist(), args.rays, args.depth,
@@ -227,18 +226,21 @@ class Simulator:
             self.conn.send(("present", present))
 
     def _start_stream(self):
-        self.csi.update(state="streaming", spot=self.pose[:2].copy(), t0=self.t, packets=0, buffer=[], queue=[],
-                        models=None, done=0, b=None, motion=None, person=False)
-        self.conn.send(("start", self.pose[:2].copy(), int(self.t * sim.FS), self.present))
+        self.stop_id += 1
+        self.csi.update(state="streaming", t0=self.t, packets=0, buffer=[], queue=[], ready=False, done=0,
+                        rx=self.out["robot"].copy())
+        self.conn.send(("start", self.pose[:2].copy(), int(self.t * sim.FS), self.present, self.stop_id))
 
     def _stop_stream(self):
         if self.csi["state"] == "streaming":
             self.conn.send(("stop",))
-        self.csi.update(state="idle", b=None, motion=None, person=False)
+            self.fusion.csi_stop()
+        self.csi.update(state="idle")
 
     def _poll_worker(self):
         if self.csi["state"] in ("starting", "streaming") and not self.worker.is_alive():
             self.csi.update(state="error", error="CSI worker stopped (see terminal); LiDAR keeps working")
+            self.fusion.csi_stop()
             return
         while self.conn.poll():
             msg = self.conn.recv()
@@ -247,14 +249,15 @@ class Simulator:
                 self.csi["state"] = "idle"
             elif kind == "error":
                 self.csi.update(state="error", error=msg[1])
-            elif self.csi["state"] != "streaming":
+                self.fusion.csi_stop()
+            elif self.csi["state"] != "streaming" or msg[1] != self.stop_id:
                 continue                                      # stale data from a stopped stream
             elif kind == "empty":
-                empty = msg[1]
-                self.csi["models"] = (self._SP(self.ckpt / "3do_presence.pt", empty_packets=empty),
-                                      self._DP(self.ckpt / "domain_presence_erm.pt", empty), self._PF())
+                # The empty reference at this spot; the robot's SLAM position is the Rx position.
+                self.fusion.csi_start(self.csi["rx"], msg[2])
+                self.csi["ready"] = True
             elif kind == "seg":
-                self.csi["queue"].append(msg[1])              # consumed when the simulated clock reaches it
+                self.csi["queue"].append(msg[2])              # consumed when the simulated clock reaches it
 
     def _add_segment(self, seg):
         c = self.csi
@@ -262,18 +265,21 @@ class Simulator:
         c["packets"] += len(seg)
         data = np.concatenate(c["buffer"])[-(HISTORY + 4 * SEG):]
         c["buffer"] = [data]
-        p3, det, filt = c["models"]
         start = c["packets"] - len(data)
         for end in range(max(HISTORY, c["done"] + HOP), c["packets"] + 1, HOP):
-            w = data[end - start - HISTORY:end - start]
-            q1 = float(p3.predict_histories(w[None])[0][0])
-            q2 = float(det.predict_history(w))
-            b = filt.update([q1, q2], [float(p3.threshold), det.threshold])
-            m = self._motion(w)
-            c.update(b=b, motion=m, p3=scaled(q1, p3.threshold), det=scaled(q2, det.threshold),
-                     person=b >= 0.5 and m > CSI_MOTION_GATE, done=end)
-            c["history"].append((c["t0"] + end / sim.FS, b if m > CSI_MOTION_GATE else min(b, 0.49)))
+            t_end = c["t0"] + end / sim.FS
+            score = self.fusion.csi_window(t_end, data[end - start - HISTORY:end - start])
+            c["done"] = end
+            c["history"].append((t_end, score))
         c["history"] = c["history"][-400:]
+
+    def csi_view(self):
+        """What the panel shows about CSI: state, the head's score and the two base models."""
+        f = self.fusion.csi
+        return dict(state=self.csi["state"], error=self.csi.get("error"), packets=self.csi.get("packets", 0),
+                    score=None if f is None else f["score"], person=bool(f and f["person"]),
+                    p3=None if f is None else f["p3"], det=None if f is None else f["det"],
+                    threshold=self.fusion.head.threshold)
 
     # ---------------- one simulation step
     def step(self, dt):
@@ -292,7 +298,7 @@ class Simulator:
             available = c["t0"] + (c["packets"] + SEG * len(c["queue"])) / sim.FS
             dt = max(0.0, min(available, self.t + dt) - self.t)
             target = self.t + dt
-            while c["queue"] and c["models"] is not None and c["t0"] + (c["packets"] + SEG) / sim.FS <= target + 1e-9:
+            while c["queue"] and c["ready"] and c["t0"] + (c["packets"] + SEG) / sim.FS <= target + 1e-9:
                 self._add_segment(c["queue"].pop(0))
             if dt < SCAN_DT * 0.5 and hasattr(self, "out"):
                 return self.out
@@ -304,39 +310,22 @@ class Simulator:
         nxt = self.pose[:2] + v * dt * np.array([np.cos(self.pose[2]), np.sin(self.pose[2])])
         if self.plan.clearance(nxt)[0] > 0.22:
             self.pose[:2] = nxt
-        person = self.person[int(self.t * sim.FS) % len(self.person)]
-        angles, dists = sim.lidar_scan(self.win, self.pose, person if self.present else None, rng=self.rng)
+        k = int(self.t * sim.FS) % len(self.person)
+        person = self.person[k]
+        legs = [(c, r, 0) for c, r in sim.leg_circles(person, self.walk_heading[k], self.walk_phase[k])]
+        angles, dists = sim.lidar_scan(self.win, self.pose, bodies=legs if self.present else None, rng=self.rng)
         dturn = (self.pose[2] - old[2] + np.pi) % (2 * np.pi) - np.pi
-        odom = (np.linalg.norm(self.pose[:2] - old[:2]) * 1000 * (1 + self.rng.normal(0, 0.02)),
+        odom = (np.sign(v) * np.linalg.norm(self.pose[:2] - old[:2]) * 1000 * (1 + self.rng.normal(0, 0.02)),
                 np.degrees(dturn) + self.rng.normal(0, 0.05))
         spose = self.slam.update(angles, dists, odom)
         robot = self.slam_to_map(spose[:2])[0]
         heading = spose[2] + self._origin[2]
-        pts, rng_m = self.slam.scan_points(spose, angles, dists)
+        pts, _ = self.slam.scan_points(spose, angles, dists)
         pts = self.slam_to_map(pts)
-        people = person_clusters(pts, rng_m, self.plan, robot)
-        self.lidar_track = (self.lidar_track + [min(people, key=lambda p: np.linalg.norm(p - robot)) if people else None])[-3:]
-        seen = [p for p in self.lidar_track if p is not None]
-        lidar_person = (self.lidar_track[-1] if self.lidar_track[-1] is not None and len(seen) >= 2
-                        and np.linalg.norm(seen[-1] - seen[0]) < 1.0 else None)
-        if self._vis_at is None or np.linalg.norm(robot - self._vis_at) > 0.05:
-            self._visible, self._vis_at = self.plan.visible(robot, self.cells), robot.copy()
-        belief = self.tracker.step(max(dt, 1e-3), self._visible, lidar_person)
-        if lidar_person is not None:
-            self.last_seen = self.t
-        mean = belief @ self.cells
-        spread = float(np.sqrt(belief @ np.sum((self.cells - mean) ** 2, axis=1)))
-        status, source, est = "none", "", None
-        if lidar_person is not None:
-            status, source, est = "LoS", "LiDAR", lidar_person
-        elif streaming and self.csi["person"]:                # CSI senses a person LiDAR cannot see
-            status, source, est = "NLoS", "csi", mean
-        elif (self.t - self.last_seen) <= HOLD_S and spread <= HOLD_SPREAD_M:
-            status, source, est = "NLoS", "tracked", mean
-        dist = None if est is None else float(np.linalg.norm(est - robot) if status == "LoS"
-                                               else belief @ np.linalg.norm(self.cells - robot, axis=1))
-        self.out = dict(robot=robot, heading=heading, pts=pts, status=status, source=source, est=est, dist=dist,
-                        spread=spread, person=person, belief=belief, driving=driving)
+        self.fusion.scan(self.t, dt, angles, dists, robot, heading)
+        rep = self.fusion.report(self.t, robot)
+        self.out = dict(robot=robot, heading=heading, pts=pts, person=person, driving=driving,
+                        lidar_score=self.fusion.detection_score, belief=self.fusion.tracker.belief, **rep)
         return self.out
 
     def close(self):

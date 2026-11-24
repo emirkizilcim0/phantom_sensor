@@ -2,11 +2,15 @@
 #
 #   powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -Gui
 #   powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -Gui -Frame heading
+#   powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -SkipTrain
 #
+# Trains three robot-side models (CSI presence head, CSI link zones, DR-SPAAM-style LiDAR detector)
+# unless -SkipTrain.
 # Needs the checkpoints from the unseen-room pipeline in slam_out (3do_presence.pt,
 # domain_presence_erm.pt) and the S3DIS maps in datasets/lidar_scans/s3edis_maps. Rendering needs Sionna RT.
 param(
     [switch]$SkipRender,
+    [switch]$SkipTrain,
     [switch]$Gui,
     [ValidateSet("map", "heading")] [string]$Frame = "map",
     [string]$GuiMission = "datasets/robot_rx/area1_mission.npz"
@@ -31,6 +35,13 @@ if (-not $SkipRender) {
             python -m simulation.s3dis_robot_mission @($m.args) --out "datasets/robot_rx/$($m.name).npz"
         }
     }
+}
+if (-not $SkipTrain) {
+    # Fit on area1_mission, choose thresholds on area1_mission_s2, test on area1_north_s3.
+    Step "Train the robot-link CSI presence head" { python -m models.robot_link_presence }
+    Step "Train the CSI link-zone likelihood" { python -m models.link_zone_localizer }
+    Step "Train the DR-SPAAM-style LiDAR person detector" { python -m models.lidar_person_detector train }
+    Step "Test the LiDAR person detector (north window + unseen Area_5)" { python -m models.lidar_person_detector evaluate }
 }
 foreach ($m in $missions) {
     Step "Run LiDAR SLAM + CSI fusion on $($m.name)" {

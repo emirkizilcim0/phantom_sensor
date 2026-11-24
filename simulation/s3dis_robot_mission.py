@@ -285,8 +285,22 @@ def human_walk(win, duration, seed, speed=(0.6, 0.9), pause=(0.5, 2.5), dt=0.01)
 
 
 # --------------------------------------------------------------------------- LiDAR
-def lidar_scan(win, pose, human_xy=None, beams=360, max_range=12.0, noise=0.01, rng=None):
-    """One RPLIDAR-style scan: clockwise angles (deg) and ranges (mm) from the robot pose."""
+def leg_circles(xy, heading, phase, leg_radius=0.065, hip=0.10, stride=0.22):
+    """A walking person at RPLIDAR height (~0.2 m): two legs, scissoring along the walking direction."""
+    f = np.array([np.cos(heading), np.sin(heading)])
+    side = np.array([-f[1], f[0]])
+    swing = stride * np.sin(phase)
+    xy = np.asarray(xy, float)
+    return [(xy + hip * side + swing * f, leg_radius), (xy - hip * side - swing * f, leg_radius)]
+
+
+def lidar_scan(win, pose, human_xy=None, beams=360, max_range=12.0, noise=0.01, rng=None, bodies=None,
+               return_hits=False):
+    """One RPLIDAR-style scan: clockwise angles (deg) and ranges (mm) from the robot pose.
+
+    ``human_xy``: the person as one 0.2 m circle (as in the recorded missions). ``bodies``: any circles
+    as (centre_xy, radius, label), e.g. two legs per person; ``return_hits`` also returns, per beam,
+    the label of the body that beam hit (-1: the static map)."""
     rng = rng or np.random.default_rng()
     x, y, heading = pose
     ccw = np.linspace(0.0, 360.0, beams, endpoint=False)
@@ -296,19 +310,24 @@ def lidar_scan(win, pose, human_xy=None, beams=360, max_range=12.0, noise=0.01, 
     py = y + steps[:, None] * np.sin(rays)[None]
     hit = win.occupied(np.column_stack([px.ravel(), py.ravel()])).reshape(px.shape)
     rng_m = np.where(hit.any(0), steps[np.argmax(hit, 0)], max_range)
-    if human_xy is not None:   # analytic ray-circle intersection with the person
-        d = np.column_stack([np.cos(rays), np.sin(rays)])
-        f = np.array([x, y]) - human_xy
+    circles = list(bodies or [])
+    if human_xy is not None:
+        circles.append((np.asarray(human_xy, float), HUMAN_LIDAR_RADIUS, 0))
+    labels = np.full(beams, -1)
+    d = np.column_stack([np.cos(rays), np.sin(rays)])
+    for centre, radius, label in circles:        # analytic ray-circle intersection
+        f = np.array([x, y]) - np.asarray(centre, float)
         b = d @ f
-        c = f @ f - HUMAN_LIDAR_RADIUS ** 2
-        disc = b ** 2 - c
+        disc = b ** 2 - (f @ f - radius ** 2)
         t = -b - np.sqrt(np.maximum(disc, 0))
-        ok = (disc > 0) & (t > 0.12)
-        rng_m = np.where(ok & (t < rng_m), t, rng_m)
+        closer = (disc > 0) & (t > 0.12) & (t < rng_m)
+        rng_m = np.where(closer, t, rng_m)
+        labels[closer] = label
     rng_m = np.clip(rng_m + rng.normal(0, noise, beams), 0.12, max_range)
     cw = (360.0 - ccw) % 360.0
     order = np.argsort(cw)
-    return cw[order].astype(np.float32), (rng_m[order] * 1000).astype(np.float32)
+    out = cw[order].astype(np.float32), (rng_m[order] * 1000).astype(np.float32)
+    return (*out, labels[order]) if return_hits else out
 
 
 def line_of_sight(win, a, b):

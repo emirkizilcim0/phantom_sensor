@@ -51,20 +51,26 @@ was tried and why it was rejected.
 ## Robot-carried receiver: LiDAR SLAM + CSI, distance and LoS / NLoS
 
 A fixed ESP32 Tx on a wall; the robot carries the LiDAR and an ESP32 Rx. On an S3DIS floor plan the
-robot maps the building (scan-matching SLAM + wheel odometry), finds the person (LiDAR = **LoS**, with
-distance), reports people it cannot see (CSI while stopped, or a just-lost LiDAR track = **NLoS**, with
-an estimated distance), and draws the live map centred on itself (robot at 0, 0).
+robot maps the building (scan-matching SLAM + wheel odometry) and finds the person with trained models:
+a DR-SPAAM-style LiDAR network (after RWTHVision/2D_lidar_person_detection) for people it sees
+(**LoS**, with distance), a learned CSI head on the Tx -> robot link while the robot is still for people
+it cannot see (**NLoS**), and a Bayes tracker for where they are. The live map is drawn centred on the
+robot (robot at 0, 0). Drive it yourself with `python slam/robot_rx_pygame.py`.
 **Full explanation and results: [docs/ROBOT_RX_SLAM_GUIDE.md](docs/ROBOT_RX_SLAM_GUIDE.md).**
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scriptsun_robot_rx_pipeline.ps1 -Gui     # render 3 missions, run, viewer
-python -m simulation.s3dis_robot_mission --out datasets/robot_rx/area1_mission.npz      # one mission (~1-2 min)
-python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_mission.npz              # live robot-centred viewer
-python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_mission.npz --frame heading   # robot faces up
+python slam/robot_rx_pygame.py                                                              # drive the robot yourself
+powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -Gui   # train, run 3 missions, viewer
+python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_mission.npz                  # mission replay viewer
 ```
 
-On two held-out missions: LoS distance error 6.8 cm (median), NLoS distance error 0.46–0.47 m, LoS/NLoS
-label correct 96–98 % when a person is reported, SLAM pose error 1.2–3.3 cm.
+Upgrade, old → new on the held-out test mission (`docs/ROBOT_RX_SLAM_GUIDE.md` section 7):
+* CSI calls a present person while the robot is still: 5% → 32%.
+* Person near the Tx–Rx link: 12% → 53%. Between the radios in an unseen building: 48–97% → 100%.
+* LoS distance error: 6.8 cm → 0.8 cm.
+* No CSI or LiDAR false alarms.
+
+The LiDAR network finds 90% of people (legs) in a building it never saw, against 77% for the old rule.
 
 ### Room-B single-room evaluator (previous pipeline)
 

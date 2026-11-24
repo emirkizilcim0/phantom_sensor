@@ -8,10 +8,12 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
 Keys:  W/S or Up/Down drive   A/D or Left/Right turn   P person leaves/returns
        T truth on/off   H heading-up view   +/- zoom   Esc quit
 
-CSI streams by itself whenever the robot stands still (0.4 s after you release the keys) and the
-models decide every 0.25 s. While you drive there is no CSI reading: a moving receiver cannot be
-compared with an empty reference. Ray tracing is slower than real time, so the simulated clock runs
-slower while the robot senses (shown in the panel).
+Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network sees the person directly (LoS); the
+learned CSI head decides every 0.25 s whether a moving person disturbs the Tx -> robot link (NLoS
+when LiDAR does not see them); a Bayes tracker keeps where they can be. CSI streams by itself
+whenever the robot stands still (0.4 s after you release the keys). While you drive there is no
+CSI reading: a moving receiver cannot be compared with an empty reference. Ray tracing is slower
+than real time, so the simulated clock runs slower while the robot senses.
 """
 from __future__ import annotations
 
@@ -81,15 +83,23 @@ class Window:
             pg.draw.line(self.screen, (200, 205, 215), (0, y), (MAP, y), 1)
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (x + 2, MAP - 16))
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
-        # NLoS: where the person can be (occlusion tracker)
+        # Where the person can be (the tracker's belief) while they are reported NLoS.
         if o["status"] == "NLoS":
             b = o["belief"] / max(o["belief"].max(), 1e-12)
-            cs = int(np.ceil(s * 0.5))
+            cs = int(np.ceil(s * S.fusion.tracker.cell))
+            shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
             for (x, y), w in zip(self.px(rel(S.cells)), b):
-                if w > 0.08 and 0 <= x < MAP and 0 <= y < MAP:
-                    shade = pg.Surface((cs, cs), pg.SRCALPHA)
-                    shade.fill((240, 120, 40, int(170 * w)))
-                    self.screen.blit(shade, (x - cs / 2, y - cs / 2))
+                if w > 0.05 and -cs <= x < MAP + cs and -cs <= y < MAP + cs:
+                    shade.fill((240, 120, 40, int(30 + 150 * w)), (x - cs / 2, y - cs / 2, cs, cs))
+            self.screen.blit(shade, (0, 0))
+            if o["region"] is not None:
+                lo = np.asarray(o["region"], float)
+                corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
+                pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
+        # CSI sensing zone while still: the Tx -> Rx ellipse where a moving person is caught best.
+        cv = S.csi_view()
+        if cv["state"] == "streaming" and S.fusion.csi is not None:
+            self.ellipse(rel, S.tx[:2], S.fusion.csi["rx"], 0.5, (176, 50, 159))
         tr = np.asarray(S.slam.trajectory[-800:], float)
         if len(tr) > 1:
             pg.draw.lines(self.screen, (120, 120, 120), False, self.px(rel(S.slam_to_map(tr))), 1)
@@ -106,14 +116,26 @@ class Window:
             col = GREEN if o["status"] == "LoS" else RED
             pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 3)
             pg.draw.circle(self.screen, col, ep, 13, 3)
-            unc = "" if o["status"] == "LoS" else f" (+-{o['spread']:.1f} m)"
-            self.screen.blit(self.big.render(f"{o['status']} ({o['source']})  {o['dist']:.1f} m{unc}", True, col,
+            unc = "" if o["status"] == "LoS" else f" +-{o['spread']:.1f}"
+            self.screen.blit(self.big.render(f"{o['status']} ({o['source']})  {o['dist']:.1f}{unc} m", True, col,
                                              (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
         f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
         pg.draw.line(self.screen, BLUE, (MAP / 2, MAP / 2), f, 4)
         pg.draw.circle(self.screen, BLUE, (MAP / 2, MAP / 2), 11)
         self.panel()
         pg.display.flip()
+
+    def ellipse(self, rel, a, b, excess, col):
+        """Outline of the points whose Tx -> point -> Rx path is ``excess`` m longer than the link."""
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        half = np.linalg.norm(b - a) / 2
+        major = half + excess / 2
+        minor = np.sqrt(max(major ** 2 - half ** 2, 1e-6))
+        ang = np.arctan2(*(b - a)[::-1])
+        t = np.linspace(0, 2 * np.pi, 72)
+        pts = np.column_stack([major * np.cos(t), minor * np.sin(t)]) @ np.array(
+            [[np.cos(ang), np.sin(ang)], [-np.sin(ang), np.cos(ang)]]) + (a + b) / 2
+        self.pg.draw.lines(self.screen, col, True, self.px(rel(pts)), 1)
 
     def dashed(self, a, b, col):
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -123,21 +145,21 @@ class Window:
 
     def panel(self):
         pg, S, o = self.pg, self.sim, self.sim.out
-        c = S.csi
+        c = S.csi_view()
         pg.draw.rect(self.screen, (246, 247, 249), (MAP, 0, W - MAP, H))
         if c["state"] == "starting":
             csi = ["CSI engine starting (~30 s)...", "drive meanwhile"]
         elif c["state"] == "error":
-            csi = ["error: " + str(c.get("error"))[:34]]
+            csi = ["error: " + str(c["error"])[:34]]
         elif o["driving"]:
             csi = ["no reading: robot driving", "(stop to sense)"]
-        elif c["state"] == "streaming" and c["b"] is None:
-            got = c.get("packets", 0) / sim.FS
+        elif c["state"] == "streaming" and c["score"] is None:
+            got = c["packets"] / sim.FS
             csi = [f"collecting still CSI {min(got, 4.0):.1f}/4.0 s", "(sim clock slowed: ray tracing)"]
         elif c["state"] == "streaming":
-            verdict = ("PERSON sensed" if c["person"] else "no moving person" if c["b"] < 0.5 else "ignored: nothing moving")
-            csi = [f"Human (final) {c['b']:.2f}   motion {c['motion']:.2f}",
-                   f"3DO {c['p3']:.2f}   detector {c['det']:.2f}", f"-> {verdict}  (updates every 0.25 s)"]
+            verdict = "PERSON moving near the link" if c["person"] else "no moving person"
+            csi = [f"Human (final) {c['score']:.2f}   (CSI head)", f"3DO {c['p3']:.2f}   detector {c['det']:.2f}",
+                   f"-> {verdict}", "   (updates every 0.25 s)"]
         else:
             csi = ["waiting to stand still"]
         fused = "no person" if o["status"] == "none" else f"{o['status']} ({o['source']}) {o['dist']:.2f} m"
@@ -147,7 +169,7 @@ class Window:
                  ("FUSED RESULT", self.big, (20, 20, 20)),
                  (fused, self.big, GREEN if o["status"] == "LoS" else RED if o["status"] == "NLoS" else GRAY)]
         if o["status"] == "NLoS":
-            lines.append((f"  position uncertainty +-{o['spread']:.1f} m", self.small, (90, 90, 90)))
+            lines.append((f"  +-{o['spread']:.1f} m; {o['mass']:.0%} of the belief within 1 m", self.small, (90, 90, 90)))
         lines += [("", self.font, 0), ("CSI (Tx -> robot Rx)", self.big, (20, 20, 20))]
         lines += [(t, self.font, (40, 40, 40)) for t in csi]
         y = 16
@@ -156,8 +178,9 @@ class Window:
                 self.screen.blit(font.render(text, True, col), (MAP + 16, y))
             y += font.get_linesize() + 2
         y = self.plot(y + 6)
-        tail = [("", self.font, 0), ("LiDAR: " + ("person seen" if o["status"] == "LoS" else "nobody visible"),
-                                     self.font, (40, 40, 40))]
+        lidar = (f"LiDAR (DR-SPAAM): person, score {o['lidar_score']:.2f}" if o["status"] == "LoS"
+                 else "LiDAR (DR-SPAAM): nobody visible")
+        tail = [("", self.font, 0), (lidar, self.font, (40, 40, 40))]
         if self.show_truth:
             d = np.linalg.norm(o["person"] - o["robot"])
             los = sim.line_of_sight(S.win, o["robot"], o["person"])
@@ -167,16 +190,19 @@ class Window:
         tail += [(k, self.small, (60, 60, 60)) for k in
                  ("W/S drive   A/D turn   (stand still = CSI on)", "P person leaves/returns   T truth",
                   "H heading-up   +/- zoom   Esc quit", "",
-                  "LoS  = LiDAR sees the person", "NLoS = behind a wall / obstacle:",
-                  "  csi: CSI senses them, located by the", "       occlusion tracker (orange)",
-                  "  tracked: LiDAR lost them < 5 s ago")]
+                  "LoS  = the LiDAR model sees the person", "NLoS = behind a wall / obstacle:",
+                  "  CSI: the CSI head senses a moving person",
+                  "  tracked: no sensor sees them now,",
+                  "           tracker still confident",
+                  "orange = where they can be (tracker)",
+                  "purple ellipse = CSI link zone (0.5 m)")]
         for text, font, col in tail:
             if text:
                 self.screen.blit(font.render(text, True, col), (MAP + 16, y))
             y += font.get_linesize() + 2
 
     def plot(self, y0, h=120):
-        """Rolling plot of the CSI decision (Human (final); 0.5 = person)."""
+        """Rolling plot of the CSI head's score (Human (final); 0.5 = person)."""
         pg, hist = self.pg, self.sim.csi["history"]
         x0, w = MAP + 16, W - MAP - 32
         pg.draw.rect(self.screen, (255, 255, 255), (x0, y0, w, h))
@@ -260,6 +286,7 @@ def main():
     parser.add_argument("--rays", type=int, default=200000)
     parser.add_argument("--depth", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--no-csi-zones", action="store_true", help="the tracker ignores the CSI link-zone likelihood")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     import torch
@@ -273,7 +300,7 @@ def main():
         t0 = time.perf_counter()
         win.run([{"w"}] * 25 + [{"a"}] * 8 + [set()] * 260)
         print(f"selftest: {time.perf_counter() - t0:.0f} s wall, sim t={win.sim.t:.1f} s, "
-              f"{len(win.sim.csi['history'])} CSI decisions, last {win.sim.csi.get('b')}, status {win.sim.out['status']}")
+              f"{len(win.sim.csi['history'])} CSI decisions, last {win.sim.csi_view()['score']}, status {win.sim.out['status']}")
         out = Path("slam_out/robot_rx_pygame_selftest.png")
         win.pg.image.save(win.screen, str(out))
         win.pg.quit()
