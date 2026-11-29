@@ -1,218 +1,146 @@
-"""Model-based person sensing for one fixed Tx, one robot-carried Rx and the robot's LiDAR.
+"""Person sensing for one fixed Tx, one robot-carried Rx and the robot's LiDAR, with nothing known about
+the building beforehand: every decision by a network.
 
 The mission replay (slam/robot_rx_slam.py) and the drivable simulator (slam/robot_rx_interactive.py,
-the window is slam/robot_rx_pygame.py) both use this module, so they run the same models and the
-same reporting rules. Nothing here reads the ground truth.
+the window is slam/robot_rx_pygame.py) both use this module. Nothing here reads the ground truth, and
+nothing needs a floor plan, an earlier mapping run or an empty-building recording. The only setup
+inputs are where the robot starts and where the Tx (the laptop) is.
 
 Models, all trained in this repository:
 
-LiDAR, every scan
-    models/lidar_person_detector.py: a DR-SPAAM-style network, re-implemented after
-    RWTHVision/2D_lidar_person_detection. It finds the people LiDAR sees directly.
+Evidence
+    DR-SPAAM-style LiDAR network (models/lidar_person_detector.py, after
+    RWTHVision/2D_lidar_person_detection): person candidates with scores in every scan.
+    Reference-free Wi-Fi network (models/csi_presence_free.py): while the robot stands still, P(person)
+    and an 8-value embedding from the latest 4 s of Tx -> robot CSI alone, every 0.25 s.
 
-CSI, while the robot stands still
-    The 3DO network and the multi-room detector feed models/robot_link_presence.py, a learned
-    head that also uses motion strength and changes shared across subcarriers. It outputs
-    P(a moving person disturbs the Tx -> robot link). The head is what catches a person walking
-    between the Tx and the Rx, which the two older models often missed.
+Decisions
+    Human presence network (models/human_presence_net.py): every scan, P(someone in the area).
+    Human localization network (models/human_localization_net.py): every scan, a heatmap over 0.25 m
+    cells plus a "nobody" score (where, and P(someone)), a sub-cell offset, and P(visible) per cell:
+    LoS or NLoS at the person's position.
+    Presence = the two networks' P(someone) averaged (an ensemble of both decision networks), against a
+    threshold chosen on the validation missions (slam_out/presence_fusion.json).
 
-Where, always
-    PersonTracker, a Bayes filter over 0.25 m walkable cells:
-    * walking model: the person walks at about 1 m/s, turns now and then, and cannot pass through
-      walls (after t seconds unseen they can be about sqrt(t) m away, in walkable space only);
-    * LiDAR detection: the belief collapses onto it;
-    * LiDAR sees nobody: cells LiDAR can see become unlikely, because it would have seen the person;
-    * CSI: the link-zone likelihood from models/link_zone_localizer.py, i.e. how close to the
-      Tx -> Rx line the person probably is.
-
-Reports
-    LoS  (LiDAR model)  the detector sees the person: score >= 0.5, or seen in 2 of the last 3 scans.
-    NLoS (CSI)          the robot is still, the CSI head says a person moves, and LiDAR sees nobody.
-    NLoS (tracked)      no sensor sees the person now, but the last evidence is under 8 s old and
-                        the tracker is still compact (spread under 2.5 m).
+Both decision networks see a 20 m x 20 m grid around the start: a live map built from this robot's own
+scans so far, the current scan, the DR-SPAAM candidates, robot, Tx and link, plus the Wi-Fi vector.
+Their ConvGRU memory (as in Deep Tracking) keeps people the LiDAR no longer sees. Arithmetic on the
+outputs gives the distance to the robot and the heatmap's spread (the "+-").
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
-from scipy import ndimage
 
-HISTORY, HOP = 400, 25      # CSI decision: the latest 4 s (100 Hz), every 0.25 s
-CELL = 0.25                 # tracker cell (m): small enough that 0.1-0.2 m walls separate rooms
-WALK_SPEED = 1.0            # m/s, the walking model's speed scale
-TURN_TIME = 1.0             # s a walker keeps going one way: spread^2 grows by speed^2 * TURN_TIME per second
-MIX_PER_S = 0.01            # chance per second that the track is wrong (re-spread over free space)
-LIDAR_P_DETECT = 0.85       # P(the LiDAR model reports a person standing where it can see)
-LIDAR_RANGE = 10.0
-LIDAR_CONFIDENT = 0.5       # a LiDAR detection this confident is reported at once; weaker ones need 2 of 3 scans
-HOLD_S, HOLD_SPREAD_M = 8.0, 2.5
+from models.tracking_common import (CANVAS, CELL, MAX_CANDIDATES, Grid, frame_grid, idle_vector, lidar_planes,
+                                    live_map, place)
+
+HISTORY, HOP = 400, 25      # Wi-Fi decision: the latest 4 s (100 Hz), every 0.25 s
+EXTENT = 20.0               # metres: the grid around the robot's start position
+SOURCE = "AI"               # every report comes from the presence and localization networks
+FUSION = "presence_fusion.json"   # ensemble threshold and visible-person rule, chosen on validation
 
 
 def scaled(p, threshold):
-    """A model score re-expressed so that 0.5 is that model's own decision threshold (for plots)."""
+    """A score re-expressed so that 0.5 is that model's own decision threshold (for plots)."""
     p, t = np.clip(p, 1e-6, 1 - 1e-6), np.clip(threshold, 1e-6, 1 - 1e-6)
     return float(1 / (1 + np.exp(-(np.log(p / (1 - p)) - np.log(t / (1 - t))))))
 
 
-class PersonTracker:
-    """Bayes filter over walkable cells. ``prior`` answers known_free / clearance / visible in map metres."""
-
-    def __init__(self, prior, bounds, cell=CELL):
-        x0, y0, x1, y1 = bounds
-        xs, ys = np.arange(x0 + cell / 2, x1, cell), np.arange(y0 + cell / 2, y1, cell)
-        self.shape, self.cell, self.prior = (len(ys), len(xs)), cell, prior
-        gx, gy = np.meshgrid(xs, ys)
-        self.cells = np.column_stack([gx.ravel(), gy.ravel()])
-        self.free = prior.known_free(self.cells) & (prior.clearance(self.cells) > 0.15)
-        self.uniform = self.free / self.free.sum()
-        self.belief = self.uniform.copy()
-        self.region_key = np.floor(self.cells).astype(int)       # 1 m regions (for the replay viewer)
-        self.regions, self.region_index = np.unique(self.region_key, axis=0, return_inverse=True)
-        self.region_index = self.region_index.ravel()
-
-    def _blur(self, x, a):
-        x = x.reshape(self.shape)
-        k = [a, 1 - 2 * a, a]
-        x = ndimage.correlate1d(x, k, axis=0, mode="constant")
-        return ndimage.correlate1d(x, k, axis=1, mode="constant").ravel()
-
-    def predict(self, dt):
-        """Walking model: diffusion that stays inside walkable cells (mass reflects off walls)."""
-        if dt <= 0:
-            return
-        var = WALK_SPEED ** 2 * TURN_TIME * dt / self.cell ** 2    # per-axis variance in cells^2
-        n = int(np.ceil(var / 0.5))
-        a = var / (2 * n)
-        f = self.free.astype(float)
-        stay = 1 - self._blur(f, a)                               # share that would enter a wall
-        b = self.belief
-        for _ in range(n):
-            b = f * self._blur(b, a) + b * stay
-        mix = min(1.0, MIX_PER_S * dt)
-        self._set((1 - mix) * b + mix * self.uniform)
-
-    def lidar(self, visible, detection=None, sigma=0.3):
-        if detection is not None:
-            like = np.exp(-0.5 * np.sum((self.cells - detection) ** 2, axis=1) / sigma ** 2) + 1e-6
-        else:
-            like = np.where(visible, 1 - LIDAR_P_DETECT, 1.0)
-        self._set(self.belief * like, fallback=self.free & ~visible)
-
-    def csi(self, factor):
-        self._set(self.belief * factor)
-
-    def _set(self, b, fallback=None):
-        b = b * self.free
-        total = b.sum()
-        if total > 1e-12:
-            self.belief = b / total
-        else:
-            base = self.free if fallback is None or not fallback.any() else fallback
-            self.belief = base / base.sum()
-
-    def estimate(self):
-        """The most likely place: the peak of the belief smoothed over ~1 m, refined to the belief-weighted
-        centre within 1 m of it. Also: overall spread (m), its 1 m region, and the mass within 1 m."""
-        smooth = ndimage.gaussian_filter(self.belief.reshape(self.shape), 0.5 / self.cell, mode="constant").ravel()
-        peak = self.cells[int(np.argmax(smooth * self.free))]
-        near = np.sum((self.cells - peak) ** 2, axis=1) <= 1.0
-        mass = float(self.belief[near].sum())
-        est = self.belief[near] @ self.cells[near] / max(mass, 1e-12)
-        spread = float(np.sqrt(self.belief @ np.sum((self.cells - est) ** 2, axis=1)))
-        return est, spread, np.floor(est).astype(int), mass
-
-
 class PersonFusion:
-    """The whole person-sensing pipeline. Call ``scan`` for every LiDAR scan, and ``csi_start`` /
-    ``csi_window`` / ``csi_stop`` around each still period; ``report`` gives the fused result."""
+    """Call ``scan`` for every LiDAR scan, ``csi_start`` / ``csi_window`` / ``csi_stop`` around each still
+    period, and ``report`` for the result."""
 
-    def __init__(self, checkpoints, prior, bounds, tx_xy, csi_zones=True):
-        from models.domain_presence import DomainPresence
+    def __init__(self, checkpoints, start_xy, tx_xy):
+        from models.csi_presence_free import ReferenceFreeCSI
+        from models.human_localization_net import HumanLocalization
+        from models.human_presence_net import HumanPresence
         from models.lidar_person_detector import LidarPersonDetector
-        from models.link_zone_localizer import LinkZoneModel
-        from models.robot_link_presence import RobotLinkPresence
-        from models.train_presence_3do import SupervisedPresenceModel
 
         ck = Path(checkpoints)
-        self.ck, self.prior, self.tx = ck, prior, np.asarray(tx_xy, float)[:2]
-        self._presence, self._detector = SupervisedPresenceModel, DomainPresence
+        self.tx = np.asarray(tx_xy, float)[:2]
         self.lidar_model = LidarPersonDetector(ck / "lidar_person.pt")
-        self.head = RobotLinkPresence(ck / "robot_link_presence.npz")
-        self.zones = LinkZoneModel(ck / "link_zone.npz") if csi_zones else None
-        self.tracker = PersonTracker(prior, bounds)
-        self.recent, self.detection, self.detection_score = [], None, None
-        self.last_evidence, self._vis_at, self._visible = -np.inf, None, None
-        self.csi = None
+        self.csi_net = ReferenceFreeCSI(ck / "csi_presence_free.pt")
+        self.presence = HumanPresence(ck / "human_presence_net.pt")
+        self.localization = HumanLocalization(ck / "human_localization_net.pt")
+        rule = json.loads((ck / FUSION).read_text(encoding="utf-8")) if (ck / FUSION).is_file() else {}
+        self.threshold = float(rule.get("threshold", 0.5))
+        self.visible_report = float(rule.get("visible_report", 1.01))
+        self.p_person = self.p_presence_net = self.p_localization_net = 0.0
+        sx, sy = np.asarray(start_xy, float)[:2]
+        self.grid = Grid((sx - EXTENT / 2, sy - EXTENT / 2, sx + EXTENT / 2, sy + EXTENT / 2))
+        h, w = self.grid.shape
+        self.canvas = max(CANVAS, int(np.ceil(max(h, w) / 8) * 8))
+        self.crop = ((self.canvas - h) // 2, (self.canvas - w) // 2, h, w)
+        self.cells, self.cell = self.grid.centres.reshape(-1, 2), CELL
+        self.regions, self.region_index = np.unique(np.floor(self.cells).astype(int), axis=0, return_inverse=True)
+        self.region_index = self.region_index.ravel()
+        self.hits = np.zeros(self.grid.shape, np.int32)               # the live map: LiDAR hits per cell
+        self.free = np.zeros(self.grid.shape, np.int32)               # and beams passing through
+        self.csi, self.detection_score, self.best_candidate = None, None, None
+        self.probs = np.array([1.0, 0.0, 0.0])
+        self.belief = np.full(len(self.cells), 1 / len(self.cells))
+        self.position, self.spread, self.p_visible = self.cells[len(self.cells) // 2], np.inf, 0.0
 
-    # ------------------------------------------------------------------ LiDAR (every scan)
-    def visible(self, robot):
-        if self._vis_at is None or np.linalg.norm(robot - self._vis_at) > 0.05:
-            vis = np.zeros(len(self.tracker.cells), bool)
-            idx = np.flatnonzero(self.tracker.free & (np.linalg.norm(self.tracker.cells - robot, axis=1) < LIDAR_RANGE))
-            vis[idx] = self.prior.visible(robot, self.tracker.cells[idx], max_range=LIDAR_RANGE)
-            self._visible, self._vis_at = vis, np.array(robot, float)
-        return self._visible
+    # ------------------------------------------------------------------ every LiDAR scan
+    def scan(self, t, dt, angles, dists, robot, heading, moving):
+        from models.human_localization_net import decode
+        from models.lidar_person_detector import to_world
 
-    def scan(self, t, dt, angles, dists, robot, heading):
         robot = np.asarray(robot, float)
-        self.tracker.predict(dt)
-        centres, scores = self.lidar_model.predict_map(angles, dists, robot, heading, self.prior)
-        # Confirmed when the model is confident (>= 0.5), or reported someone within 1 m in one of the two
-        # previous scans (chosen on the validation mission and simulated validation scans).
-        confirmed, score = None, None
-        for i in np.argsort(-scores):
-            if scores[i] >= LIDAR_CONFIDENT or any(
-                    len(old) and np.min(np.linalg.norm(old - centres[i], axis=1)) < 1.0 for old in self.recent):
-                confirmed, score = centres[i], float(scores[i])
-                break
-        self.recent = (self.recent + [centres])[-2:]
-        self.detection, self.detection_score = confirmed, score
-        self.candidates = (centres, scores)
-        self.tracker.lidar(self.visible(robot), confirmed)
-        if confirmed is not None:
-            self.last_evidence = t
+        xy, scores = self.lidar_model.candidates(angles, dists, heading)
+        world = to_world(xy, robot, heading)[:MAX_CANDIDATES]
+        cands = np.c_[world, scores[:MAX_CANDIDATES]] if len(world) else np.zeros((0, 3))
+        self.detection_score = float(scores[0]) if len(scores) else None
+        self.best_candidate = world[0].copy() if len(world) else None     # where that most person-like shape is
+        lidar = lidar_planes(self.grid, robot, heading, angles, dists)
+        self.free += lidar[0]
+        self.hits += lidar[1]
+        streaming = self.csi is not None
+        grid = frame_grid(self.grid, live_map(self.hits, self.free), lidar, cands, robot, self.tx,
+                          self.csi["rx"] if streaming else None)
+        if streaming and self.csi["vec"] is not None:
+            vec = self.csi["vec"].copy()
+            vec[-1] = float(moving)
+        else:
+            vec = idle_vector(moving)
+        g = place(grid, self.canvas, self.crop[0], self.crop[1])
+        self.probs = self.presence.step(g, vec)
+        heat, off, vis, p_loc = self.localization.step(g, vec, self.crop)
+        self.position, p, self.spread, self.p_visible = decode(heat, off, vis, self.grid.origin)
+        self.belief = p.ravel()
+        self.p_presence_net, self.p_localization_net = 1 - float(self.probs[0]), float(p_loc)
+        self.p_person = 0.5 * self.p_presence_net + 0.5 * self.p_localization_net   # vote of both networks
 
-    # ------------------------------------------------------------------ CSI (robot still)
-    def csi_start(self, rx_xy, empty_packets):
-        from models.link_zone_localizer import excess_path
-
-        empty = np.asarray(empty_packets)
-        self.head.start_stop(empty)
-        self.csi = dict(rx=np.asarray(rx_xy, float)[:2], score=None, person=False, p3=None, det=None,
-                        p3_model=self._presence(self.ck / "3do_presence.pt", empty_packets=empty),
-                        det_model=self._detector(self.ck / "domain_presence_erm.pt", empty),
-                        excess=excess_path(self.tracker.cells, self.tx, rx_xy))
+    # ------------------------------------------------------------------ Wi-Fi (robot still)
+    def csi_start(self, rx_xy, empty_packets=None):
+        """The robot stopped here. ``empty_packets`` is accepted for old callers and ignored: no reference."""
+        self.csi = dict(rx=np.asarray(rx_xy, float)[:2], vec=None, score=None, person=False)
 
     def csi_window(self, t, window):
-        """One 0.25 s decision on the latest 4 s of CSI ([400, 52] amplitudes)."""
-        c = self.csi
-        p3 = float(c["p3_model"].predict_histories(window[None])[0][0])
-        det = float(c["det_model"].predict_history(window))
-        score = self.head.predict(window, p3, det)
-        person = score >= self.head.threshold
-        if self.zones is not None:
-            self.tracker.csi(self.zones.likelihood(score, c["excess"]))
-        if person:
-            self.last_evidence = t
-        c.update(score=score, person=person, p3=scaled(p3, c["p3_model"].threshold),
-                 det=scaled(det, c["det_model"].threshold))
-        return score
+        """One 0.25 s update from the latest 4 s of CSI ([400, 52] amplitudes)."""
+        p, emb = self.csi_net(window)
+        self.csi.update(vec=np.r_[1.0, p, emb, 0.0].astype(np.float32), score=p, person=p >= self.csi_net.threshold)
+        return p
 
     def csi_stop(self):
         self.csi = None
 
-    # ------------------------------------------------------------------ fused result
+    # ------------------------------------------------------------------ the networks' answer
     def report(self, t, robot):
-        robot = np.asarray(robot, float)
-        est, spread, region, mass = self.tracker.estimate()
-        out = dict(status="none", source="", est=None, dist=None, spread=None, region=None, mass=None)
-        if self.detection is not None:
-            out.update(status="LoS", source="LiDAR model", est=self.detection)
-        elif self.csi is not None and self.csi["person"]:
-            out.update(status="NLoS", source="CSI", est=est, spread=spread, region=region, mass=mass)
-        elif t - self.last_evidence <= HOLD_S and spread <= HOLD_SPREAD_M:
-            out.update(status="NLoS", source="tracked", est=est, spread=spread, region=region, mass=mass)
-        if out["est"] is not None:
-            out["dist"] = float(np.linalg.norm(out["est"] - robot))
+        # Both decision networks vote (mean P(someone)); a person the localization network is sure it sees
+        # is also reported when the rule chosen on validation keeps that (visible_report).
+        present = self.p_person >= self.threshold or self.p_visible >= self.visible_report
+        status = "none" if not present else ("LoS" if self.p_visible >= 0.5 else "NLoS")
+        out = dict(status=status, source=SOURCE if present else "", est=None, dist=None, spread=None,
+                   region=None, mass=None, probs=self.probs.copy(), p_visible=self.p_visible,
+                   p_person=self.p_person, p_presence_net=self.p_presence_net,
+                   p_localization_net=self.p_localization_net)
+        if present:
+            est = self.position
+            near = np.sum((self.cells - est) ** 2, axis=1) <= 1.0
+            out.update(est=est, dist=float(np.linalg.norm(est - np.asarray(robot, float))), spread=self.spread,
+                       region=np.floor(est).astype(int), mass=float(self.belief[near].sum()))
         return out

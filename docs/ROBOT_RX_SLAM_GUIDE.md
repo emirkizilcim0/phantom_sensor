@@ -10,28 +10,38 @@ building, the robot:
 * says whether the person is in line of sight (**LoS**) or behind a wall or obstacle (**NLoS**);
 * shows everything on a SLAM map centred on the robot, with the robot at (0, 0).
 
-Every decision comes from a **trained model**. LiDAR helps only by seeing the person directly, and
-that detector is itself a network, re-implemented after
-[RWTHVision/2D_lidar_person_detection](https://github.com/RWTHVision/2D_lidar_person_detection)
-(DR-SPAAM). The mission replay (`slam/robot_rx_slam.py`) and the drivable simulator
-(`slam/robot_rx_pygame.py`) run the same code, `slam/person_fusion.py`.
+**Presence and localization are decided by neural networks.** Two networks decide:
 
-The building comes from the S3DIS scans already used by `lidar_slam.py`, and the radio from Sionna
-ray tracing. All numbers below come from the JSON files named next to them.
+* the **human presence network**: nobody / person in LoS / person in NLoS;
+* the **human localization network**: where the person is, also behind walls.
+
+Their evidence comes from other trained models:
+
+* a **DR-SPAAM-style LiDAR detector**, after
+  [RWTHVision/2D_lidar_person_detection](https://github.com/RWTHVision/2D_lidar_person_detection);
+* the **CSI models** on the Tx → robot link.
+
+Arithmetic is used only to turn the networks' outputs into a distance and a "±". SLAM, which builds
+the robot's map and pose, is a classical algorithm.
+
+The mission replay (`slam/robot_rx_slam.py`) and the drivable simulator (`slam/robot_rx_pygame.py`)
+run the same code, `slam/person_fusion.py`. The building comes from the S3DIS scans already used by
+`lidar_slam.py`, and the radio from Sionna ray tracing. All numbers below come from the JSON files
+named next to them.
 
 ---
 
-## 1. The models, and when each one works
+## 1. The models
 
 Hardware: **one fixed ESP32 Tx** and **one ESP32 Rx on the robot**, nothing else.
 
-| Model | File / checkpoint | Works | Tells you |
-|---|---|---|---|
-| **LiDAR person detector** (DR-SPAAM style) | `models/lidar_person_detector.py` → `slam_out/lidar_person.pt` | every scan, driving or stopped | people LiDAR sees directly, with a cm-level distance → **LoS** |
-| **3DO network** + **multi-room detector** | `3do_presence.pt`, `domain_presence_erm.pt` (unseen-room work) | robot still | inputs to the CSI head |
-| **Robot-link CSI head** | `models/robot_link_presence.py` → `slam_out/robot_link_presence.npz` | robot still: every 0.25 s on the last 4 s | P(a moving person disturbs the Tx → robot link) → **NLoS (CSI)** when LiDAR does not see them |
-| **CSI link-zone likelihood** | `models/link_zone_localizer.py` → `slam_out/link_zone.npz` | robot still | how close to the Tx → Rx line the person probably is |
-| **Person tracker** (Bayes filter) | `slam/person_fusion.py` | always | where the person can be: walking model + LiDAR detections + LiDAR's negative information + CSI link zones → position for **NLoS** |
+| Role | Model | File / checkpoint | When it runs | Output |
+|---|---|---|---|---|
+| Evidence | **LiDAR person detector** (DR-SPAAM style) | `models/lidar_person_detector.py` → `slam_out/lidar_person.pt` | every scan | person candidates: position and score |
+| Evidence | **3DO network** + **multi-room detector** | `3do_presence.pt`, `domain_presence_erm.pt` (unseen-room work) | robot still | two presence scores per 4 s of CSI |
+| Evidence | **Robot-link CSI head** | `models/robot_link_presence.py` → `slam_out/robot_link_presence.npz` | robot still, every 0.25 s | a score and 8 features: is a moving person disturbing the Tx → robot link? |
+| **Decision** | **Human presence network** | `models/human_presence_net.py` → `slam_out/human_presence_net.pt` | every scan (5.5 Hz) | P(nobody), P(person, LoS), P(person, NLoS) |
+| **Decision** | **Human localization network** | `models/human_localization_net.py` → `slam_out/human_localization_net.pt` | every scan | heatmap over 0.25 m cells + sub-cell offset → position |
 
 Each stop or sensing pause has its own empty-building CSI reference. In the missions it is recorded
 during the mapping run; in the drivable simulator it is rendered at the spot where the robot stops.
@@ -50,10 +60,8 @@ the empty pass:
 
 At 2.4 GHz the signal fades over a few centimetres. The robot's own motion therefore leaves 13× the
 noise floor even after compensation, and the person's effect is invisible underneath. Doppler
-separation was also tried and failed: deep fades the receiver drives through produce bursts up to
-6×10⁻² in the 7–15 Hz band, against 2.7×10⁻³ for a walking person nearby. A single amplitude-only
-receiver on a moving robot cannot sense a person; that would need CSI phase or an antenna array. So
-CSI senses whenever the robot is still, and continuously for as long as it stays still.
+separation also failed. So CSI is an input to the networks only while the robot stands still. While
+the robot drives, the networks work from LiDAR and their own memory.
 
 ---
 
@@ -73,9 +81,8 @@ reference:
 * the subcarrier-selective change;
 * the strongest coherent mode across subcarriers (first singular value);
 
-each over the whole 4 s and over the last second. It is a logistic model with non-negative weights,
-so more motion can never mean "nobody". It is trained on the first mission, its threshold is chosen
-so that no empty window of the second mission fires, and it is tested on the third.
+each over the whole 4 s and over the last second. It is a logistic model with non-negative weights.
+Its score and features are inputs of the two decision networks.
 
 | Person detected while the robot is still (`slam_out/robot_link_presence.json`, test mission) | Old fusion | CSI head |
 |---|---:|---:|
@@ -85,39 +92,35 @@ so that no empty window of the second mission fires, and it is tested on the thi
 | Empty windows called "person" | 0% | **0%** |
 
 Unseen building (Area_5, `datasets/robot_rx/area5_link_crossing.npz`), a person walking between
-the radios on two different links:
-
-| | Old fusion | CSI head |
-|---|---:|---:|
-| Link 1, walking between | 48% | **100%** |
-| Link 2, walking between | 97% | **100%** |
-| Both links, empty | 0% | **0%** |
-
-Far from the link, a single receiver still rarely notices a person through walls. This is the
-simulated physics: a wooden-box "person" and ray-traced walls that cost two interactions each.
+the radios on two different links: 48% and 97% with the old fusion, **100% and 100%** with the
+head, 0% on empty links.
 
 ---
 
-## 3. The mission: what is simulated (`simulation/s3dis_robot_mission.py`)
+## 3. The missions: what is simulated (`simulation/s3dis_robot_mission.py`)
 
 | Item | Simulation |
 |---|---|
-| Building | A 13.6 × 14 m window of S3DIS **Area_1** (offices, corridor, open room). Default x ∈ [−21.6, −8], y ∈ [3, 17]. The test mission uses the northern offices, y ∈ [27, 41] |
+| Buildings | 13.6 × 14 m windows of S3DIS **Area_1** and **Area_5** (offices, corridors, open rooms) |
 | Radio scene | Wall raster → 2.8 m plasterboard boxes; furniture → 0.8 m wooden boxes; concrete floor |
-| Tx | One ESP32 on a corridor wall, 1.3 m high (`--tx`) |
+| Tx | One ESP32, 1.3 m high, near the middle of the window |
 | Robot | 0.2 m radius, 0.4 m/s; metal body box; **Rx on a 0.8 m mast** |
-| Route | Patrol stops spread over the rooms plus short sensing pauses, joined by A* paths through the doors |
-| Person | Random walk at 0.6–0.9 m/s through rooms and corridor, with short pauses; sometimes absent, to measure false alarms |
-| LiDAR | RPLIDAR-style: 360 beams at 5.5 Hz, 12 m range, 1 cm noise; **clockwise angles in mm**, like the real sensor. In the recorded missions the person is a 0.2 m circle; in the drivable simulator, two walking legs (`leg_circles`), which is what a LiDAR at robot height sees |
+| Route | 8 patrol stops plus short sensing pauses every 2.5 m, joined by A* paths through the doors |
+| Person | Random walk at 0.6–0.9 m/s with short pauses; absent at about a quarter of the stops |
+| LiDAR | RPLIDAR-style: 360 beams at 5.5 Hz, 12 m range, 1 cm noise; clockwise angles in mm, like the real sensor. Missions are recorded with the person as a 0.2 m circle; for training, every mission is also raycast again with two walking legs (as in the drivable simulator) |
 | Odometry | Distance and yaw per scan, with 2% / 0.3° noise |
 | CSI | Tx → robot-Rx, 52 subcarriers at 100 Hz; Sionna with depth 5 and 200k rays; 2% receiver noise |
 
-Each mission has two runs:
+Each mission has a mapping run (building empty: map + one empty CSI reference per stop) and a patrol
+(person present; stop poses repeat with 3 cm error).
 
-1. **Mapping run (calibration).** The building is empty. The robot drives the route and records each
-   stop's empty CSI.
-2. **Patrol.** The person is present. The robot repeats the route; stop poses repeat with **3 cm** error,
-   as a real robot's would.
+Twelve missions, rendered by `scripts/run_robot_rx_pipeline.ps1`:
+
+| Use | Missions |
+|---|---|
+| Training | `area1_mission`, `area1_mideast_s11`, `area1_midwest_s12`, `area1_south_s13` (Area_1), `area5_a_s21` … `area5_e_s25` (Area_5) |
+| Validation (checkpoint and threshold choice) | `area1_mission_s2` |
+| Test | `area1_north_s3` (Area_1 north offices, never trained on), `area5_test_s31` (an Area_5 window never trained on) |
 
 ---
 
@@ -135,173 +138,218 @@ Each mission has two runs:
 
 ## 5. The LiDAR person detector (`models/lidar_person_detector.py`)
 
-The same method as DROW3 / DR-SPAAM (Jia, Hermans, Leibe, IROS 2020). The code and weights are not
-copied from the repository: the method is re-implemented and trained here on scans of this
-simulated RPLIDAR.
+The same method as DROW3 / DR-SPAAM (Jia, Hermans, Leibe, IROS 2020). It is re-implemented and
+trained here on scans of this simulated RPLIDAR; no code or weights are copied.
 
 1. **Cutouts.** For every beam: the scan points inside a 1.0 m wide window around that beam's return,
-   resampled to 48 points, depth-clipped to ±0.5 m and normalised. A person looks the same at 1 m
-   and at 8 m. A second channel carries the range, because point density depends on it.
+   resampled to 48 points, depth-clipped to ±0.5 m and normalised. A second channel carries the range.
 2. **1D CNN** (three conv blocks, 32/64/96 channels) → one feature per beam.
 3. **Spatial-attention memory (DR-SPAAM).** Each beam's feature is fused with the memory of earlier
-   scans in a ±7-beam neighbourhood, with learned attention weights. The memory is first rotated by the
-   robot's heading change from SLAM, then updated auto-regressively (α = 0.5). A leg hidden behind
-   the other leg in one scan stays supported by the previous scans.
-4. **Heads:** P(this point belongs to a person) and the offset from the point to the person's
-   centre. Each beam votes for a centre, and votes within 0.5 m are merged.
-5. **Map check:** a detection must lie in known free space, ≥ 0.15 m from obstacles, which rejects
-   chair legs and wall corners. **Confirmation:** a detection scoring ≥ 0.5 is reported at once; a
-   weaker one must recur within 1 m in 2 of the last 3 scans.
+   scans in a ±7-beam neighbourhood, with learned attention weights. The memory is rotated by the
+   robot's heading change from SLAM and updated auto-regressively (α = 0.5).
+4. **Heads:** P(this point belongs to a person) and the offset to the person's centre. Every beam
+   votes, and votes within 0.5 m are merged into candidates.
 
-Training data: simulated sequences in Area_1 *outside* the northern test window (random robot motion;
-0–2 people as two scissoring legs or as a torso), plus the training mission's patrol scans. The
-thresholds are chosen on the second mission and fresh simulated sequences. It is tested on the north
-mission and on **Area_5**, a building never used in training.
+In the pipeline its candidates (up to 8 per scan, with their scores, *no threshold*) go into the
+two decision networks. Those networks also see the map, so they learn which candidates are chair
+legs.
 
-Per-scan test results (`slam_out/lidar_person.evaluation.json`; a detection within 0.5 m of a person
-counts; before the 2-of-3 confirmation):
+Training: simulated scan sequences in Area_1 outside the northern test window (0–2 people as two
+scissoring legs or a torso) plus the training mission's patrol scans. Its own test, per scan, with a
+map check, 0.5 m match (`slam_out/lidar_person.evaluation.json`):
 
-| Test set | DR-SPAAM model + map check | Previous geometric rule |
+| Test set | DR-SPAAM model | Previous geometric rule |
 |---|---|---|
-| North mission (recorded patrol, person = 0.2 m circle), 1730 scans | F1 **0.95** (precision 1.00, recall 0.91), AP 0.94, centre error **1.3 cm** | F1 0.97 (1.00 / 0.93), centre error 7.7 cm |
-| **Area_5, a building never used in training** (two legs or a torso, 0–2 people), 3000 scans | F1 **0.92** (precision 0.93, recall 0.90), AP 0.90, centre error 3.3 cm | F1 0.85 (0.93 / 0.77), centre error 7.0 cm |
-
-* On the recorded missions, the geometric rule is about as good: their person is a simple circle in
-  open floor. Where people look like people at LiDAR height (two legs) and the building is new, the
-  model finds 90% against 77%. It also puts the centre 5× more precisely.
-* Without the map check, the network alone makes many false detections on furniture in an unseen
-  building (precision 0.18), so the map check is part of the detector.
-* The 0.15 m clearance and the confidence-0.5 confirmation rule were set after the first full
-  replays. Recall on the SLAM-built map was lower (84% on the north mission) than on the floor plan
-  (91%): SLAM walls are a little thicker, and the 2-of-3 rule dropped first sightings. Both values
-  were chosen on the validation mission and on simulated validation scans: recall 80% → 87% there,
-  no false detections.
+| North mission (person = 0.2 m circle), 1730 scans | F1 **0.95** (precision 1.00, recall 0.91), centre error **1.3 cm** | F1 0.97 (1.00 / 0.93), 7.7 cm |
+| **Area_5, never used in training** (two legs or a torso, 0–2 people), 3000 scans | F1 **0.92** (precision 0.93, recall 0.90), 3.3 cm | F1 0.85 (0.93 / 0.77), 7.0 cm |
 
 ---
 
-## 6. Where the NLoS person is: the person tracker (`slam/person_fusion.py`)
+## 6. The two decision networks
 
-A Bayes filter over 0.25 m walkable cells. Cells are small enough that 0.1–0.2 m walls separate the
-rooms, so belief cannot leak through a wall.
+### 6.1 Input: one frame per LiDAR scan (`models/tracking_common.py`)
 
-* **Walking model.** The person walks at about 1 m/s and turns now and then. After *t* seconds
-  unseen they can be about √t m away, through doors only (mass reflects off walls).
-* **LiDAR detection.** The belief collapses on it (σ 0.3 m).
-* **LiDAR sees nobody.** Every cell LiDAR can see within 10 m is multiplied by 0.15, because the
-  detector would have reported a person there with about 85% probability. This is negative
-  information: they are probably not where LiDAR can see.
-* **CSI link zones** (`models/link_zone_localizer.py`). The CSI head's score predicts which
-  excess-path zone the person is in. The excess path is |P−Tx| + |P−Rx| − |Tx−Rx|, and the zones are
-  0–0.5, 0.5–1.5, 1.5–3, 3–6 and over 6 m: ellipses around the link, like Fresnel zones. A high score
-  favours the thin ellipse around the Tx → robot line, and a low score favours the far zones. Sixteen
-  overlapping decisions share one 4 s window, so each counts 1/16. Every stop is a different link, so
-  stops intersect.
+The input only draws what the sensors and upstream models report. It contains no decision.
 
-  The information is real but weak. On missions not used for fitting it is +0.18 and +0.14 nats per
-  decision over the zone prior (`slam_out/link_zone.json`). One amplitude-only link cannot give a
-  2-D position; this is all it can contribute.
+A **map grid of 0.25 m cells** over the area, with 10 channels:
 
-The estimate is the peak of the belief smoothed over about 1 m, refined to the belief-weighted centre
-within 1 m. The **±** is the overall spread of the belief.
+| Channel | Content |
+|---|---|
+| 0, 1 | the robot's map: occupied / known free (SLAM mapping run on the robot, or the floor plan in the drivable simulator) |
+| 2, 3 | the current scan: cells its beams crossed (free) and the cells they ended in (hit) |
+| 4, 5, 6 | the DR-SPAAM candidates: score in their cell, and their position inside the cell |
+| 7, 8 | the robot's cell and the Tx's cell |
+| 9 | the Tx → robot line, while CSI streams |
 
-| Status | When | Position / distance |
+A **vector of 11 values**:
+
+* CSI streaming (yes/no);
+* the CSI head's score and its 8 standardised features;
+* robot moving (yes/no, from wheel odometry).
+
+The vector is broadcast over the grid.
+
+### 6.2 Architecture (both networks)
+
+Both networks use the same backbone:
+* Three convolutions (32 channels, dilations 1, 2 and 4: each cell sees about 4 m around it).
+* A **ConvGRU**: a recurrent memory with one state per cell.
+
+The ConvGRU is the Deep Tracking idea (Ondruska & Posner, AAAI 2016): the memory carries where
+people were and how they move, so a person who walks behind a wall stays in the memory. Nothing
+tells the networks how fast people walk or that walls stop them; they learn it from the missions.
+
+* **Presence network:** global average- and max-pooling of the memory, plus the vector → a small
+  classifier with three outputs: P(nobody), P(person, LoS), P(person, NLoS).
+* **Localization network:** two more convolutions on the memory → per cell, a score (softmax over
+  all cells = the heatmap) and a sub-cell offset (dx, dy).
+
+### 6.3 Training
+
+* **Two versions of every mission** (`build_variant` in `models/tracking_common.py`):
+  * *circle*: the recorded scans, with the person as a 0.2 m circle;
+  * *legs*: the patrol scans raycast again with two walking legs, which is what a LiDAR at robot
+    height sees and what the drivable simulator shows. The DR-SPAAM detector runs on these new scans.
+
+  The CSI inputs are the recorded ones in both, because the radio does not depend on the LiDAR body.
+* **LoS label = the LiDAR beams actually hit the person** (within 10 m), taken from the raycast. A
+  person half-visible at a door edge is LoS; one fully hidden is NLoS. (The first version used a line
+  to the body centre on the floor plan, which disagreed with what the LiDAR saw at door edges.)
+* **More "nobody" time.** In the legs version, the person leaves for 10–30 s stretches while the
+  robot drives (no CSI then, so the recorded CSI stays valid). Nobody is there 17–28% of the time
+  instead of 5–10%.
+* Spans of 96 scans (17 s) from the 18 training versions. The first 16 steps of each span have no
+  loss, because the memory starts empty.
+* The area is placed at a random position in a 64 × 64 canvas, with random mirroring and
+  transposing. Half the time the map channels come from the SLAM mapping run and half from the
+  floor plan.
+* **Presence:** cross-entropy with softened class weights (square root of inverse frequency), so
+  "always a person" does not look good.
+* **Localization:** cross-entropy against a soft target (the true cell and its neighbours) plus an
+  offset loss at the true cell, on steps where a person is present.
+* AdamW, 3000 steps, on the GPU. The checkpoint with the best validation score is kept.
+* The presence threshold is chosen on the validation mission to balance missed people against false
+  reports.
+
+### 6.4 What is reported
+
+| Output | Decided by | Arithmetic on top |
 |---|---|---|
-| **LoS (LiDAR model)** | the detector sees the person (confirmed) | the detection; distance robot → body centre |
-| **NLoS (CSI)** | robot still; CSI head ≥ its threshold; LiDAR sees nobody | the tracker's estimate ± spread |
-| **NLoS (tracked)** | no sensor sees them now, the last evidence is < 8 s old, and the spread is < 2.5 m | the tracker's estimate ± spread |
-| none | otherwise | – |
+| Person or not | presence network: 1 − P(nobody) ≥ its threshold | – |
+| LoS or NLoS | presence network: the larger of P(LoS) and P(NLoS) | – |
+| Position | localization network: most likely cell + its offset | cell centre + offset × 0.25 m |
+| Distance | – | from the position to the robot |
+| ± | – | spread of the heatmap around the position |
 
-**Calibration** is part of the pipeline. Every stop's empty reference is motion-checked
-(`MOTION_LIMIT` 2.0), and a stop that fails is excluded from CSI decisions.
+There is no hold time, no walking-speed constant and no "2 of 3 scans" rule any more. The old
+Bayes tracker and the link-zone ellipses are removed.
 
 ---
 
-## 7. Results (mission replay, `slam/robot_rx_slam.py`)
+## 7. Results
 
-"Old" is the committed pipeline before this upgrade: geometric LiDAR rule, 3DO + multi-room fusion with
-a motion gate, and the occlusion tracker. It is re-run on the same missions, and both pipelines are
-scored by the same code (`slam_out/robot_rx_baseline`, `slam_out/robot_rx_models`,
-`slam_out/robot_rx_models/comparison.json`). The models were fitted on the training mission;
-thresholds were chosen on the validation mission; the north mission is the test.
+### 7.1 The two networks on their own (true robot poses, SLAM map)
 
-| Measure | training mission: old → new | validation mission: old → new | test mission (north): old → new |
+`slam_out/human_presence_net.evaluation.json`, `slam_out/human_localization_net.evaluation.json`.
+Every mission is scored twice: with the person as a circle, and with walking legs (the leg version
+also has the extra "nobody" stretches and empty stops).
+
+| Presence network (threshold 0.785) | Validation circle / legs | Test north circle / legs | Test unseen Area_5 circle / legs |
 |---|---:|---:|---:|
-| LiDAR finds a visible person (LoS, <= 10 m) | 84% → **94%** | 89% → **87%** | 90% → **92%** |
-| LoS distance error (median) | 6.7 cm → **0.6 cm** | 6.7 cm → **0.7 cm** | 6.8 cm → **0.8 cm** |
-| CSI calls a present person, robot still | 28% → **54%** | 6% → **32%** | 5% → **32%** |
-|   same, person near the Tx-Rx link | 34% → **67%** | 0% → **84%** | 12% → **53%** |
-| CSI calls a person when nobody is there | 0% → **0%** | 0% → **0%** | 0% → **0%** |
-| Hidden (NLoS) person reported as NLoS | 25% → **29%** | 22% → **30%** | 22% → **31%** |
-|   same, while the robot is still | 14% → **37%** | 1% → **29%** | 0% → **24%** |
-| NLoS distance error (median) | 0.65 m → **0.60 m** | 0.45 m → **0.57 m** | 0.50 m → **0.52 m** |
-| NLoS position error (median) | 1.21 m → **0.87 m** | 1.12 m → **1.08 m** | 1.00 m → **1.00 m** |
-| LoS/NLoS label correct when reported | 92% → **94%** | 96% → **95%** | 97% → **97%** |
-| Any report while nobody is there | 0% → **0%** | 0% → **10%** | 8% → **10%** |
-|   same, while the robot is still | 0% → **0%** | 0% → **0%** | 0% → **0%** |
+| Visible person reported as LoS | 86% / 86% | 90% / 93% | 94% / 92% |
+| Hidden person reported as NLoS | 42% / 45% | 45% / 34% | 49% / 55% |
+| A reported hidden person labelled NLoS (not LoS) | 100% / 100% | 100% / 100% | 89% / 92% |
+| A reported visible person labelled LoS | 90% / 92% | 94% / 96% | 96% / 96% |
+| Person reported while nobody is there | 11% / 7% | 28% / 38% | 44% / 18% |
 
-* **CSI finds a person behind a wall far more often.** While the robot is still, the share of
-  present-person time called "person" rose from 5–6% to 32% on the held-out missions, and from
-  0–12% to 53–84% when the person is near the Tx–Rx link. Empty time is still never called
-  "person".
-* **LoS distance** is now under 1 cm: the network regresses the body centre.
-* **NLoS position.**
-  * After a LiDAR sighting (tracked), the median position error is 0.73–0.95 m.
-  * From CSI alone, long after any sighting, it is 1.2 m, 2.9 m and 6.0 m on the three missions.
-    One amplitude-only link cannot localize; the ± on the screen shows this.
-* **"Any report while nobody is there" (10%).** This is the tracked hold during the first 2.5–3 s
-  after the simulated person disappears: the simulation removes them instantly instead of letting
-  them walk out. None of it comes from the CSI or LiDAR models (0% while the robot is still).
+| Localization network (median error) | Validation circle / legs | Test north circle / legs | Test Area_5 circle / legs |
+|---|---:|---:|---:|
+| Person visible (LoS) | 3 cm / 5 cm | 3 cm / 6 cm | 2 cm / 5 cm |
+| Person hidden (NLoS), all hidden time | 1.79 m / 3.11 m | 1.45 m / 1.22 m | 2.57 m / 2.10 m |
 
-### Tried and rejected
+**How the "says LoS but it isn't" problem was fixed.** It came from three things:
+* the networks had never seen people as legs, which is what the drivable simulator shows;
+* the LoS label was a line to the body centre, which disagreed with the LiDAR at door edges;
+* there was little "nobody" data.
 
-| Idea | Result | Decision |
-|---|---|---|
-| Room-trained cell scorer (`domain_localizer.pt`) on the building map | 8.8 m position error; worse than uniform | rejected: room-scale features do not transfer to a multi-room building |
-| The same scorer fine-tuned on robot stops (`models/train_robot_grid_localizer.py`, `simulation/robot_testing/evaluate_robot_rx_grid.py`) | top-1 1 m cell 0%, top-3 2.7%, median error 3.2 m (north) | rejected: one link has too little information for a cell-by-cell map |
-| CSI zones combined over a whole stop without forgetting | −0.49 nats on the test mission (worse than no CSI) | rejected: the person changes zone within seconds; the tracker's walking model forgets instead |
-| CSI while driving (empty-pass compensation, Doppler band) | person invisible under the receiver's own fading | rejected (section 1) |
+After training on circle and leg versions with the LiDAR-hit LoS label, a reported hidden person is
+labelled LoS by mistake 0% of the time in Area_1. In the unseen Area_5 window it happens 8–11% of
+the time (before: 10% and 20%).
 
----
+### 7.2 The whole system (mission replay with SLAM poses), Area_1 north test mission
+
+All three pipelines are scored by the same code (`slam_out/robot_rx_nets/comparison.json`):
+* **rules:** the committed pipeline (geometric LiDAR rule, CSI fusion + motion gate, occlusion tracker);
+* **Bayes tracker:** the previous upgrade;
+* **networks:** now.
+
+| Measure | rules | Bayes tracker | **networks** |
+|---|---:|---:|---:|
+| Visible person reported as LoS | 90% | 92% | **93%** |
+| LoS distance error (median) | 6.8 cm | 0.8 cm | **1.7 cm** |
+| Hidden person reported as NLoS | 22% | 31% | **49%** |
+| &nbsp;&nbsp;while the robot is still | 17% | 32% | **38%** |
+| &nbsp;&nbsp;while the robot drives | 23% | 31% | **51%** |
+| NLoS position error (median, when reported) | 1.00 m | 1.00 m | **1.29 m** |
+| NLoS distance error (median) | 0.50 m | 0.52 m | **0.57 m** |
+| LoS/NLoS label correct when reported | 97% | 97% | **97%** |
+| Person reported while nobody is there | 8% | 10% | **30%** |
+| &nbsp;&nbsp;while the robot is still | 0% | 0% | **50%** |
+
+* **Better:** the networks find hidden people far more often than the hand-made pipelines (49%
+  against 22–31%). They keep the same LoS/NLoS accuracy, and LoS distance stays at about 2 cm.
+* **Worse: false "person" reports.** When nobody is in the area the networks still report someone 30%
+  of the time; the hand-made pipelines did 8–10%. Each mission has only a few real "nobody"
+  episodes (2 absent stops, plus the empty stops added in the leg version). The threshold chosen on
+  the validation mission (8% false reports there) therefore does not carry over to the test missions
+  (18–44%).
+* NLoS position is a little less precise than the Bayes tracker's when reported (1.29 m against
+  1.00 m), because the networks also report harder, longer-hidden cases.
+* Not re-run in this round: full replays of the validation and Area_5 missions (their network-only
+  results are in 7.1).
 
 ## 8. Limitations
 
-* **Simulated physics.** The "human" is a rigid wooden box for the radio and circles for the LiDAR.
-  Through-wall CSI sensing is weak in this simulation and must be measured on hardware.
-* **CSI senses only while the robot is still, and only motion.** A person standing still behind a
-  wall is not sensed by CSI.
-* **One link localizes weakly.** Long after the last LiDAR sighting, NLoS position is "somewhere
-  LiDAR cannot see, probably near the link if CSI fires": expect metres, which the ± shows.
-* **Sim-to-real for the LiDAR network.** It is trained on simulated RPLIDAR scans. On the real robot,
-  record a few minutes of scans with people walking, label them (or use the official DR-SPAAM
-  weights from the repository for a first pass), and fine-tune.
-* **No live ingestion yet.** `ScanMatchingSlam.update()` and `LidarPersonDetector.predict_map()`
-  already take real RPLIDAR scans; the ESP32 stream would feed `PersonFusion.csi_window()`.
+* **Simulated physics.** The "human" is a rigid wooden box for the radio and circles or legs for
+  the LiDAR. Through-wall CSI sensing is weak in this simulation and must be measured on hardware.
+* **CSI is an input only while the robot is still, and it senses only motion.** A person standing
+  still behind a wall is invisible to CSI; the networks then rely on their memory.
+* **"Nobody" is the weakest decision.** It needs many empty episodes, and the missions have few. More
+  missions with the person absent at more stops (`--absent 0.5`) are the next step.
+* **Data.** Twelve missions, about 30 000 scans. The networks learned what these buildings and this
+  walker allow; other buildings, several people or a different gait need more missions.
+* **Sim-to-real.** On the real robot:
+  * fine-tune the LiDAR detector on recorded scans;
+  * record missions (LiDAR labels the person whenever visible) and fine-tune both decision networks.
+
+  `ScanMatchingSlam.update()`, `LidarPersonDetector` and `PersonFusion` already take real RPLIDAR
+  scans and CSI windows.
 
 ---
 
 ## 9. Commands (PowerShell, project root)
 
 ```powershell
-# One command: (render the missions,) train the three robot-side models, run the missions, open the viewer
-powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -Gui
+# Everything: render missing missions, train all models, run the replays, open the viewer
+powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -Gui
 
-# Train / test the models one by one (fit on area1_mission, thresholds on _s2, test on area1_north_s3)
-python -m models.robot_link_presence             # CSI head
-python -m models.link_zone_localizer             # CSI link zones
-python -m models.lidar_person_detector train     # DR-SPAAM-style LiDAR detector (a few minutes on a GPU)
-python -m models.lidar_person_detector evaluate  # test: north window + unseen Area_5
+# The two decision networks only (missions and upstream models already there)
+python -m models.human_presence_net train
+python -m models.human_localization_net train
+python -m models.human_presence_net evaluate
+python -m models.human_localization_net evaluate
 
 # Mission replay: live robot-centred viewer, or metrics only
-python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_mission.npz
-python slam/robot_rx_slam.py --no-gui --mission datasets/robot_rx/area1_north_s3.npz --out slam_out/robot_rx/area1_north_s3
+python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_north_s3.npz
+python slam/robot_rx_slam.py --no-gui --mission datasets/robot_rx/area5_test_s31.npz --out slam_out/robot_rx/area5_test_s31
 
 # Drive it yourself
 python slam/robot_rx_pygame.py
 ```
 
-Each replay writes `metrics.json` and `timeline.csv`. The CSV has one row per scan with: time, stop,
-robot pose, status and source, estimated position, distance and spread, the LiDAR and CSI scores,
-and the ground truth (position, distance, LoS).
+Each replay writes `metrics.json` and `timeline.csv`. The CSV has one row per scan: time, stop, robot
+pose, status, estimated position, distance and ±, the three presence probabilities, the LiDAR and CSI
+scores, and the ground truth.
 
 ---
 
@@ -317,7 +365,7 @@ A pygame game loop. Sionna runs in a separate worker process, so ray tracing nev
 |---|---|
 | W/S or ↑/↓ | drive forward / back |
 | A/D or ←/→ | turn |
-| (release the keys) | 0.4 s later CSI starts streaming, and the CSI head decides every 0.25 s for as long as you stay still |
+| (release the keys) | 0.4 s later CSI starts streaming into the networks, every 0.25 s, for as long as you stay still |
 | P | person leaves / returns |
 | T | show / hide the true person |
 | H | heading-up view |
@@ -327,12 +375,10 @@ A pygame game loop. Sionna runs in a separate worker process, so ray tracing nev
 On the map:
 
 * blue dots: the LiDAR scan;
-* purple: the Tx, the Tx → robot link, and while sensing the 0.5 m link-zone ellipse, where a moving
-  person is caught best;
-* green circle: LoS detection;
-* red circle + orange shading: NLoS estimate and where the person can be;
+* purple: the Tx, the link, and while sensing the 0.5 m link ellipse (drawn for orientation only);
+* green circle: LoS;
+* red circle + orange: NLoS and the localization network's heatmap;
 * light green dot: the true person (T).
 
-The panel shows the fused result, the CSI head's score with the 3DO and detector scores, a 30 s plot
-of the CSI head, and the LiDAR detector's score. The floor plan stands in for the map of an earlier
-empty mapping run.
+The panel shows the presence network's three probabilities, the result with distance and ±, the CSI
+head's score, and a 30 s plot of P(person) (green) and the CSI head (purple).

@@ -6,13 +6,14 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --area Area_1 --window -21.6 3 -8 17 --tx -14.6 10.2
 
 Keys:  W/S or Up/Down drive   A/D or Left/Right turn   P person leaves/returns
-       T truth on/off   H heading-up view   +/- zoom   Esc quit
+       T truth on/off   M all models   H heading-up view   +/- zoom   Esc quit
 
-Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network sees the person directly (LoS); the
-learned CSI head decides every 0.25 s whether a moving person disturbs the Tx -> robot link (NLoS
-when LiDAR does not see them); a Bayes tracker keeps where they can be. CSI streams by itself
-whenever the robot stands still (0.4 s after you release the keys). While you drive there is no
-CSI reading: a moving receiver cannot be compared with an empty reference. Ray tracing is slower
+Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network finds person candidates in every scan;
+the reference-free Wi-Fi network gives P(person near the Tx -> robot link) every 0.25 s while the robot
+stands still (0.4 s after you release the keys); two recurrent networks decide: the presence network
+and the localization network (where, LoS / NLoS, and P(person) too). A person is reported when the
+mean of the two networks' P(person) reaches the threshold chosen on validation. The panel shows every
+model's output now, a 30 s plot of all of them against the truth, and the distance estimate vs truth. Ray tracing is slower
 than real time, so the simulated clock runs slower while the robot senses.
 """
 from __future__ import annotations
@@ -47,7 +48,8 @@ class Window:
         self.font = pygame.font.SysFont("consolas", 16)
         self.small = pygame.font.SysFont("consolas", 13)
         self.big = pygame.font.SysFont("consolas", 18, bold=True)
-        self.show_truth, self.heading_up = True, False
+        self.show_truth, self.heading_up, self.detail = True, False, False
+        self.huge = pygame.font.SysFont("consolas", 22, bold=True)
         self.sim = Simulator(args, status=self.status)
 
     def status(self, message):
@@ -83,10 +85,10 @@ class Window:
             pg.draw.line(self.screen, (200, 205, 215), (0, y), (MAP, y), 1)
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (x + 2, MAP - 16))
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
-        # Where the person can be (the tracker's belief) while they are reported NLoS.
+        # Where the person can be (the localization network's heatmap) while they are reported NLoS.
         if o["status"] == "NLoS":
             b = o["belief"] / max(o["belief"].max(), 1e-12)
-            cs = int(np.ceil(s * S.fusion.tracker.cell))
+            cs = int(np.ceil(s * S.fusion.cell))
             shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
             for (x, y), w in zip(self.px(rel(S.cells)), b):
                 if w > 0.05 and -cs <= x < MAP + cs and -cs <= y < MAP + cs:
@@ -111,6 +113,15 @@ class Window:
         pg.draw.polygon(self.screen, TX_COL, [(tx[0], tx[1] - 10), (tx[0] - 9, tx[1] + 7), (tx[0] + 9, tx[1] + 7)])
         if self.show_truth and S.present:
             pg.draw.circle(self.screen, (110, 200, 140), self.px(rel(o["person"]))[0], 7)
+        # The LiDAR detector's most person-like shape (may be furniture: the decision networks judge it).
+        bc = S.fusion.best_candidate
+        if bc is not None and o["lidar_score"] is not None and o["lidar_score"] >= 0.3:
+            cx, cy = self.px(rel(bc))[0]
+            if 0 <= cx < MAP and 0 <= cy < MAP:
+                for d in ((-7, -7, 7, 7), (-7, 7, 7, -7)):
+                    pg.draw.line(self.screen, self.C_LIDAR, (cx + d[0], cy + d[1]), (cx + d[2], cy + d[3]), 3)
+                self.screen.blit(self.small.render(f"LiDAR best shape {o['lidar_score']:.0%}", True, self.C_LIDAR,
+                                                   (255, 255, 255)), (cx + 10, cy + 6))
         if o["est"] is not None:
             ep = self.px(rel(o["est"]))[0]
             col = GREEN if o["status"] == "LoS" else RED
@@ -143,79 +154,157 @@ class Window:
         for k in range(0, n, 2):
             self.pg.draw.line(self.screen, col, a + (b - a) * k / max(n, 1), a + (b - a) * min(k + 1, n) / max(n, 1), 1)
 
+    # Colours shared by the bars and the plots
+    C_VOTE, C_PRES, C_LOC = (8, 110, 60), (45, 212, 191), (37, 99, 235)
+    C_WIFI, C_LIDAR, C_TRUE, C_VIS = (139, 92, 246), (234, 88, 12), (20, 20, 20), (22, 163, 74)
+    STATUS_COL = {"none": (200, 203, 210), "LoS": GREEN, "NLoS": RED}
+    WORD = {"none": "nobody", "LoS": "visible", "NLoS": "hidden"}
+    SPAN = 30.0                                             # seconds shown in the plots
+
     def panel(self):
         pg, S, o = self.pg, self.sim, self.sim.out
         c = S.csi_view()
         pg.draw.rect(self.screen, (246, 247, 249), (MAP, 0, W - MAP, H))
-        if c["state"] == "starting":
-            csi = ["CSI engine starting (~30 s)...", "drive meanwhile"]
-        elif c["state"] == "error":
-            csi = ["error: " + str(c["error"])[:34]]
-        elif o["driving"]:
-            csi = ["no reading: robot driving", "(stop to sense)"]
-        elif c["state"] == "streaming" and c["score"] is None:
-            got = c["packets"] / sim.FS
-            csi = [f"collecting still CSI {min(got, 4.0):.1f}/4.0 s", "(sim clock slowed: ray tracing)"]
-        elif c["state"] == "streaming":
-            verdict = "PERSON moving near the link" if c["person"] else "no moving person"
-            csi = [f"Human (final) {c['score']:.2f}   (CSI head)", f"3DO {c['p3']:.2f}   detector {c['det']:.2f}",
-                   f"-> {verdict}", "   (updates every 0.25 s)"]
+        x, y = MAP + 16, 12
+        mode = ("driving - Wi-Fi off" if o["driving"] else
+                "standing still - Wi-Fi sensing" if c["state"] == "streaming" else "standing still")
+        y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, (70, 70, 70), x, y)
+        # ---------------------------------------------------------------- 1. the answer
+        y = self.text("ANSWER", self.big, (20, 20, 20), x, y + 8)
+        if o["status"] == "none":
+            y = self.text("No person", self.huge, GRAY, x, y)
         else:
-            csi = ["waiting to stand still"]
-        fused = "no person" if o["status"] == "none" else f"{o['status']} ({o['source']}) {o['dist']:.2f} m"
-        lines = [(f"t = {S.t:.1f} s   {'driving' if o['driving'] else 'SENSING' if c['state'] == 'streaming' else 'still'}",
-                  self.big, (20, 20, 20)),
-                 (f"robot (SLAM) {o['robot'][0]:.2f}, {o['robot'][1]:.2f}", self.font, (60, 60, 60)), ("", self.font, 0),
-                 ("FUSED RESULT", self.big, (20, 20, 20)),
-                 (fused, self.big, GREEN if o["status"] == "LoS" else RED if o["status"] == "NLoS" else GRAY)]
-        if o["status"] == "NLoS":
-            lines.append((f"  +-{o['spread']:.1f} m; {o['mass']:.0%} of the belief within 1 m", self.small, (90, 90, 90)))
-        lines += [("", self.font, 0), ("CSI (Tx -> robot Rx)", self.big, (20, 20, 20))]
-        lines += [(t, self.font, (40, 40, 40)) for t in csi]
-        y = 16
-        for text, font, col in lines:
-            if text:
-                self.screen.blit(font.render(text, True, col), (MAP + 16, y))
-            y += font.get_linesize() + 2
-        y = self.plot(y + 6)
-        lidar = (f"LiDAR (DR-SPAAM): person, score {o['lidar_score']:.2f}" if o["status"] == "LoS"
-                 else "LiDAR (DR-SPAAM): nobody visible")
-        tail = [("", self.font, 0), (lidar, self.font, (40, 40, 40))]
+            col = GREEN if o["status"] == "LoS" else RED
+            word = "Person - visible" if o["status"] == "LoS" else "Person - hidden"
+            y = self.text(f"{word}, {o['dist']:.1f} m away", self.huge, col, x, y)
+            if o["status"] == "NLoS":
+                where = (f"position known to +-{o['spread']:.1f} m" if o["spread"] < 1.5 else
+                         f"position uncertain (+-{o['spread']:.0f} m): somewhere in the orange area")
+                y = self.text(where, self.small, (90, 90, 90), x, y)
         if self.show_truth:
-            d = np.linalg.norm(o["person"] - o["robot"])
-            los = sim.line_of_sight(S.win, o["robot"], o["person"])
-            tail += [("TRUTH: " + ("away" if not S.present else f"{'LoS' if los else 'NLoS'}  {d:.1f} m"),
-                      self.font, (40, 40, 40))]
-        tail += [("", self.font, 0), ("KEYS", self.big, (20, 20, 20))]
-        tail += [(k, self.small, (60, 60, 60)) for k in
-                 ("W/S drive   A/D turn   (stand still = CSI on)", "P person leaves/returns   T truth",
-                  "H heading-up   +/- zoom   Esc quit", "",
-                  "LoS  = the LiDAR model sees the person", "NLoS = behind a wall / obstacle:",
-                  "  CSI: the CSI head senses a moving person",
-                  "  tracked: no sensor sees them now,",
-                  "           tracker still confident",
-                  "orange = where they can be (tracker)",
-                  "purple ellipse = CSI link zone (0.5 m)")]
-        for text, font, col in tail:
-            if text:
-                self.screen.blit(font.render(text, True, col), (MAP + 16, y))
-            y += font.get_linesize() + 2
+            t = o["truth"]
+            truth = "nobody there" if t == "none" else f"person {self.WORD[t]}, {o['true_dist']:.1f} m away"
+            y = self.text(f"Truth: {truth}", self.font, (20, 20, 20), x, y + 2)
+        # ---------------------------------------------------------------- 2. what the AI models say
+        y = self.text("WHAT THE AI MODELS SAY NOW", self.big, (20, 20, 20), x, y + 12)
+        wifi = c["score"] if c["state"] == "streaming" else None
+        th = S.fusion.threshold
+        bars = [("LiDAR: best person-like shape", o["lidar_score"], S.fusion.lidar_model.threshold, self.C_LIDAR,
+                 "LiDAR detector"),
+                ("Wi-Fi senses someone", wifi, c["threshold"], self.C_WIFI,
+                 "Wi-Fi network" if c["state"] == "streaming" else "off while driving")]
+        if self.detail:
+            bars += [("Presence net: someone", o["p_presence_net"], None, self.C_PRES, "presence network"),
+                     ("Localization net: someone", o["p_localization_net"], None, self.C_LOC, "localization network")]
+        bars += [("DECISION: someone there", o["p_person"], th, self.C_VOTE, "vote of presence + localization nets"),
+                 ("DECISION: visible to LiDAR", o["p_visible"] if o["status"] != "none" else None, 0.5, self.C_VIS,
+                  "localization network")]
+        for label, value, need, col, source in bars:
+            y = self.bar(x, y, label, value, need, col, source)
+        # ---------------------------------------------------------------- 3. history
+        y = self.detection_plot(x, y + 10)
+        y = self.distance_plot(x, y + 4)
+        for line in ("W/S drive  A/D turn  P person away/back  T truth on/off",
+                     "M all models (detail)  H heading-up  +/- zoom  Esc quit",
+                     "map: orange area = where the AI thinks the person is;",
+                     "     purple ellipse = zone the Wi-Fi link can sense;",
+                     "     orange x = LiDAR's most person-like shape (tick = its",
+                     "     'yes, a person' level; often furniture below it)"):
+            y = self.text(line, self.small, (90, 90, 90), x, y)
 
-    def plot(self, y0, h=120):
-        """Rolling plot of the CSI head's score (Human (final); 0.5 = person)."""
-        pg, hist = self.pg, self.sim.csi["history"]
-        x0, w = MAP + 16, W - MAP - 32
-        pg.draw.rect(self.screen, (255, 255, 255), (x0, y0, w, h))
-        pg.draw.rect(self.screen, (180, 185, 195), (x0, y0, w, h), 1)
-        pg.draw.line(self.screen, (150, 150, 160), (x0, y0 + h / 2), (x0 + w, y0 + h / 2), 1)
-        self.screen.blit(self.small.render("Human (final), last 30 s of CSI; 0.5 = person", True, (90, 90, 90)), (x0, y0 + h + 2))
-        if hist:
-            t_end = hist[-1][0]
-            pts = [(x0 + w * (1 - (t_end - t) / 30.0), y0 + h * (1 - b)) for t, b in hist if t_end - t <= 30]
-            for p0, p1 in zip(pts[:-1], pts[1:]):
-                if p1[0] - p0[0] < w * 0.05:                   # no line across a driving gap
-                    pg.draw.line(self.screen, (8, 127, 105), p0, p1, 2)
-        return y0 + h + 20
+    def text(self, s, font, col, x, y):
+        self.screen.blit(font.render(s, True, col), (x, y))
+        return y + font.get_linesize() + 2
+
+    def bar(self, x, y, label, value, need, col, source):
+        """One labelled 0-100% bar; a black tick marks the level the model needs to say 'yes'."""
+        pg, bx, bw, bh = self.pg, x + 222, 140, 14
+        self.screen.blit(self.small.render(label, True, (25, 25, 25)), (x, y + 1))
+        pg.draw.rect(self.screen, (255, 255, 255), (bx, y + 2, bw, bh))
+        if value is None:
+            self.screen.blit(self.small.render("-", True, (150, 150, 150)), (bx + 4, y + 1))
+            txt = source if source.startswith("off") else ""
+        else:
+            pg.draw.rect(self.screen, col, (bx, y + 2, int(bw * min(max(value, 0), 1)), bh))
+            txt = f"{value:.0%}"
+        if need is not None:
+            pg.draw.line(self.screen, (0, 0, 0), (bx + bw * need, y), (bx + bw * need, y + bh + 4), 2)
+        pg.draw.rect(self.screen, (170, 175, 185), (bx, y + 2, bw, bh), 1)
+        self.screen.blit(self.small.render(txt, True, (40, 40, 40)), (bx + bw + 8, y + 1))
+        return y + bh + 8
+
+    def _px(self, x0, w, t):
+        return x0 + w * (1 - (self.sim.t - t) / self.SPAN)
+
+    def _lines(self, pts, col, width):
+        """Polyline that breaks across gaps (no data) longer than 1.5 s."""
+        for (t0, p0), (t1, p1) in zip(pts[:-1], pts[1:]):
+            if t1 - t0 <= 1.5:
+                self.pg.draw.line(self.screen, col, p0, p1, width)
+
+    def detection_plot(self, x0, y0, h=95):
+        """Last 30 s: the AI decision 'someone there' against its threshold, then two strips: what the
+        system said (nobody / visible / hidden) and the truth. M adds every model's line."""
+        pg, w = self.pg, W - MAP - 60
+        y0 = self.text("LAST 30 SECONDS", self.big, (20, 20, 20), x0, y0)
+        px = x0 + 34
+        pg.draw.rect(self.screen, (255, 255, 255), (px, y0, w, h))
+        pg.draw.rect(self.screen, (180, 185, 195), (px, y0, w, h), 1)
+        for v in (0.0, 0.5, 1.0):
+            self.screen.blit(self.small.render(f"{v:.0%}", True, (110, 110, 110)), (x0 - 4, y0 + h * (1 - v) - 7))
+        th = self.sim.fusion.threshold
+        yth = y0 + h * (1 - th)
+        for k in range(0, w, 10):
+            pg.draw.line(self.screen, (120, 120, 120), (px + k, yth), (px + min(k + 5, w), yth), 1)
+        hist = [r for r in self.sim.history if 0 <= self.sim.t - r["t"] <= self.SPAN]
+        series = [("vote", self.C_VOTE, 3)]
+        if self.detail:
+            series = [("lidar", self.C_LIDAR, 1), ("wifi", self.C_WIFI, 1), ("presence", self.C_PRES, 1),
+                      ("localization", self.C_LOC, 1)] + series
+        for key, col, width in series:
+            pts = [(r["t"], (self._px(px, w, r["t"]), y0 + h * (1 - r[key]))) for r in hist if r[key] is not None]
+            self._lines(pts, col, width)
+        lab = self.small.render("green line = AI 'someone there'; dashed = needed to report", True, (90, 90, 90))
+        self.screen.blit(lab, (px, y0 + h + 2))
+        y = y0 + h + 20
+        for label, key in (("said", "status"), ("truth", "truth")):
+            self.screen.blit(self.small.render(label, True, (90, 90, 90)), (x0, y - 1))
+            for a, b in zip(hist[:-1], hist[1:]):
+                xa, xb = self._px(px, w, a["t"]), self._px(px, w, b["t"])
+                if b["t"] - a["t"] <= 1.5:
+                    pg.draw.rect(self.screen, self.STATUS_COL[a[key]], (xa, y, max(1, xb - xa + 1), 12))
+            y += 15
+        lx = px
+        for key in ("none", "LoS", "NLoS"):
+            pg.draw.rect(self.screen, self.STATUS_COL[key], (lx, y + 3, 12, 9))
+            self.screen.blit(self.small.render(self.WORD[key], True, (90, 90, 90)), (lx + 15, y))
+            lx += 78
+        agree = [a["status"] == a["truth"] for a in hist]
+        if agree:
+            self.screen.blit(self.small.render(f"right {np.mean(agree):.0%} of the time", True, (40, 40, 40)), (lx + 6, y))
+        return y + 18
+
+    def distance_plot(self, x0, y0, h=70, top=10.0):
+        """Last 30 s: distance robot -> person, the system's estimate and the truth."""
+        pg, w = self.pg, W - MAP - 60
+        y0 = self.text("DISTANCE TO THE PERSON", self.big, (20, 20, 20), x0, y0)
+        px = x0 + 34
+        pg.draw.rect(self.screen, (255, 255, 255), (px, y0, w, h))
+        pg.draw.rect(self.screen, (180, 185, 195), (px, y0, w, h), 1)
+        for v in (0, 5, 10):
+            self.screen.blit(self.small.render(f"{v:d} m", True, (110, 110, 110)), (x0 - 4, y0 + h * (1 - v / top) - 7))
+        hist = [r for r in self.sim.history if 0 <= self.sim.t - r["t"] <= self.SPAN]
+        yv = lambda d: y0 + h * (1 - min(d, top) / top)
+        if self.show_truth:
+            pts = [(r["t"], (self._px(px, w, r["t"]), yv(r["true_dist"]))) for r in hist if r["true_dist"] is not None]
+            self._lines(pts, self.C_TRUE, 1)
+        for a, b in zip(hist[:-1], hist[1:]):
+            if a["dist"] is not None and b["dist"] is not None and b["t"] - a["t"] <= 1.5:
+                pg.draw.line(self.screen, self.STATUS_COL[a["status"]], (self._px(px, w, a["t"]), yv(a["dist"])),
+                             (self._px(px, w, b["t"]), yv(b["dist"])), 3)
+        self.screen.blit(self.small.render("black = truth;  thick = AI (green visible, red hidden)",
+                                           True, (90, 90, 90)), (px, y0 + h + 2))
+        return y0 + h + 22
 
     # ------------------------------------------------------------------ loop
     def run(self, script=None):
@@ -230,6 +319,8 @@ class Window:
                     elif e.type == pg.KEYDOWN:
                         if e.key == pg.K_p:
                             S.set_present(not S.present)
+                        elif e.key == pg.K_m:
+                            self.detail = not self.detail
                         elif e.key == pg.K_t:
                             self.show_truth = not self.show_truth
                         elif e.key == pg.K_h:
@@ -286,7 +377,6 @@ def main():
     parser.add_argument("--rays", type=int, default=200000)
     parser.add_argument("--depth", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--no-csi-zones", action="store_true", help="the tracker ignores the CSI link-zone likelihood")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     import torch

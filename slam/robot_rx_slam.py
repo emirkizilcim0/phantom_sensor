@@ -10,22 +10,22 @@ for the comparison overlay and the metrics.
     python slam/robot_rx_slam.py --frame heading                    # robot at (0,0) facing up
     python slam/robot_rx_slam.py --no-gui --out slam_out/robot_rx  # metrics + CSV only
 
-Pipeline (slam/person_fusion.py, shared with the drivable simulator slam/robot_rx_pygame.py):
+Pipeline (slam/person_fusion.py, shared with the drivable simulator slam/robot_rx_pygame.py), with
+ZERO PRIOR: no floor plan, no earlier mapping run, no empty-building recording. The only setup inputs
+are the robot's start pose and the Tx (laptop) position.
 
-1. Mapping run (calibration; the building is empty). slam/scan_matching_slam.py builds the map from
-   LiDAR + wheel odometry. At each patrol stop the robot records 8 s of Tx -> robot-Rx CSI: that
-   stop's empty reference, checked with models.room_calibration's motion test. The finished map
-   is the static prior for the patrol, and the Tx position is registered on it.
-2. Patrol. The robot drives the same route (SLAM keeps mapping) and stops at every patrol stop.
-   * LiDAR, always on: a DR-SPAAM-style network (models/lidar_person_detector.py) finds people in
-     every scan -> **LoS**, distance measured by LiDAR.
-   * CSI, only while stopped (a moving receiver has no valid empty reference): the 3DO network and the
-     multi-room detector feed a learned robot-link head (models/robot_link_presence.py) that decides
-     every 0.25 s. A person sensed by CSI but not seen by LiDAR is behind a wall or obstacle -> **NLoS**.
-   * Where the NLoS person is: a Bayes filter over 0.25 m walkable cells (walking model, LiDAR's
-     negative information: they are not where LiDAR can see, and the learned CSI link-zone
-     likelihood, models/link_zone_localizer.py).
-3. Display: the live SLAM map around the robot with the robot at (0, 0).
+1. SLAM (slam/scan_matching_slam.py) starts with the first scan and maps while the robot patrols.
+2. Every scan:
+   * a DR-SPAAM-style network (models/lidar_person_detector.py) proposes person candidates;
+   * the human presence network (models/human_presence_net.py) decides whether someone is there;
+   * the human localization network (models/human_localization_net.py) decides where, and whether the
+     LiDAR can see them there -> LoS or NLoS.
+   Both decision networks see a live map built from this robot's own scans, the current scan, the
+   candidates, the robot, the Tx and the Wi-Fi input.
+3. While the robot stands still (stops and short sensing pauses): the reference-free Wi-Fi network
+   (models/csi_presence_free.py) turns the latest 4 s of Tx -> robot CSI into P(person) and an
+   embedding every 0.25 s. A moving receiver cannot sense, so there is no Wi-Fi input while driving.
+4. Display: the live SLAM map around the robot with the robot at (0, 0).
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ from scan_matching_slam import ScanMatchingSlam  # noqa: E402
 from models.domain_localizer import CellScorer, link_features  # noqa: E402
 from models.room_calibration import MOTION_LIMIT, calibration_motion  # noqa: E402
 from models.transfer_room_localizer import CELL_M, GridTracker, empty_reference  # noqa: E402
-from person_fusion import HISTORY, HOLD_S, HOP, PersonFusion, scaled  # noqa: E402,F401
+from person_fusion import HISTORY, HOP, PersonFusion, scaled  # noqa: E402,F401
 
 WAVELENGTH_M = 3e8 / 2.4e9
 LIDAR_MAX_M = 10.0               # dynamic-object search range
@@ -277,17 +277,34 @@ def near_link(tx, rx, p, excess_m=1.5):
     return bool(np.linalg.norm(p - tx) + np.linalg.norm(p - rx) - np.linalg.norm(rx - tx) <= excess_m)
 
 
-# --------------------------------------------------------------------------- main loop
-def run(args):
-    mission = Mission(args.mission)
-    z = mission.z
-    slam = ScanMatchingSlam()
-    view = Viewer(args, mission, None, slam) if args.gui else None   # open the window right away
+class StartFrame:
+    """SLAM frame = the robot's start pose; map frame = the frame the start pose and the Tx are given in.
+    The only setup knowledge: where the robot starts (and where the Tx is)."""
 
-    # ---------------- 1. mapping run (calibration), cached next to the mission file
-    cache = Path(args.mission).with_suffix(".slam_cache.npz")
+    def __init__(self, start_pose):
+        self.x0, self.y0, self.h0 = (float(v) for v in start_pose)
+        self.c, self.s = np.cos(self.h0), np.sin(self.h0)
+
+    def to_map(self, xy):
+        xy = np.atleast_2d(xy)
+        return np.column_stack([self.x0 + self.c * xy[:, 0] - self.s * xy[:, 1], self.y0 + self.s * xy[:, 0] + self.c * xy[:, 1]])
+
+    def to_slam(self, xy):
+        d = np.atleast_2d(xy) - [self.x0, self.y0]
+        return np.column_stack([self.c * d[:, 0] + self.s * d[:, 1], -self.s * d[:, 0] + self.c * d[:, 1]])
+
+    def heading(self, pose):
+        return float((pose[2] + self.h0 + np.pi) % (2 * np.pi) - np.pi)
+
+
+# --------------------------------------------------------------------------- mapping run (training data only)
+def mapping_run(mission_path, z, slam=None, view=None):
+    """Mapping run (calibration; the building is empty), cached next to the mission file.
+    Returns the SLAM object and the SLAM -> map frame. Also used to build the networks' training inputs."""
+    slam = slam or ScanMatchingSlam()
+    cache = Path(mission_path).with_suffix(".slam_cache.npz")
     n_map = len(z["mapping_angles"])
-    cached = cache.is_file() and cache.stat().st_mtime > Path(args.mission).stat().st_mtime
+    cached = cache.is_file() and cache.stat().st_mtime > Path(mission_path).stat().st_mtime
     if cached:
         with np.load(cache) as c:
             cached = {"hits", "pose", "logodds", "scans", "trajectory", "est"} <= set(c.files)
@@ -309,25 +326,26 @@ def run(args):
                               "recording empty CSI at the stops")
         np.savez_compressed(cache, logodds=slam.logodds, hits=slam.hits, pose=slam.pose, scans=slam.scans,
                             trajectory=np.array(slam.trajectory), est=np.array(est))
-    frame = Frame(fit_transform(np.array(est)[:, :2], z["mapping_pose"][:, :2]))
+    return slam, Frame(fit_transform(np.array(est)[:, :2], z["mapping_pose"][:, :2]))
+
+
+# --------------------------------------------------------------------------- main loop
+def run(args):
+    mission = Mission(args.mission)
+    z = mission.z
+    slam = ScanMatchingSlam()
+    view = Viewer(args, mission, None, slam) if args.gui else None   # open the window right away
+
+    # ---------------- zero prior: no mapping run, no floor plan, no empty recording. SLAM starts with the
+    # patrol; the only setup inputs are where the robot starts and where the Tx (laptop) is.
+    frame = StartFrame(z["patrol_pose"][0])
     if view is not None:
         view.frame = frame
-    prior = Occupancy(slam, frame)
-    slam_err = frame.f["err"]
-    print(f"Mapping run: {len(est)} scans; SLAM pose error {slam_err.mean() * 100:.1f} cm mean, "
-          f"{np.percentile(slam_err, 95) * 100:.1f} cm p95", flush=True)
-    tx = mission.tx_world                          # the Tx as registered on the map
-    # Per stop / sensing pause: the empty CSI recorded there during the mapping run (variable lengths).
-    cal_len = z.get("cal_len", np.full(len(z["empty_csi"]), z["empty_csi"].shape[1]))
+    tx = mission.tx_world
     sense_len = z.get("sense_len", np.full(len(z["sense_csi"]), z["sense_csi"].shape[1]))
-    kinds = z.get("stop_kind", np.zeros(len(z["empty_csi"]), int))
-    refs = [z["empty_csi"][s][:cal_len[s]] for s in range(len(cal_len))]
-    motion = [calibration_motion(refs[s]) for s in range(len(refs))]
-    bad = [s for s, m in enumerate(motion) if m > MOTION_LIMIT]
-    print(f"Stop calibrations: motion ratios {np.round(motion, 2).tolist()} (limit {MOTION_LIMIT})"
-          + (f"; NOT usable at stops {bad}" if bad else ""), flush=True)
-    w = z["window"]
-    fusion = PersonFusion(args.checkpoints, prior, (w[0], w[1], w[2], w[3]), tx, csi_zones=not args.no_csi_zones)
+    kinds = z.get("stop_kind", np.zeros(len(z["sense_csi"]), int))
+    bad, slam_err = [], []
+    fusion = PersonFusion(args.checkpoints, z["patrol_pose"][0][:2], tx)
     scan_dt = 1.0 / float(z["scan_hz"])
 
     # ---------------- 2. patrol
@@ -347,29 +365,33 @@ def run(args):
         heading = frame.heading(pose)
         pts, _ = slam.scan_points(pose, z["patrol_angles"][i], z["patrol_dists"][i])
         pts = frame.to_map(pts)
-        fusion.scan(float(t), scan_dt, z["patrol_angles"][i], z["patrol_dists"][i], robot, heading)
+        fwd_mm, turn_deg = z["patrol_odom"][i][:2]                    # wheel odometry: is the robot moving?
+        moving = abs(fwd_mm) > 4 or abs(turn_deg) > 0.3
 
-        # ---- CSI while stopped: that stop's own empty reference; a decision every 0.25 s
+        # ---- CSI first (so this scan's network step sees the newest CSI), then the networks
         s, t_a = stop_at(t)
         sensing = False
         if s is not None and s not in bad:
             if at["stop"] != s:
                 at = dict(stop=s, done=0, scores=[])
-                fusion.csi_start(robot, refs[s])
+                fusion.csi_start(robot)
             k = int((t - t_a) * mission.fs)
             ends = np.arange(HISTORY, min(k, int(sense_len[s])) + 1, HOP)
             for end in ends[at["done"]:]:
                 score = fusion.csi_window(float(t_a + end / mission.fs), z["sense_csi"][s][end - HISTORY:end])
-                at["scores"].append((t_a + end / mission.fs, fusion.csi["p3"], fusion.csi["det"], score))
+                at["scores"].append((t_a + end / mission.fs, score, np.nan, score))
             at["done"] = len(ends)
             sensing = len(ends) > 0
         elif at["stop"] is not None:
             fusion.csi_stop()
             at = dict(stop=None, done=0, scores=[])
+        fusion.scan(float(t), scan_dt, z["patrol_angles"][i], z["patrol_dists"][i], robot, heading, moving)
+
 
         rep = fusion.report(float(t), robot)
         est_xy = rep["est"]
         robot_true = z["patrol_pose"][i][:2]
+        slam_err.append(float(np.linalg.norm(robot - robot_true)))
         person_true = z["patrol_human_xy"][i]
         present = bool(z["patrol_human_present"][i])
         score = fusion.csi["score"] if sensing else None
@@ -380,13 +402,16 @@ def run(args):
             still_s=None if s is None else float(t - t_a),
             est_x=None if est_xy is None else float(est_xy[0]), est_y=None if est_xy is None else float(est_xy[1]),
             dist=rep["dist"], spread=rep["spread"], lidar_score=fusion.detection_score,
+            p_nobody=float(rep["probs"][0]), p_los=float(rep["probs"][1]), p_nlos=float(rep["probs"][2]),
+            p_visible=float(rep["p_visible"]), p_person=float(rep["p_person"]),
             csi_b=score, csi_final=score, present=present,
             true_x=float(person_true[0]), true_y=float(person_true[1]),
             true_dist=float(np.linalg.norm(person_true - robot_true)) if present else None,
             true_los=bool(mission.truth_los(robot_true, person_true)) if present else None,
             near_link=near_link(tx, robot_true, person_true) if present else None))
         if view is not None:
-            view.add_scan(t, np.nan if score is None else score, s is None, s is not None and not sensing)
+            view.add_scan(t, np.nan if score is None else score, s is None, s is not None and not sensing,
+                          scaled(float(rep["p_person"]), fusion.threshold))
             try:
                 if not view.draw(i, t, robot, pts, rows[-1], fusion, at):
                     break
@@ -404,8 +429,9 @@ def run(args):
                     view = None
         if i % 250 == 0:
             print(f"  patrol: scan {i}/{len(z['patrol_times'])}", flush=True)
+    slam_err = np.asarray(slam_err)
     return rows, dict(slam_err_mean_m=float(slam_err.mean()), slam_err_p95_m=float(np.percentile(slam_err, 95)),
-                      calibration_motion=[float(m) for m in motion])
+                      zero_prior=True)
 
 
 # --------------------------------------------------------------------------- metrics
@@ -427,16 +453,16 @@ def summarize(rows):
     out["lidar_false_person_rate"] = frac(~(present & los), st == "LoS")
     out["los_distance_median_abs_error_m"] = None if not ((st == "LoS") & present).any() else round(
         float(np.nanmedian(err[(st == "LoS") & present])), 3)
-    src = np.array([r.get("source", "") for r in rows])
     out["nlos_reported_when_truth_nlos"] = frac(present & ~los, st == "NLoS")
-    out["nlos_reported_when_truth_nlos_by_tracking"] = frac(present & ~los, (st == "NLoS") & (src == "tracked"))
     out["share_of_time_csi_sensing"] = round(float(sensing.mean()), 4)
-    out["nlos_reported_when_truth_nlos_by_csi_while_sensing"] = frac(sensing & present & ~los, (st == "NLoS") & (src == "CSI"))
+    out["nlos_reported_when_truth_nlos_while_sensing"] = frac(sensing & present & ~los, st == "NLoS")
+    out["nlos_reported_when_truth_nlos_while_driving"] = frac(~sensing & present & ~los, st == "NLoS")
+    out["person_reported_when_present"] = frac(present, st != "none")
     called = np.array([r["csi_final"] is not None and r["csi_final"] >= 0.5 for r in rows])
     out["csi_says_person_when_present_while_sensing"] = frac(sensing & present, called)
     out["csi_says_person_when_nobody_while_sensing"] = frac(sensing & ~present, called)
     out["csi_says_person_when_near_link_while_sensing"] = frac(sensing & present & near, called)
-    out["csi_nlos_sensed_in_link_zone"] = frac(sensing & present & ~los & near, (st == "NLoS") & (src == "CSI"))
+    out["nlos_reported_in_link_zone_while_sensing"] = frac(sensing & present & ~los & near, st == "NLoS")
     out["false_report_when_nobody_present"] = frac(~present, st != "none")
     out["false_report_when_nobody_present_during_stops"] = frac(sensing & ~present, st != "none")
     reported = (st != "none") & present
@@ -446,10 +472,10 @@ def summarize(rows):
     out["nlos_position_median_error_m"] = None if not nl.any() else round(float(np.median(
         [np.hypot(r["est_x"] - r["true_x"], r["est_y"] - r["true_y"]) for r in rows
          if r["status"] == "NLoS" and r["present"]])), 3)
-    for source in ("CSI", "tracked"):
+    for name, when in (("while_sensing", True), ("while_driving", False)):
         err = [np.hypot(r["est_x"] - r["true_x"], r["est_y"] - r["true_y"]) for r in rows
-               if r["status"] == "NLoS" and r["present"] and r["source"] == source]
-        out[f"nlos_position_median_error_m_{source.lower()}"] = round(float(np.median(err)), 3) if err else None
+               if r["status"] == "NLoS" and r["present"] and bool(r["sensing"]) == when]
+        out[f"nlos_position_median_error_m_{name}"] = round(float(np.median(err)), 3) if err else None
     return out
 
 
@@ -492,15 +518,17 @@ class Viewer:
         self.prob.set(ylim=(-0.03, 1.05), xlabel="mission time (s)",
                       ylabel="score (0.5 = each model's threshold)")
         self.prob.grid(alpha=0.25)
-        self.prob.set_title("CSI models (LiDAR results are on the map)", fontsize=9)
-        self.l1, = self.prob.plot([], [], color="#3259ba", lw=1.0, label="3DO network")
-        self.l2, = self.prob.plot([], [], color="#d18a11", lw=1.0, label="multi-room detector")
-        self.l0, = self.prob.plot([], [], color="#087f69", lw=2.6, label="Human (final): robot-link CSI head")
+        self.prob.set_title("Presence network (green) and the CSI models feeding it", fontsize=9)
+        self.l1, = self.prob.plot([], [], color="#3259ba", lw=1.0, label="_nolegend_")
+        self.l2, = self.prob.plot([], [], color="#d18a11", lw=1.0, label="_nolegend_")
+        self.l0, = self.prob.plot([], [], color="#8b5cf6", lw=1.4, label="reference-free Wi-Fi network")
+        self.l3, = self.prob.plot([], [], color="#087f69", lw=2.6, label="Human (final): presence network P(person)")
         self.prob.axhline(0.5, ls=":", color="#526175", lw=1)
         self.prob.fill_between([], [], [], color="#9ca3af", alpha=0.25, label="robot driving: Rx moving, no CSI reading")
         self.prob.legend(loc="upper left", fontsize=7, ncol=3)
         self.prob.set_ylim(-0.03, 1.3)
         self.history, self.scan_t, self.scan_ev, self.scan_drive, self.scan_collect = [], [], [], [], []
+        self.scan_person = []
         from matplotlib.patches import Polygon
         # Grid display (as in the unseen-room viewer): most likely 1 m cell solid, two runners-up dashed.
         self.cells_patch = [Polygon(np.zeros((4, 2)), closed=True, fill=False, lw=2 if k == 0 else 1,
@@ -514,8 +542,9 @@ class Viewer:
         plt.show(block=False)
         self.progress("Starting...")
 
-    def add_scan(self, t, evidence, driving, collecting=False):
+    def add_scan(self, t, evidence, driving, collecting=False, person=np.nan):
         """Called on every scan (also skipped frames) so the graph is continuous."""
+        self.scan_person.append(person)
         self.scan_t.append(t)
         self.scan_ev.append(evidence)
         self.scan_drive.append(driving)
@@ -562,7 +591,7 @@ class Viewer:
         tx = self.rel(self.m.tx_world, robot, R)[0]
         self.tx.set_data([tx[0]], [tx[1]])
         self.link.set_data([0, tx[0]], [0, tx[1]])
-        tracker = fusion.tracker
+        tracker = fusion
         for patch in self.cells_patch:
             patch.set_visible(False)
         if row["status"] == "NLoS":
@@ -614,23 +643,23 @@ class Viewer:
                 "at patrol stop" if row.get("stop_kind", 0) == 0 else "sensing pause")
         pipeline = ("no person" if row["status"] == "none" else
                     f"{row['status']}  {row['dist']:.2f} m  ({row['source']})")
-        lidar_text = (f"person seen ({row['lidar_score']:.2f})" if row["status"] == "LoS" else "nobody visible")
+        lidar_text = ("no candidate" if row["lidar_score"] is None else f"best candidate {row['lidar_score']:.2f}")
+        nets = (f"P(person) {row['p_person']:.2f}   P(visible at position) {row['p_visible']:.2f}")
         robot_text = ("no reading (Rx moving)" if row["stop"] < 0 else
                       f"collecting still CSI {min(row['still_s'] or 0, 4.0):.1f}/4.0 s" if row["csi_b"] is None else
                       f"{row['csi_b']:.2f} " + ("PERSON" if row["csi_b"] >= 0.5 else "no moving person"))
         self.text.set_text(
             f"PATROL   t = {t:6.1f} s   robot {mode}\n"
             f"robot (SLAM map): {robot[0]:6.2f}, {robot[1]:6.2f}\n\n"
-            f"SENSORS (models)\n  LiDAR DR-SPAAM:  {lidar_text}\n  CSI head:        {robot_text}\n\n"
+            f"INPUT MODELS\n  LiDAR DR-SPAAM:  {lidar_text}\n  Wi-Fi network:   {robot_text}\n\n"
+            f"PRESENCE + LOCALIZATION NETWORKS\n  {nets}\n\n"
             f"FUSED RESULT\n  {pipeline}\n\n"
             f"TRUTH\n  {truth}\n\n"
-            "LoS      = LiDAR model sees the person\n"
-            "NLoS     = behind a wall/obstacle\n"
-            " CSI     : CSI head senses a moving\n"
-            "           person (robot still)\n"
-            " tracked : no sensor sees them now;\n"
-            "           tracker still confident\n"
-            "orange   = where they can be (tracker)")
+            "person / none: presence network\n"
+            "where + LoS/NLoS: localization network\n"
+            "zero prior: no floor plan, no survey\n"
+            "orange = its heatmap (NLoS)\n"
+            "+- = spread of the heatmap")
         self.ax.set_title(f"Robot-centred SLAM map ({'map axes' if self.args.frame == 'map' else 'heading up'})"
                           "  ·  robot at (0, 0)")
         if at.get("scores"):
@@ -643,9 +672,11 @@ class Viewer:
             h = np.insert(h, gaps, np.nan, axis=0)
             self.l1.set_data(h[:, 0], h[:, 1])
             self.l2.set_data(h[:, 0], h[:, 2])
-        st, ev, dr, co = (np.array(a[-400:]) for a in (self.scan_t, self.scan_ev, self.scan_drive, self.scan_collect))
+        st, ev, dr, co, pp = (np.array(a[-400:]) for a in (self.scan_t, self.scan_ev, self.scan_drive,
+                                                           self.scan_collect, self.scan_person))
         if len(st):
             self.l0.set_data(st, ev)
+            self.l3.set_data(st, pp)
             for art in self.shade or []:
                 art.remove()
             self.shade = [self.prob.fill_between(st, -0.03, 1.05, where=dr.astype(bool), color="#9ca3af",
@@ -669,8 +700,6 @@ def main():
                         help="map: robot at (0,0) with map axes; heading: robot at (0,0) facing up")
     parser.add_argument("--view", type=float, default=9.0, help="half-width of the robot-centred view (m)")
     parser.add_argument("--speed", type=float, default=2.0, help="draw every n-th scan (larger = faster)")
-    parser.add_argument("--no-csi-zones", action="store_true",
-                        help="ablation: the tracker ignores the CSI link-zone likelihood (CSI still decides presence)")
     parser.add_argument("--snapshot-dir", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--snapshot-scans", type=int, nargs="*", default=[], help=argparse.SUPPRESS)
     args = parser.parse_args()

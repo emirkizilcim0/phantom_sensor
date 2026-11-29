@@ -14,8 +14,9 @@ Sensing (slam/person_fusion.py, the same models and rules as the mission replay)
   slower than real time, so the simulated clock follows the CSI stream while the robot is still.
   While the robot drives there is no CSI reading: a receiver that moves cannot be compared with an
   empty reference (measured: its own motion leaves 13x the noise floor, and the person is invisible).
-* Person tracker: a Bayes filter over walkable cells that combines the walking model, LiDAR
-  detections, LiDAR's negative information and the CSI link-zone likelihood.
+* Decisions, every scan, by two recurrent networks over the map grid: the human presence network
+  (nobody / LoS person / NLoS person) and the human localization network (heatmap of where the
+  person is, also behind walls). The DR-SPAAM candidates and the CSI head are their inputs.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ for p in (ROOT, ROOT / "slam"):
         sys.path.insert(0, str(p))
 
 from scan_matching_slam import ScanMatchingSlam  # noqa: E402
-from person_fusion import HISTORY, HOP, PersonFusion  # noqa: E402  (no torch here: the CSI worker stays light)
+from person_fusion import HISTORY, HOP, PersonFusion, scaled  # noqa: E402  (no torch here: the CSI worker stays light)
 from simulation import s3dis_robot_mission as sim  # noqa: E402
 
 SCAN_DT = 1.0 / sim.SCAN_HZ
@@ -191,10 +192,13 @@ class Simulator:
         self.present, self.t = True, 0.0
         self.slam = ScanMatchingSlam()
         self.rng = np.random.default_rng(args.seed)
-        status("Loading the models (LiDAR DR-SPAAM, CSI head, link zones) ...")
+        status("Loading the models (LiDAR DR-SPAAM, CSI head, presence + localization networks) ...")
         bounds = (*self.win.origin, *(np.asarray(self.win.origin) + self.win.size))
-        self.fusion = PersonFusion(args.checkpoints, self.plan, bounds, self.tx[:2], csi_zones=not args.no_csi_zones)
-        self.cells = self.fusion.tracker.cells
+        # Zero prior: the networks know only where the robot starts and where the Tx is (no floor plan).
+        self.fusion = PersonFusion(args.checkpoints, self.pose[:2], self.tx[:2])
+        self.cells = self.fusion.cells
+        self.presence_history = []                              # (t, P(person)) from both decision networks
+        self.history = []                                       # every model's output + truth, per scan (plots)
         self.stop_id = 0
         self.last_drive = time.perf_counter()
         self.csi = dict(state="starting", history=[])
@@ -253,8 +257,8 @@ class Simulator:
             elif self.csi["state"] != "streaming" or msg[1] != self.stop_id:
                 continue                                      # stale data from a stopped stream
             elif kind == "empty":
-                # The empty reference at this spot; the robot's SLAM position is the Rx position.
-                self.fusion.csi_start(self.csi["rx"], msg[2])
+                # The worker also renders an empty trace (old protocol); the networks do not use it.
+                self.fusion.csi_start(self.csi["rx"])
                 self.csi["ready"] = True
             elif kind == "seg":
                 self.csi["queue"].append(msg[2])              # consumed when the simulated clock reaches it
@@ -278,8 +282,8 @@ class Simulator:
         f = self.fusion.csi
         return dict(state=self.csi["state"], error=self.csi.get("error"), packets=self.csi.get("packets", 0),
                     score=None if f is None else f["score"], person=bool(f and f["person"]),
-                    p3=None if f is None else f["p3"], det=None if f is None else f["det"],
-                    threshold=self.fusion.head.threshold)
+
+                    threshold=self.fusion.csi_net.threshold)
 
     # ---------------- one simulation step
     def step(self, dt):
@@ -313,7 +317,12 @@ class Simulator:
         k = int(self.t * sim.FS) % len(self.person)
         person = self.person[k]
         legs = [(c, r, 0) for c, r in sim.leg_circles(person, self.walk_heading[k], self.walk_phase[k])]
-        angles, dists = sim.lidar_scan(self.win, self.pose, bodies=legs if self.present else None, rng=self.rng)
+        angles, dists, hits = sim.lidar_scan(self.win, self.pose, bodies=legs if self.present else None, rng=self.rng,
+                                             return_hits=True)
+        # Ground truth as in training: LoS = at least one LiDAR beam hits the person (within 10 m).
+        true_dist = float(np.linalg.norm(person - self.pose[:2]))
+        visible = self.present and bool((hits == 0).any()) and true_dist <= 10.0
+        truth = "none" if not self.present else ("LoS" if visible else "NLoS")
         dturn = (self.pose[2] - old[2] + np.pi) % (2 * np.pi) - np.pi
         odom = (np.sign(v) * np.linalg.norm(self.pose[:2] - old[:2]) * 1000 * (1 + self.rng.normal(0, 0.02)),
                 np.degrees(dturn) + self.rng.normal(0, 0.05))
@@ -322,10 +331,21 @@ class Simulator:
         heading = spose[2] + self._origin[2]
         pts, _ = self.slam.scan_points(spose, angles, dists)
         pts = self.slam_to_map(pts)
-        self.fusion.scan(self.t, dt, angles, dists, robot, heading)
+        self.fusion.scan(self.t, dt, angles, dists, robot, heading, driving)
         rep = self.fusion.report(self.t, robot)
         self.out = dict(robot=robot, heading=heading, pts=pts, person=person, driving=driving,
-                        lidar_score=self.fusion.detection_score, belief=self.fusion.tracker.belief, **rep)
+                        lidar_score=self.fusion.detection_score, belief=self.fusion.belief, truth=truth,
+                        true_dist=true_dist if self.present else None, **rep)
+        f = self.fusion.csi
+        self.history = (self.history + [dict(
+            t=self.t, vote=float(rep["p_person"]), presence=float(rep["p_presence_net"]),
+            localization=float(rep["p_localization_net"]), visible=float(rep["p_visible"]),
+            lidar=float(self.fusion.detection_score or 0.0),
+            wifi=None if f is None or f["score"] is None else float(f["score"]),
+            status=rep["status"], dist=rep["dist"], truth=truth, true_dist=true_dist if self.present else None)])[-600:]
+        # Rescaled so 0.5 is the presence network's report threshold (as the other curves).
+        p_person = scaled(float(rep['p_person']), self.fusion.threshold)
+        self.presence_history = (self.presence_history + [(self.t, p_person)])[-400:]
         return self.out
 
     def close(self):

@@ -51,26 +51,28 @@ was tried and why it was rejected.
 ## Robot-carried receiver: LiDAR SLAM + CSI, distance and LoS / NLoS
 
 A fixed ESP32 Tx on a wall; the robot carries the LiDAR and an ESP32 Rx. On an S3DIS floor plan the
-robot maps the building (scan-matching SLAM + wheel odometry) and finds the person with trained models:
-a DR-SPAAM-style LiDAR network (after RWTHVision/2D_lidar_person_detection) for people it sees
-(**LoS**, with distance), a learned CSI head on the Tx -> robot link while the robot is still for people
-it cannot see (**NLoS**), and a Bayes tracker for where they are. The live map is drawn centred on the
-robot (robot at 0, 0). Drive it yourself with `python slam/robot_rx_pygame.py`.
+robot maps the building (scan-matching SLAM + wheel odometry). **Two recurrent neural networks decide**:
+
+* the **human presence network**: nobody / person in LoS / person in NLoS;
+* the **human localization network**: a heatmap of where the person is, also behind walls.
+
+Their inputs come from a DR-SPAAM-style LiDAR network (after RWTHVision/2D_lidar_person_detection) and
+the CSI models on the Tx -> robot link. The live map is drawn centred on the robot (robot at 0, 0).
 **Full explanation and results: [docs/ROBOT_RX_SLAM_GUIDE.md](docs/ROBOT_RX_SLAM_GUIDE.md).**
 
 ```powershell
 python slam/robot_rx_pygame.py                                                              # drive the robot yourself
-powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -Gui   # train, run 3 missions, viewer
-python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_mission.npz                  # mission replay viewer
+powershell -ExecutionPolicy Bypass -File .\scripts\run_robot_rx_pipeline.ps1 -SkipRender -Gui   # train, replay, viewer
+python slam/robot_rx_slam.py --mission datasets/robot_rx/area1_north_s3.npz                 # mission replay viewer
 ```
 
-Upgrade, old → new on the held-out test mission (`docs/ROBOT_RX_SLAM_GUIDE.md` section 7):
-* CSI calls a present person while the robot is still: 5% → 32%.
-* Person near the Tx–Rx link: 12% → 53%. Between the radios in an unseen building: 48–97% → 100%.
-* LoS distance error: 6.8 cm → 0.8 cm.
-* No CSI or LiDAR false alarms.
+Held-out north mission, whole system:
+* visible person reported as LoS 92%, distance error 1.4 cm;
+* hidden person reported as NLoS 49% (hand-made pipelines: 22-31%);
+* NLoS position error 1.29 m (median, when reported);
+* weak point: a person is still reported 30% of the time when nobody is there.
 
-The LiDAR network finds 90% of people (legs) in a building it never saw, against 77% for the old rule.
+The networks see 12 simulated missions in Area_1 and Area_5; one Area_5 window is kept for testing.
 
 ### Room-B single-room evaluator (previous pipeline)
 
