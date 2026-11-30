@@ -121,8 +121,11 @@ class PersonFusion:
 
     def csi_window(self, t, window):
         """One 0.25 s update from the latest 4 s of CSI ([400, 52] amplitudes)."""
+        from models.csi_presence_free import band_powers
+
         p, emb = self.csi_net(window)
-        self.csi.update(vec=np.r_[1.0, p, emb, 0.0].astype(np.float32), score=p, person=p >= self.csi_net.threshold)
+        self.csi.update(vec=np.r_[1.0, p, emb, 0.0].astype(np.float32), score=p, person=p >= self.csi_net.threshold,
+                        bands=band_powers(window))
         return p
 
     def csi_stop(self):

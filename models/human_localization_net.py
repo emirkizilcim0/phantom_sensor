@@ -32,7 +32,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from models.tracking_common import CELL, TEST, TRAIN, VALIDATION, Recurrent, _conv, load, run_sequence, sample_batch
+from models.tracking_common import CELL, DEVICE_STOPS, TEST, TRAIN, VALIDATION, Recurrent, _conv, adapt_wifi_only, load, run_sequence, sample_batch
 
 CHECKPOINT = Path("slam_out/human_localization_net.pt")
 KIND = "human_localization_net_v3"
@@ -202,7 +202,7 @@ def train(args):
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    train_set, val_set = load(TRAIN), load(VALIDATION)
+    train_set, val_set = load(TRAIN, devices=DEVICE_STOPS), load(VALIDATION, devices=DEVICE_STOPS)
     print("training:", [m.name for m in train_set], "| validation:", [m.name for m in val_set], flush=True)
     net = LocalizationNet(args.width).to(device)
     best, t0, done = None, time.time(), 0
@@ -213,7 +213,11 @@ def train(args):
         score = validation_score(net, val_set, device)
         best = (score, {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}, done)
         print(f"resumed {args.resume} (step {done}): worst validation mission {score:.3f}", flush=True)
-    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-4)
+    if args.adapt_wifi:
+        opt = torch.optim.AdamW(adapt_wifi_only(net), lr=args.lr, weight_decay=0.0)
+        print("training only the Wi-Fi input weights", flush=True)
+    else:
+        opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.steps,
                                                 pct_start=0.1 if args.resume else 0.3)
     for step in range(args.steps):
@@ -276,6 +280,7 @@ def main():
     parser.add_argument("--resume", type=Path, help="continue training from this checkpoint")
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=5)
+    parser.add_argument("--adapt-wifi", action="store_true", help="with --resume: train only the Wi-Fi input weights")
     args = parser.parse_args()
     torch.set_num_threads(8)
     train(args) if args.mode == "train" else evaluate(args)

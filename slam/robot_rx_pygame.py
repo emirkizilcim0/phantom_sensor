@@ -169,6 +169,9 @@ class Window:
         mode = ("driving - Wi-Fi off" if o["driving"] else
                 "standing still - Wi-Fi sensing" if c["state"] == "streaming" else "standing still")
         y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, (70, 70, 70), x, y)
+        if S.device is not None:
+            y = self.text(f"Device running near the link: {S.device['kind']} ({S.device['f0']:.1f} Hz)  - F to change",
+                          self.small, (150, 80, 20), x, y)
         # ---------------------------------------------------------------- 1. the answer
         y = self.text("ANSWER", self.big, (20, 20, 20), x, y + 8)
         if o["status"] == "none":
@@ -201,16 +204,34 @@ class Window:
                   "localization network")]
         for label, value, need, col, source in bars:
             y = self.bar(x, y, label, value, need, col, source)
+            if label.startswith("Wi-Fi") and c.get("bands"):
+                y = self.bands_line(x, y, c["bands"])
         # ---------------------------------------------------------------- 3. history
         y = self.detection_plot(x, y + 10)
         y = self.distance_plot(x, y + 4)
-        for line in ("W/S drive  A/D turn  P person away/back  T truth on/off",
+        for line in ("W/S drive  A/D turn  P person away/back  T truth on/off  F device",
                      "M all models (detail)  H heading-up  +/- zoom  Esc quit",
                      "map: orange area = where the AI thinks the person is;",
                      "     purple ellipse = zone the Wi-Fi link can sense;",
                      "     orange x = LiDAR's most person-like shape (tick = its",
                      "     'yes, a person' level; often furniture below it)"):
             y = self.text(line, self.small, (90, 90, 90), x, y)
+
+    def bands_line(self, x, y, bands):
+        """Wi-Fi energy by frequency band (Butterworth band-pass bank), relative to the window's noise:
+        people move at 0.3-12 Hz, motors and fans add a line at 15-45 Hz."""
+        person = bands["slow body"] + bands["gait"] + bands["body"]
+        machine = bands["motor"]
+        top = max(person, machine, 1.0)
+        for label, v, col in (("  people band 0.3-12 Hz", person, (37, 99, 235)), ("  machine band 15-45 Hz", machine,
+                                                                                     (120, 120, 120))):
+            self.screen.blit(self.small.render(label, True, (70, 70, 70)), (x, y))
+            self.pg.draw.rect(self.screen, (255, 255, 255), (x + 222, y + 3, 140, 9))
+            self.pg.draw.rect(self.screen, col, (x + 222, y + 3, int(140 * min(v / top, 1)), 9))
+            self.pg.draw.rect(self.screen, (170, 175, 185), (x + 222, y + 3, 140, 9), 1)
+            self.screen.blit(self.small.render(f"{v:.2f}", True, (70, 70, 70)), (x + 370, y))
+            y += 15
+        return y + 4
 
     def text(self, s, font, col, x, y):
         self.screen.blit(font.render(s, True, col), (x, y))
@@ -321,6 +342,8 @@ class Window:
                             S.set_present(not S.present)
                         elif e.key == pg.K_m:
                             self.detail = not self.detail
+                        elif e.key == pg.K_f:
+                            S.next_device()
                         elif e.key == pg.K_t:
                             self.show_truth = not self.show_truth
                         elif e.key == pg.K_h:

@@ -292,14 +292,20 @@ def live_map(hits, free):
 
 
 def free_csi_vectors(mission, body, version_path, checkpoints=Path("slam_out"), cache_dir=Path("slam_out/feature_cache"),
-                     model=None, tag=""):
+                     model=None, tag="", devices=0.0, ck_path=None):
     """The Wi-Fi input vector of every frame from the reference-free CSI network (same windows as the
     recorded runtime: latest 4 s at each 0.25 s decision; empty stops of the legs version use the
-    empty-building recording of that stop as their CSI)."""
-    from models.csi_presence_free import ReferenceFreeCSI
+    empty-building recording of that stop as their CSI).
+
+    ``devices``: share of stops where a simulated device (motor, fan, moving machine) runs during the
+    whole stop. It changes only the Wi-Fi signal; labels stay as they are (a device is not a person)."""
+    import zlib
+
+    from models.csi_presence_free import ReferenceFreeCSI, device_modulation, make_device
     from slam.robot_rx_slam import Mission
 
-    ck = Path(checkpoints) / "csi_presence_free.pt"
+    ck = Path(ck_path) if ck_path else Path(checkpoints) / "csi_presence_free.pt"
+    tag = tag + (f"_dev{int(round(devices * 100))}" if devices else "")
     out = cache_dir / f"csi_free{tag}_{mission}_{body}.npz"
     if out.is_file() and out.stat().st_mtime > max(ck.stat().st_mtime, Path(version_path).stat().st_mtime):
         with np.load(out) as d:
@@ -319,15 +325,22 @@ def free_csi_vectors(mission, body, version_path, checkpoints=Path("slam_out"), 
         streaming = inside[old[inside, 0] > 0]
         if not len(streaming):
             continue
+        rng = np.random.default_rng(zlib.crc32(f"{mission}:{body}:{s}:device".encode()))
+        dev = make_device(rng) if devices and rng.random() < devices else None
         if (cls[inside] == 0).all() and (base_cls[inside] > 0).all():       # an empty stop of the legs version
             ref = z["empty_csi"][s][:cal_len[s]]
+            if dev is not None:
+                ref = ref * device_modulation(dev, len(ref), rng.uniform(0, 100))
             wins = [ref[e - 400:e] for e in range(400, len(ref) + 1, 25)]
             pick = [min(k * len(wins) // len(streaming), len(wins) - 1) for k in range(len(streaming))]
         else:
             ends = np.arange(400, int(sense_len[s]) + 1, 25)
             end_t = t_a + ends / m.fs
             pick = [int(np.searchsorted(end_t, times[i], side="right") - 1) for i in streaming]
-            wins = [z["sense_csi"][s][e - 400:e] for e in ends]
+            stream = z["sense_csi"][s][:int(sense_len[s])]
+            if dev is not None:
+                stream = stream * device_modulation(dev, len(stream), rng.uniform(0, 100))
+            wins = [stream[e - 400:e] for e in ends]
         prob, emb = model.batch(wins)
         if vec is None:                                     # [flag, P(person), Wi-Fi features..., moving]
             vec = np.zeros((len(old), emb.shape[1] + 3), np.float32)
@@ -573,14 +586,40 @@ def build_variant(path, body, checkpoints=Path("slam_out"), cache_dir=Path("slam
     return out
 
 
-def load(names, bodies=BODIES):
+DEVICE_STOPS = 0.35            # training and validation: share of stops with a simulated device running
+
+
+def load(names, bodies=BODIES, devices=0.0, csi_model=None, csi_tag="", csi_ck=None):
+    """Missions with their Wi-Fi inputs. ``devices`` = share of stops with a simulated device;
+    ``csi_model`` / ``csi_tag`` / ``csi_ck`` = another Wi-Fi network (before/after comparisons)."""
     out = []
     for n in names:
         if (DATA / f"{n}.npz").is_file():
             for b in bodies:
                 version = build_variant(DATA / f"{n}.npz", b)
-                out.append(MissionFrames(version, free_csi_vectors(n, b, version)))
+                out.append(MissionFrames(version, free_csi_vectors(n, b, version, model=csi_model, tag=csi_tag,
+                                                                   devices=devices, ck_path=csi_ck)))
     return out
+
+
+def adapt_wifi_only(net, extra=()):
+    """Freeze a decision network except the input weights that read the Wi-Fi values: the encoder's first
+    convolution, only on the Wi-Fi input channels (streaming flag, P(person), link distance, embedding;
+    not the map channels and not the robot-moving flag), plus ``extra`` (weight, first column, last column)
+    slices. While the robot drives the Wi-Fi values are zero, so the network then behaves exactly as before.
+    Returns the parameters to optimise (use no weight decay: it would also shrink the frozen columns)."""
+    for p in net.parameters():
+        p.requires_grad_(False)
+    conv = net.rec.encoder.net[0][0]
+    slices = [(conv.weight, GRID_CH, GRID_CH + VEC_DIM - 1)] + list(extra)
+    params = []
+    for w, lo, hi in slices:
+        w.requires_grad_(True)
+        mask = torch.zeros_like(w)
+        mask[:, lo:hi] = 1
+        w.register_hook(lambda g, m=mask: g * m)
+        params.append(w)
+    return params
 
 
 def run_sequence(net, mission, device, prior=0, chunk=200):

@@ -99,7 +99,7 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <h2 id="summary">The short version</h2>
 <div class="answer">
 <p>Four trained neural networks make every decision about the person. Two of them read one sensor each and produce evidence: a LiDAR person detector and a Wi-Fi network. Two of them combine all the evidence on a live map with memory and decide: a presence network and a localization network. Their two presence probabilities are averaged into the final yes/no.</p>
-<p>On 14 held-out simulated runs, the final system reports a visible person 99% of the time and places them to about 4 cm, calls visible vs hidden correctly 94% of the time, and gets the full status (nobody / visible / hidden) right 75% of the time, with 12% false reports when nobody is there. A hidden person is located only to about 2.1 m. That last number is the main limitation, and it comes from the physics of a single Wi-Fi link.</p>
+<p>On 14 held-out simulated runs, the final system reports a visible person 97% of the time and places them to about 4 cm, calls visible vs hidden correctly 95% of the time, and gets the full status (nobody / visible / hidden) right 75% of the time, with 15% false reports when nobody is there. The Wi-Fi network splits the signal into frequency bands, so fans, motors and moving machines are not taken for people: with a device running, false reports are 13%, where the version without bands rose to 19%. A hidden person is located only to about 2.1 m. That is the main limitation, and it comes from the physics of a single Wi-Fi link.</p>
 </div>
 
 <h2 id="setup">Setup and the rules we set</h2>
@@ -115,7 +115,7 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <ol>
 <li><b>SLAM</b> (scan matching, not AI) updates the robot's position and the map it is building.</li>
 <li>The <b>LiDAR detector</b> looks at the scan and lists up to 8 person-like shapes, each with a score.</li>
-<li>If the robot has been standing still for 0.4 s, the <b>Wi-Fi network</b> reads the last 4 s of signal every 0.25 s and gives P(someone moving near the Tx–Rx line). While the robot drives, the Wi-Fi is off: a moving receiver changes the signal by itself.</li>
+<li>If the robot has been standing still for 0.4 s, the <b>Wi-Fi network</b> reads the last 4 s of signal every 0.25 s, splits it into frequency bands, and gives P(a person moving near the Tx–Rx line). While the robot drives, the Wi-Fi is off: a moving receiver changes the signal by itself.</li>
 <li>Everything is drawn onto one <b>20 × 20 m grid of 0.25 m cells</b> around the start point: the live map, the current scan, the detector's candidates, the robot, the Tx and the Wi-Fi line, plus a 12-value vector with the Wi-Fi network's outputs.</li>
 <li>The <b>presence network</b> and the <b>localization network</b> each read that grid, update their memory, and output their answers.</li>
 <li>The <b>vote</b> averages their two P(someone). If it reaches 0.60, a person is reported. LoS or NLoS is the localization network's P(visible) at the position it chose (≥ 0.5 means visible). Distance to the robot and the ± spread are arithmetic on its heatmap.</li>
@@ -138,14 +138,15 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <li><b>Lesson:</b> on its own it is a sensitive but gullible witness. That is why it only produces evidence and the decision networks judge it with the live map.</li>
 </ul>
 
-<h3>2. Wi-Fi network (reference-free)</h3>
-<p><span class="chip">evidence</span><span class="chip">1D CNN</span> <code>models/csi_presence_free.py</code></p>
+<h3>2. Wi-Fi network (reference-free, frequency bands)</h3>
+<p><span class="chip">evidence</span><span class="chip">1D CNN + Butterworth bands + spectrum</span> <code>models/csi_presence_free.py</code></p>
 <ul>
-<li><b>Input:</b> the last 4 s of CSI amplitude (400 packets × 52 subcarriers). Each window is normalised by itself: log amplitude minus its own mean, divided by its own packet-to-packet noise. That is why no empty-room recording is needed.</li>
-<li><b>Output:</b> P(someone moving near the link), an estimate of how far the person's path detours from the Tx–Rx line, and an 8-value learned summary that the decision networks also read.</li>
-<li><b>Architecture:</b> four 1D convolutions over time (subcarriers as channels) with group normalisation, mean/max/std pooling, a small dense head.</li>
-<li><b>Trained on:</b> simulated robot stops (Sionna, 14,216 windows) and real ESP32 recordings (3DO day 1, 11,894 windows), half of each in every batch. Simulated windows also get ESP32 hardware effects: gain jumps, lost packets, noise, broken subcarriers.</li>
-<li><b>Accuracy:</b> real 3DO days it never saw: F1 0.993 (day 2) and 0.995 (day 3). Simulated robot test missions: F1 0.60 (Area_1 north) and 0.97 (Area_5), false alarms 2–4%. It misses people far from the link, as expected. The detour estimate did not learn well (1.4–3.9 m error).</li>
+<li><b>Input:</b> the last 4 s of CSI amplitude (400 packets × 52 subcarriers, 100 Hz). Each window is normalised by itself: log amplitude minus its own mean, divided by its own packet-to-packet noise. That is why no empty-room recording is needed.</li>
+<li><b>Frequency-domain separation:</b> a bank of 4th-order Butterworth band-pass filters, applied with zero phase, splits each window into 0.3–1.2 Hz (slow body motion), 1.2–3 Hz (walking rhythm), 3–12 Hz (body and limb motion) and 15–45 Hz (motors and fans, kept as its envelope). A second branch reads the window's power spectrum from 0.25 to 50 Hz. The reasoning: a person changes the signal over a broad, irregular spread of low frequencies; a machine spins at a fixed rate and makes a sharp, steady line. A slow ceiling fan's line can fall inside the human range, which is why the spectrum branch matters too.</li>
+<li><b>Output:</b> P(a person moving near the link), an estimate of how far the person's path detours from the Tx–Rx line, and an 8-value learned summary that the decision networks also read.</li>
+<li><b>Architecture:</b> band branch: four 1D convolutions over time on 4 bands × 52 subcarriers; spectrum branch: three 1D convolutions over frequency; both pooled into a small dense head.</li>
+<li><b>Trained on:</b> simulated robot stops (Sionna, 22,024 windows) and real ESP32 recordings (3DO day 1, 11,894 windows), half of each in every batch. On the fly: ESP32 hardware effects (gain jumps, lost packets, noise, broken subcarriers) and simulated devices on 40% of the windows (motors 15–45 Hz, slow fans 1.5–8 Hz, oscillating fans, moving machines with slow motion plus a motor line). A device alone is labelled "nobody".</li>
+<li><b>Accuracy:</b> real 3DO days it never saw: F1 0.972 (day 2) and 0.990 (day 3). Simulated robot test missions: F1 0.48–0.91. A moving machine with nobody there is called a person 1–6% of the time (the version without bands: 40–72%). It misses people far from the link, as expected. The detour estimate did not learn well.</li>
 </ul>
 
 <h3>3. Presence network</h3>
@@ -153,7 +154,7 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <ul>
 <li><b>Input:</b> the 10-layer grid and the 12-value Wi-Fi vector, one scan at a time. <b>Output:</b> P(nobody), P(visible person), P(hidden person) for the whole area.</li>
 <li><b>Architecture:</b> CNN encoder (dilations 1, 2, 4, about 4 m receptive field), a ConvGRU memory over the grid (the Deep Tracking idea, Ondruska and Posner 2016), global mean/max pooling, a small classifier.</li>
-<li><b>Training:</b> sequences of 96 scans (about 17 s), class-weighted cross-entropy, LiDAR/map/Wi-Fi noise added. Checkpoint chosen on the worst validation mission.</li>
+<li><b>Training:</b> sequences of 96 scans (about 17 s), class-weighted cross-entropy, LiDAR/map/Wi-Fi noise added. Checkpoint chosen on the worst validation mission. After the Wi-Fi upgrade, only its Wi-Fi input weights were retrained (everything else frozen), with a simulated device at 35% of the training stops.</li>
 </ul>
 
 <h3>4. Localization network</h3>
@@ -161,7 +162,7 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <ul>
 <li><b>Input:</b> same as the presence network. <b>Output, for every 0.25 m cell:</b> a score (softmax over all cells = a heatmap of where the person is), a sub-cell offset for centimetre precision, and P(visible): would the LiDAR see a person standing here? Plus one "nobody" score that shares the softmax with the cells, so "nobody" and "here" come from one consistent distribution.</li>
 <li><b>Why P(visible) per cell:</b> LoS/NLoS is read at the chosen position, so a chair leg elsewhere in the room cannot make a hidden person "visible".</li>
-<li><b>Training:</b> 5,000 steps of 4 sequences × 96 scans. Loss = cross-entropy over cells + nobody (target smoothed over neighbouring cells), offset error, and visibility error with LoS and NLoS weighted equally. Checkpoint chosen on the worst validation mission (position error + LoS/NLoS errors + presence errors).</li>
+<li><b>Training:</b> 5,000 steps of 4 sequences × 96 scans. Loss = cross-entropy over cells + nobody (target smoothed over neighbouring cells), offset error, and visibility error with LoS and NLoS weighted equally. Checkpoint chosen on the worst validation mission (position error + LoS/NLoS errors + presence errors). After the Wi-Fi upgrade, only the weights that read the Wi-Fi values were retrained, so its behaviour while driving stayed the same.</li>
 </ul>
 
 <h2 id="why">Why four models and not one or two</h2>
@@ -181,18 +182,18 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <p id="alone"><b>Why two judges.</b> The requirement was a separate presence model and localization model. Measured on the 14 test runs, each with its own threshold chosen on validation in the same way:</p>
 <div class="scroll"><table id="alone-table">
 <tr><th>Presence decided by</th><th class="n">Found when present</th><th class="n">Reported when nobody</th><th class="n">Balanced accuracy</th></tr>
-<tr><td>Presence network alone</td><td class="n">43%</td><td class="n">14%</td><td class="n">64%</td></tr>
-<tr><td>Localization network alone</td><td class="n">69%</td><td class="n">10%</td><td class="n">80%</td></tr>
-<tr><td>Vote: mean of both</td><td class="n">69%</td><td class="n">10%</td><td class="n">79%</td></tr>
+<tr><td>Presence network alone</td><td class="n">47%</td><td class="n">19%</td><td class="n">64%</td></tr>
+<tr><td>Localization network alone</td><td class="n">70%</td><td class="n">15%</td><td class="n">77%</td></tr>
+<tr><td>Vote: mean of both</td><td class="n">71%</td><td class="n">15%</td><td class="n">78%</td></tr>
 </table></div>
-<p id="alone-note" class="muted">The localization network carries the presence decision; the vote matches it but does not beat it, and the presence network on its own is the weakest model. Say this openly: it is the reason "merge or retrain the presence network" is on the next-steps list. (Without the "visible at 97%" extra rule; the final system with that rule reports 70% found, 12% false.)</p>
+<p id="alone-note" class="muted">The localization network carries most of the presence decision; the vote is slightly ahead of it, within the spread between missions, and the presence network on its own is the weakest model. Say this openly: it is why "merge or retrain the presence network" is on the next-steps list.</p>
 
 <h2 id="combine">How the models are combined</h2>
 <ul>
 <li><b>Evidence into the grid.</b> The grid's 10 layers: map occupied, map free (from the robot's own scans so far), LiDAR free now, LiDAR hit now, detector score, detector x-offset, detector y-offset, robot cell, Tx cell, Wi-Fi line (only while Wi-Fi streams).</li>
 <li><b>Wi-Fi into the vector.</b> The 12 values: Wi-Fi streaming flag, P(person), detour estimate, the 8-value summary, robot-moving flag. The vector is spread over every cell, so every part of the network sees it.</li>
 <li><b>Memory.</b> Both judges keep a ConvGRU state over the grid between scans, which holds a person who walked out of sight and fades it if nothing confirms them.</li>
-<li><b>The vote.</b> P(someone) = mean of the two judges' P(someone). A person is reported if it is at least 0.60, or if the localization network is at least 97% sure a person is visible at its chosen position. Both numbers were chosen automatically on the validation missions: the most people found while reporting a person at most 10% of the time when nobody is there.</li>
+<li><b>The vote.</b> P(someone) = mean of the two judges' P(someone). A person is reported if it is at least 0.60. The threshold was chosen automatically on the validation missions (with a device at 35% of the stops): the most people found while reporting a person at most 10% of the time when nobody is there.</li>
 <li><b>The answer.</b> Position = the localization heatmap's top cell plus its offset. Visible if P(visible) there ≥ 0.5. Distance and the ± spread are arithmetic on the heatmap.</li>
 </ul>
 
@@ -210,6 +211,7 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <li>Real and simulated Wi-Fi in every batch.</li>
 <li>ESP32 hardware effects added to simulated Wi-Fi.</li>
 <li>Each Wi-Fi window normalised by itself, so no reference recording is needed.</li>
+<li>Simulated devices (motors, fans, moving machines) added to the Wi-Fi, always labelled "nobody".</li>
 <li>LiDAR, map and Wi-Fi noise during decision-network training: missing and false beam hits, wrong detector scores, lost map cells.</li>
 </ul>
 <p>Nothing is adapted at run time: no teacher model, no calibration in the new room.</p>
@@ -223,29 +225,39 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 </ul>
 
 <h2 id="results">Results</h2>
-<p>Benchmark: 7 test missions × 2 person models = 14 runs. Each number is the mean over the runs with a 95% bootstrap interval over missions. The first version and the final models run on exactly the same runs with their exact runtime decision rules (<code>python -m models.benchmark</code>).</p>
+<p>Benchmark: 7 test missions × 2 person models = 14 runs, no devices running. Each number is the mean over the runs with a 95% bootstrap interval over missions. The first version and the final models run on exactly the same runs with their exact runtime decision rules (<code>python -m models.benchmark</code>, <code>python -m models.benchmark_devices</code>).</p>
 <div class="scroll"><table>
 <tr><th>Metric</th><th class="n">First version</th><th class="n">Final</th><th class="n">95% interval</th><th>Change</th></tr>
-<tr><td>Reported when nobody is there (lower is better)</td><td class="n">20%</td><td class="n">12%</td><td class="n">9–16%</td><td class="up">better</td></tr>
+<tr><td>Reported when nobody is there (lower is better)</td><td class="n">20%</td><td class="n">15%</td><td class="n">11–20%</td><td class="up">better</td></tr>
 <tr><td>Status fully correct (nobody / visible / hidden)</td><td class="n">68%</td><td class="n">75%</td><td class="n">72–78%</td><td class="up">better</td></tr>
-<tr><td>Presence balanced accuracy</td><td class="n">74%</td><td class="n">79%</td><td class="n">74–84%</td><td class="up">better</td></tr>
-<tr><td>Visible vs hidden correct (person present)</td><td class="n">92%</td><td class="n">94%</td><td class="n">92–96%</td><td class="up">better</td></tr>
-<tr><td>Hidden person called visible (lower is better)</td><td class="n">16%</td><td class="n">11%</td><td class="n">6–16%</td><td class="up">better</td></tr>
-<tr><td>Visible person reported</td><td class="n">98%</td><td class="n">99%</td><td class="n">98–99%</td><td class="same">same</td></tr>
+<tr><td>Presence balanced accuracy</td><td class="n">74%</td><td class="n">78%</td><td class="n">73–83%</td><td class="up">better</td></tr>
+<tr><td>Visible vs hidden correct (person present)</td><td class="n">92%</td><td class="n">95%</td><td class="n">93–96%</td><td class="up">better</td></tr>
+<tr><td>Hidden person called visible (lower is better)</td><td class="n">16%</td><td class="n">10%</td><td class="n">6–14%</td><td class="up">better</td></tr>
+<tr><td>Visible person reported</td><td class="n">98%</td><td class="n">97%</td><td class="n">96–98%</td><td class="same">same</td></tr>
 <tr><td>Visible person, position error (median)</td><td class="n">4 cm</td><td class="n">4 cm</td><td class="n">4–4 cm</td><td class="same">same</td></tr>
-<tr><td>Hidden person, position error (median)</td><td class="n">2.16 m</td><td class="n">2.13 m</td><td class="n">1.71–2.49 m</td><td class="same">same</td></tr>
-<tr><td>Hidden person within 2 m</td><td class="n">49%</td><td class="n">50%</td><td class="n">44–58%</td><td class="same">same</td></tr>
-<tr><td>Present people found</td><td class="n">69%</td><td class="n">70%</td><td class="n">60–79%</td><td class="same">same</td></tr>
+<tr><td>Hidden person, position error (median)</td><td class="n">2.16 m</td><td class="n">2.07 m</td><td class="n">1.64–2.47 m</td><td class="same">same</td></tr>
+<tr><td>Hidden person within 2 m</td><td class="n">49%</td><td class="n">51%</td><td class="n">45–58%</td><td class="same">same</td></tr>
+<tr><td>Present people found</td><td class="n">69%</td><td class="n">71%</td><td class="n">61–79%</td><td class="same">same</td></tr>
 </table></div>
-<p><b>Real time</b> (<code>python slam/realtime_check.py</code>, laptop CPU): median 118 ms per scan against the 182 ms budget; the Wi-Fi network takes 3 ms per decision. The slowest 5% of scans take about 260 ms, caused by SLAM; the same SLAM ran at 29 ms median earlier, so run the laptop plugged in.</p>
-<p><b>What happened along the way.</b> An intermediate version (2,500 training steps) looked worse on hidden people. The benchmark showed it was undertrained; training to 5,000 steps fixed it (validation score 2.62 → 2.34). Earlier ups and downs came from testing on only 2–3 missions, which is why the fixed 7-mission benchmark exists.</p>
+<h3>With a fan, motor or moving machine running</h3>
+<p>The same 14 runs, once as recorded and once with a simulated device running at every stop where the Wi-Fi senses. The device at each stop is the same for both versions.</p>
+<div class="scroll"><table>
+<tr><th>Reported when nobody is there</th><th class="n">Without bands</th><th class="n">With bands (final)</th></tr>
+<tr><td>No device</td><td class="n">12%</td><td class="n">15%</td></tr>
+<tr><td>Device at every stop</td><td class="n">19%</td><td class="n">13%</td></tr>
+<tr><td>Device at every stop, only while the Wi-Fi senses</td><td class="n">18%</td><td class="n">7%</td></tr>
+</table></div>
+<p>Without frequency bands, a running device pushes false reports from 12% to 19%. With them, a device changes almost nothing. Without devices the two versions are within the spread between missions. The devices are simulated; a real ESP32 recording with a fan running is the next proof.</p>
+<p><b>Real time</b> (<code>python slam/realtime_check.py</code>, laptop CPU): median 86 ms per scan against the 182 ms budget; the Wi-Fi network with its band-pass bank takes 6 ms per decision. The slowest 5% of scans take about 195 ms, caused by SLAM spikes, so run the laptop plugged in.</p>
+<p><b>What happened along the way.</b> An intermediate version (2,500 training steps) looked worse on hidden people. The benchmark showed it was undertrained; training to 5,000 steps fixed it. After the frequency-band upgrade, retraining all weights of the decision networks raised false reports while driving to 19%; retraining only their Wi-Fi input weights brought that back down. Earlier ups and downs came from testing on only 2–3 missions, which is why the fixed 7-mission benchmark exists.</p>
 
 <h2 id="limits">Limitations</h2>
 <ul>
 <li><b>Hidden person far from the Wi-Fi line.</b> No sensor carries information there. The network falls back on memory and room shape and reports a spread-out area (shown as ± and "uncertain" in the simulator). With one Tx and one Rx this is a physical limit, not a training problem.</li>
 <li><b>Simulation only for the robot.</b> The only real-hardware result is the Wi-Fi network on 3DO. Real LiDAR noise (glass, dark surfaces), SLAM drift and real ESP32 behaviour on a robot are untested.</li>
 <li><b>Two buildings.</b> Training and test rooms come from S3DIS Areas 1 and 5 only; those are the only floors prepared locally.</li>
-<li><b>Second judge adds little.</b> Presence network alone: 64% balanced accuracy; localization network alone: 80%; the vote: 79%.</li>
+<li><b>Second judge adds little.</b> Presence network alone: 64% balanced accuracy; localization network alone: 77%; the vote: 78%.</li>
+<li><b>Devices are simulated.</b> The frequency-band separation is tested on simulated motors, fans and machines, not on real recordings yet.</li>
 <li><b>Detour estimate</b> of the Wi-Fi network did not learn; it carries little position information.</li>
 <li><b>One person at a time.</b> The networks assume at most one person.</li>
 </ul>
@@ -254,9 +266,9 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <ol>
 <li><b>Ablation study</b> (about 30 min): presence and localization with Wi-Fi only, LiDAR only, and both. Proves with numbers that the sensors support each other.</li>
 <li><b>Active sensing</b>: when the heatmap is spread out, the robot drives so the Tx–robot line crosses that area, then stops and senses. The receiver moves, so the Wi-Fi zone can be aimed. This is the most promising fix for hidden-person localization, and a novelty.</li>
-<li><b>Real robot test</b>: ESP32 in CSI mode on the robot, RPLIDAR, a small live driver feeding the same code. Record 15–20 minutes (nobody, visible, hidden) with marked true positions, and score it with the same benchmark.</li>
+<li><b>Real robot test</b>: ESP32 in CSI mode on the robot, RPLIDAR, a small live driver feeding the same code. Record 15–20 minutes (nobody, visible, hidden, and a real fan or motor running) with marked true positions, and score it with the same benchmark.</li>
 <li><b>More buildings</b>: prepare more S3DIS areas for training and a fully unseen building for testing.</li>
-<li><b>Wi-Fi motion features</b>: a Doppler (frequency) view of the CSI and a better link-distance target, so Wi-Fi carries position information.</li>
+<li><b>Wi-Fi position features</b>: a better link-distance target, so Wi-Fi carries position information, not only presence.</li>
 <li><b>Merge or retrain the presence network</b>, since the localization network already carries most of the presence decision.</li>
 <li><b>Several people</b>: multiple heatmap peaks instead of one.</li>
 </ol>
@@ -270,7 +282,9 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 <dt>How do you know the test is fair?</dt>
 <dd>Test missions are in parts of the buildings never used for training or tuning; checkpoints and thresholds come from validation missions only; results carry 95% intervals across missions.</dd>
 <dt>Does it work in the real world?</dt>
-<dd>Not shown yet for the full robot. The Wi-Fi part reaches F1 0.99 on real ESP32 days it never saw. The real-robot recording with the same benchmark is the next step.</dd>
+<dd>Not shown yet for the full robot. The Wi-Fi part reaches F1 0.97–0.99 on real ESP32 days it never saw. The real-robot recording with the same benchmark is the next step.</dd>
+<dt>How do you tell a person from a fan or a robot vacuum?</dt>
+<dd>By frequency. Butterworth band-pass filters split the Wi-Fi signal into the bands where people move (0.3–12 Hz) and the band where motors and fans show up (15–45 Hz), and the network also reads the power spectrum: a machine makes a sharp, steady line, a person a broad spread. Trained with simulated devices labelled "nobody", it reports a moving machine as a person 1–6% of the time instead of 40–72%.</dd>
 <dt>Why is hidden-person localization only about 2 m?</dt>
 <dd>A single Wi-Fi link only senses a zone around the Tx–Rx line and does not say where in that zone. Outside it, behind walls, no sensor sees the person. Active sensing addresses exactly this.</dd>
 <dt>Why does the LiDAR bar show 77% when nobody is visible?</dt>
@@ -280,10 +294,11 @@ pre { font-family: var(--mono); font-size: 13.5px; background: var(--surface); b
 </dl>
 
 <h2 id="demo">Demo commands</h2>
-<pre>python slam/robot_rx_pygame.py          # drive: W/S/A/D; P person away/back; T truth; M all models
+<pre>python slam/robot_rx_pygame.py          # drive: W/S/A/D; P person away/back; T truth; M all models; F device
 python -m models.benchmark              # the 14-run benchmark, first version vs final
 python slam/realtime_check.py           # timing per scan
-python -m models.csi_presence_free evaluate   # Wi-Fi network on robot missions and real 3DO days</pre>
-<p class="muted">Results files: <code>slam_out/benchmark.md</code>, <code>slam_out/benchmark.json</code>, <code>slam_out/*.evaluation.json</code>. Earlier checkpoints are kept in <code>slam_out/backup_v1</code> and <code>slam_out/backup_v3_2500</code>.</p>
+python -m models.benchmark_devices      # with and without devices, before vs after frequency bands
+python -m models.csi_presence_free evaluate   # Wi-Fi network on robot missions, real 3DO days, simulated devices</pre>
+<p class="muted">Results files: <code>slam_out/benchmark.md</code>, <code>slam_out/benchmark.json</code>, <code>slam_out/*.evaluation.json</code>. Earlier checkpoints are kept in <code>slam_out/backup_v1</code>, <code>slam_out/backup_v3_2500</code> and <code>slam_out/backup_v3_final</code> (before frequency bands).</p>
 </main>
 </div>

@@ -192,6 +192,7 @@ class Simulator:
         self.present, self.t = True, 0.0
         self.slam = ScanMatchingSlam()
         self.rng = np.random.default_rng(args.seed)
+        self.device = None                                      # simulated fan / motor / machine (F key)
         status("Loading the models (LiDAR DR-SPAAM, CSI head, presence + localization networks) ...")
         bounds = (*self.win.origin, *(np.asarray(self.win.origin) + self.win.size))
         # Zero prior: the networks know only where the robot starts and where the Tx is (no floor plan).
@@ -224,6 +225,22 @@ class Simulator:
         return np.column_stack([c * d[:, 0] + s * d[:, 1], -s * d[:, 0] + c * d[:, 1]])
 
     # ---------------- CSI stream
+    def next_device(self):
+        """F key: switch a simulated device near the link on, through the kinds, then off again. It changes
+        only the Wi-Fi signal (a machine, not a person), as in models/csi_presence_free.py."""
+        from models.csi_presence_free import DEVICE_KINDS, make_device
+
+        kinds = (None,) + DEVICE_KINDS
+        now = self.device["kind"] if self.device else None
+        nxt = kinds[(kinds.index(now) + 1) % len(kinds)]
+        self.device = None if nxt is None else make_device(self.rng, nxt)
+        if self.device is not None:
+            from models.csi_presence_free import FS, device_modulation
+
+            self.device["depth"] = 0.1                      # clearly visible in the signal
+            self.device["stream"] = device_modulation(self.device, int(600 * FS))   # 10 min, played in a loop
+        return nxt
+
     def set_present(self, present):
         self.present = present
         if self.csi["state"] == "streaming":
@@ -265,6 +282,9 @@ class Simulator:
 
     def _add_segment(self, seg):
         c = self.csi
+        if self.device is not None:                         # continuous device signal, indexed by packet
+            d = self.device["stream"]
+            seg = np.asarray(seg) * d[(c["packets"] + np.arange(len(seg))) % len(d)]
         c["buffer"].append(seg)
         c["packets"] += len(seg)
         data = np.concatenate(c["buffer"])[-(HISTORY + 4 * SEG):]
@@ -282,6 +302,7 @@ class Simulator:
         f = self.fusion.csi
         return dict(state=self.csi["state"], error=self.csi.get("error"), packets=self.csi.get("packets", 0),
                     score=None if f is None else f["score"], person=bool(f and f["person"]),
+                    bands=None if f is None else f.get("bands"),
 
                     threshold=self.fusion.csi_net.threshold)
 
