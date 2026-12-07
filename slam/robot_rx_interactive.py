@@ -36,8 +36,12 @@ for p in (ROOT, ROOT / "slam"):
 from scan_matching_slam import ScanMatchingSlam  # noqa: E402
 from person_fusion import HISTORY, HOP, PersonFusion, scaled  # noqa: E402  (no torch here: the CSI worker stays light)
 from simulation import s3dis_robot_mission as sim  # noqa: E402
+from simulation import lidar_conditions as lc  # noqa: E402
 
 SCAN_DT = 1.0 / sim.SCAN_HZ
+CONDITIONS = ("clear", "fog_light", "smoke_medium", "smoke_dense", "stress")   # C key cycles them
+COND_WORD = dict(clear="clear air", fog_light="light fog (visibility 15 m)", smoke_medium="smoke (visibility 5 m)",
+                 smoke_dense="dense smoke (visibility 2 m)", stress="glass, mirrors, dark surfaces, sun, dirty sensor")
 SPEED, TURN = 0.4, np.radians(40)          # m/s, rad/s
 SEG = 50                                   # packets per ray-trace (0.5 s), as in the training data
 STILL_S = 0.4                              # seconds without driving keys before CSI streaming starts
@@ -84,9 +88,10 @@ class PlanMap:
 
 
 # --------------------------------------------------------------------------- CSI worker process
-def csi_worker(conn, area, window, tx, rays, depth, person):
-    """Owns the Sionna scene. Protocol:
-    in : ("start", spot_xy, k0, present, stop_id) | ("stop",) | ("present", bool) | None
+def csi_worker(conn, area, window, tx, rays, depth, people):
+    """Owns the Sionna scene (one body per person; ``people`` = list of walks at 100 Hz). Protocol:
+    in : ("start", spot_xy, k0, present, stop_id) | ("stop",) | ("present", mask) | None
+         (present / mask: one bool per person, or one bool for everyone)
     out: ("ready",) | ("empty", stop_id, [800, 52]) | ("seg", stop_id, [50, 52]) | ("error", text)"""
     import warnings
 
@@ -96,12 +101,22 @@ def csi_worker(conn, area, window, tx, rays, depth, person):
     win = sim.load_window(area, tuple(window))
     tmp = TemporaryDirectory(prefix="interactive_rt_", dir=str(ROOT / "datasets"))
     walls, furniture = sim.scene_boxes(win)
-    scene, movers = sim.build_scene(rt, Path(tmp.name), win, walls, furniture, with_human=True)
+    if isinstance(people, np.ndarray) and people.ndim == 2:
+        people = [people]
+    K = len(people)
+    scene, movers = sim.build_scene(rt, Path(tmp.name), win, walls, furniture, with_human=K)
     scene.add(rt.Transmitter(name="tx", position=[float(v) for v in tx]))
     rx = rt.Receiver(name="rx", position=[float(tx[0]) + 1.0, float(tx[1]), sim.RX_HEIGHT])
     scene.add(rx)
     robot, zr = movers["robot"]
-    body, zh = movers["human"]
+    bodies = [movers[name] for name in sim.human_names(K)]
+
+    def mask(v):
+        return [bool(x) for x in v] if np.ndim(v) else [bool(v)] * K
+
+    def hide_all():
+        for body, zh in bodies:
+            body.position = [0.0, 0.0, -50.0]
     solver = rt.PathSolver(deterministic=True)
     freqs = rt.subcarrier_frequencies(sim.SUBCARRIERS, sim.SPACING_HZ)
     rng = np.random.default_rng(0)
@@ -126,10 +141,11 @@ def csi_worker(conn, area, window, tx, rays, depth, person):
         if msg[0] != "start":
             continue
         _, spot, k, present, stop_id = msg
+        present = mask(present)
         try:
             robot.position = [float(spot[0]), float(spot[1]), zr]
             rx.position = [float(spot[0]), float(spot[1]), sim.RX_HEIGHT]
-            body.position = [0.0, 0.0, -50.0]
+            hide_all()
             empty = np.repeat(trace(1), 800, axis=0)              # the empty reference at this spot
             noise = 0.02 * float(empty.mean())
             conn.send(("empty", stop_id, np.abs(empty + rng.normal(0, noise, empty.shape)).astype(np.float32)))
@@ -140,20 +156,22 @@ def csi_worker(conn, area, window, tx, rays, depth, person):
                     if m is None:
                         return
                     if m[0] == "present":
-                        present = bool(m[1])
+                        present = mask(m[1])
                     elif m[0] in ("stop", "start"):
                         command = m
                         break
                 if command is not None:
                     pending = command if command[0] == "start" else None
                     break
-                h = person[k % len(person)]
-                v = (person[(k + 10) % len(person)] - h) / 0.1
-                if present:
-                    body.position = [float(h[0]), float(h[1]), zh]
-                    body.velocity = [float(v[0]), float(v[1]), 0.0]
-                else:
-                    body.position = [0.0, 0.0, -50.0]
+                for (body, zh), walk, here in zip(bodies, people, present):
+                    h = walk[k % len(walk)]
+                    v = (walk[(k + 10) % len(walk)] - h) / 0.1
+                    if here:
+                        body.position = [float(h[0]), float(h[1]), zh]
+                        body.velocity = [float(v[0]), float(v[1]), 0.0]
+                    else:
+                        body.position = [0.0, 0.0, -50.0]
+                        body.velocity = [0.0, 0.0, 0.0]
                 seg = trace(SEG)
                 conn.send(("seg", stop_id, np.abs(seg + rng.normal(0, noise, seg.shape)).astype(np.float32)))
                 k += SEG
@@ -180,23 +198,47 @@ class Simulator:
         rc = np.argwhere(robot_free)
         self.pose = np.array([*sim.cell_xy(self.win, rc[np.argmin(np.linalg.norm(rc - rc.mean(0), axis=1))]), 0.0])
         self._origin = self.pose.copy()                       # the SLAM frame starts here
-        status("Generating the person's walk ...")
-        self.person = sim.human_walk(self.win, 1800, args.seed)
-        # Gait for the LiDAR legs: walking direction and phase (one cycle per ~1.2 m walked).
-        step = np.diff(self.person, axis=0, append=self.person[-1:])
-        self.walk_heading = np.arctan2(*np.roll(step, 1, axis=1).T)
-        for k in range(1, len(step)):                         # keep the last heading while standing
-            if not step[k].any():
-                self.walk_heading[k] = self.walk_heading[k - 1]
-        self.walk_phase = 2 * np.pi * np.cumsum(np.linalg.norm(step, axis=1)) / 1.2
+        self.K = max(1, int(getattr(args, "people", 1)))
+        status(f"Generating the walks of {self.K} {'person' if self.K == 1 else 'people'} ...")
+        self.walks = [sim.human_walk(self.win, 1800, args.seed + 100 * j) for j in range(self.K)]
+        self.person = self.walks[0]
+        # Gait for the LiDAR legs: walking direction and phase (one cycle per ~1.2 m walked), per person.
+        self.gait = []
+        for walk in self.walks:
+            step = np.diff(walk, axis=0, append=walk[-1:])
+            heading = np.arctan2(*np.roll(step, 1, axis=1).T)
+            for k in range(1, len(step)):                     # keep the last heading while standing
+                if not step[k].any():
+                    heading[k] = heading[k - 1]
+            self.gait.append((heading, 2 * np.pi * np.cumsum(np.linalg.norm(step, axis=1)) / 1.2))
+        self.walk_heading, self.walk_phase = self.gait[0]
+        # Who is on the field: P everyone away / back; 0-4 keys (or N) how many; R come-and-go (each person enters
+        # and leaves on their own schedule: in the area 25-120 s, away 15-80 s, as in the training missions).
+        on_field = getattr(args, "on_field", None)
         self.present, self.t = True, 0.0
+        self.active = min(self.K, max(0, int(self.K if on_field is None else on_field)))
+        self.come_and_go = bool(getattr(args, "come_and_go", False))
+        sched_rng = np.random.default_rng(args.seed + 11)
+        self.schedules = [sim.presence_schedule(len(w), sched_rng) for w in self.walks]
+        self._sent_mask = None
+        self.cond_name = "clear"
+        self.cond_rng = np.random.default_rng(args.seed + 5)
+        self.surf = lc.Surfaces(self.win, {}, self.cond_rng, people=self.K)
+        self.odo_heading = 0.0                                  # wheel-odometry heading (the scan cleaner aligns scans)
         self.slam = ScanMatchingSlam()
         self.rng = np.random.default_rng(args.seed)
         self.device = None                                      # simulated fan / motor / machine (F key)
+        self.route, self.plan_info = None, None                 # active sensing: waypoints to the chosen stop
         status("Loading the models (LiDAR DR-SPAAM, CSI head, presence + localization networks) ...")
         bounds = (*self.win.origin, *(np.asarray(self.win.origin) + self.win.size))
         # Zero prior: the networks know only where the robot starts and where the Tx is (no floor plan).
-        self.fusion = PersonFusion(args.checkpoints, self.pose[:2], self.tx[:2])
+        self.multi = getattr(args, "system", "multi") == "multi" and (Path(args.checkpoints) / "fusion_mp.pt").is_file()
+        if self.multi:
+            from person_fusion_mp import MultiPersonFusion
+            self.fusion = MultiPersonFusion(args.checkpoints, self.pose[:2], self.tx[:2],
+                                            csi_checkpoint=getattr(args, "csi", None))
+        else:
+            self.fusion = PersonFusion(args.checkpoints, self.pose[:2], self.tx[:2])
         self.cells = self.fusion.cells
         self.presence_history = []                              # (t, P(person)) from both decision networks
         self.history = []                                       # every model's output + truth, per scan (plots)
@@ -206,7 +248,7 @@ class Simulator:
         self.conn, child = mp.Pipe()
         self.worker = mp.Process(target=csi_worker, daemon=True,
                                  args=(child, args.area, list(args.window), self.tx.tolist(), args.rays, args.depth,
-                                       self.person))
+                                       self.walks))
         self.worker.start()
         self.keys = set()
         self.step(0.0)
@@ -225,6 +267,29 @@ class Simulator:
         return np.column_stack([c * d[:, 0] + s * d[:, 1], -s * d[:, 0] + c * d[:, 1]])
 
     # ---------------- CSI stream
+    def look(self):
+        """G key / active sensing: plan the stop whose Wi-Fi zone checks the uncertain area, then drive there."""
+        from active_sensing import plan_stop
+
+        info = plan_stop(self.fusion, self.out["robot"])
+        self.plan_info = info
+        self.route = [p for p in info["path"]] if info is not None and len(info["path"]) else None
+        return info
+
+    def _autopilot(self):
+        """Follow self.route with the robot's own pose estimate (SLAM): turn towards the next waypoint, then go."""
+        robot, heading = self.out["robot"], self.out["heading"]
+        while self.route and np.linalg.norm(self.route[0] - robot) < 0.3:
+            self.route.pop(0)
+        if not self.route:
+            self.route = None
+            return None
+        d = self.route[0] - robot
+        err = (np.arctan2(d[1], d[0]) - heading + np.pi) % (2 * np.pi) - np.pi
+        w = float(np.clip(2.0 * err, -TURN, TURN))
+        v = SPEED if abs(err) < 0.4 else 0.0
+        return v, w
+
     def next_device(self):
         """F key: switch a simulated device near the link on, through the kinds, then off again. It changes
         only the Wi-Fi signal (a machine, not a person), as in models/csi_presence_free.py."""
@@ -241,16 +306,57 @@ class Simulator:
             self.device["stream"] = device_modulation(self.device, int(600 * FS))   # 10 min, played in a loop
         return nxt
 
+    def mask(self):
+        """Who is in the area now (one bool per person)."""
+        k = int(self.t * sim.FS) % len(self.person)
+        return [bool(self.present and j < self.active and (not self.come_and_go or self.schedules[j][k]))
+                for j in range(self.K)]
+
+    def _send_mask(self):
+        """Tell the radio simulation who is in the area (only when it changed)."""
+        m = self.mask()
+        if self.csi["state"] == "streaming" and m != self._sent_mask:
+            self.conn.send(("present", m))
+            self._sent_mask = m
+
     def set_present(self, present):
         self.present = present
-        if self.csi["state"] == "streaming":
-            self.conn.send(("present", present))
+        self._send_mask()
+
+    def next_people(self):
+        """N key: 1, 2, ... K people on the field, then 1 again."""
+        self.active = self.active % self.K + 1
+        self._send_mask()
+        return self.active
+
+    def set_people(self, n):
+        """0-4 keys: exactly n people on the field (0 = nobody; at most the people generated at start)."""
+        self.active = min(self.K, max(0, int(n)))
+        self._send_mask()
+        return self.active
+
+    def toggle_come_and_go(self):
+        """R key: people enter and leave on their own (random schedule) or stay on the field."""
+        self.come_and_go = not self.come_and_go
+        self._send_mask()
+        return self.come_and_go
+
+    def on_field(self):
+        """How many people are on the field right now."""
+        return int(sum(self.mask()))
+
+    def next_condition(self):
+        """C key: the LiDAR condition (clear, fog, smoke, dense smoke, stress mix)."""
+        self.cond_name = CONDITIONS[(CONDITIONS.index(self.cond_name) + 1) % len(CONDITIONS)]
+        self.surf = lc.Surfaces(self.win, lc.TEST_CONDITIONS[self.cond_name], self.cond_rng, people=self.K)
+        return self.cond_name
 
     def _start_stream(self):
         self.stop_id += 1
         self.csi.update(state="streaming", t0=self.t, packets=0, buffer=[], queue=[], ready=False, done=0,
                         rx=self.out["robot"].copy())
-        self.conn.send(("start", self.pose[:2].copy(), int(self.t * sim.FS), self.present, self.stop_id))
+        self._sent_mask = self.mask()
+        self.conn.send(("start", self.pose[:2].copy(), int(self.t * sim.FS), self._sent_mask, self.stop_id))
 
     def _stop_stream(self):
         if self.csi["state"] == "streaming":
@@ -309,7 +415,8 @@ class Simulator:
     # ---------------- one simulation step
     def step(self, dt):
         self._poll_worker()
-        driving = bool(self.keys & {"w", "s", "a", "d"})
+        auto = self._autopilot() if self.route and not self.keys and hasattr(self, "out") else None
+        driving = bool(self.keys & {"w", "s", "a", "d"}) or auto is not None
         if driving:
             self.last_drive = time.perf_counter()
             self._stop_stream()
@@ -329,6 +436,8 @@ class Simulator:
                 return self.out
         v = SPEED * (("w" in self.keys) - ("s" in self.keys))
         w = TURN * (("a" in self.keys) - ("d" in self.keys))
+        if auto is not None:
+            v, w = auto
         old = self.pose.copy()
         self.t += dt
         self.pose[2] = (self.pose[2] + w * dt + np.pi) % (2 * np.pi) - np.pi
@@ -336,34 +445,65 @@ class Simulator:
         if self.plan.clearance(nxt)[0] > 0.22:
             self.pose[:2] = nxt
         k = int(self.t * sim.FS) % len(self.person)
-        person = self.person[k]
-        legs = [(c, r, 0) for c, r in sim.leg_circles(person, self.walk_heading[k], self.walk_phase[k])]
-        angles, dists, hits = sim.lidar_scan(self.win, self.pose, bodies=legs if self.present else None, rng=self.rng,
-                                             return_hits=True)
-        # Ground truth as in training: LoS = at least one LiDAR beam hits the person (within 10 m).
-        true_dist = float(np.linalg.norm(person - self.pose[:2]))
-        visible = self.present and bool((hits == 0).any()) and true_dist <= 10.0
-        truth = "none" if not self.present else ("LoS" if visible else "NLoS")
+        here = self.mask()
+        self._send_mask()                                       # come-and-go: the radio follows who is here
+        bodies = []
+        for j in range(self.K):
+            if here[j]:
+                hd, ph = self.gait[j]
+                bodies += [(c, r, j) for c, r in sim.leg_circles(self.walks[j][k], hd[k], ph[k])]
+        # The LiDAR in the chosen condition (simulation/lidar_conditions.py plays the world: smoke, glass, ...)
+        cond = lc.TEST_CONDITIONS[self.cond_name]
+        r0, lab, hxy = lc.raycast(self.win, self.pose, bodies, self.surf, self.rng)
+        r0 = np.where(r0 < lc.MAX_RANGE, np.clip(r0 + self.rng.normal(0, 0.01, lc.BEAMS), 0.12, lc.MAX_RANGE - 0.01), r0)
+        rr, beam_truth, plab = lc.degrade(r0, lab, hxy, cond, self.surf, self.rng, cond.get("visibility", np.inf))
+        angles, dists = lc.to_rplidar(rr)
+        # Ground truth as in training: seen = at least one LiDAR beam hits that person (within 10 m).
+        people_truth = []
+        for j in range(self.K):
+            if here[j]:
+                xy = self.walks[j][k]
+                d = float(np.linalg.norm(xy - self.pose[:2]))
+                people_truth.append(dict(xy=xy, dist=d, status="LoS" if (plab == j).any() and d <= 10.0 else "NLoS"))
+        people_truth.sort(key=lambda q: q["dist"])
+        person = people_truth[0]["xy"] if people_truth else self.person[k]
+        truth = people_truth[0]["status"] if people_truth else "none"
+        true_dist = people_truth[0]["dist"] if people_truth else None
         dturn = (self.pose[2] - old[2] + np.pi) % (2 * np.pi) - np.pi
         odom = (np.sign(v) * np.linalg.norm(self.pose[:2] - old[:2]) * 1000 * (1 + self.rng.normal(0, 0.02)),
                 np.degrees(dturn) + self.rng.normal(0, 0.05))
+        self.odo_heading += np.radians(odom[1])
+        raw_pts = None
+        if self.multi:                                         # the scan cleaner network, before SLAM
+            raw_angles, raw_dists = angles, dists
+            angles, dists = self.fusion.clean(angles, dists, self.odo_heading)
         spose = self.slam.update(angles, dists, odom)
         robot = self.slam_to_map(spose[:2])[0]
         heading = spose[2] + self._origin[2]
         pts, _ = self.slam.scan_points(spose, angles, dists)
         pts = self.slam_to_map(pts)
+        if self.multi and self.fusion.last_removed is not None and self.fusion.last_removed.any():
+            gone = raw_dists.copy()
+            keep = np.zeros(len(gone), bool)
+            keep[np.flatnonzero(self.fusion.last_removed)] = True
+            gone[~keep] = 0
+            raw_pts = self.slam_to_map(self.slam.scan_points(spose, raw_angles, gone)[0])
         self.fusion.scan(self.t, dt, angles, dists, robot, heading, driving)
         rep = self.fusion.report(self.t, robot)
-        self.out = dict(robot=robot, heading=heading, pts=pts, person=person, driving=driving,
+        rep.setdefault("people", [] if rep["est"] is None else [dict(id=1, xy=rep["est"], status=rep["status"],
+                                                                     dist=rep["dist"], p_visible=rep["p_visible"])])
+        self.out = dict(robot=robot, heading=heading, pts=pts, removed_pts=raw_pts, person=person, driving=driving,
                         lidar_score=self.fusion.detection_score, belief=self.fusion.belief, truth=truth,
-                        true_dist=true_dist if self.present else None, **rep)
+                        true_dist=true_dist, people_truth=people_truth, cond=self.cond_name,
+                        fake_share=float((beam_truth > 0).mean()), **rep)
         f = self.fusion.csi
         self.history = (self.history + [dict(
             t=self.t, vote=float(rep["p_person"]), presence=float(rep["p_presence_net"]),
             localization=float(rep["p_localization_net"]), visible=float(rep["p_visible"]),
             lidar=float(self.fusion.detection_score or 0.0),
             wifi=None if f is None or f["score"] is None else float(f["score"]),
-            status=rep["status"], dist=rep["dist"], truth=truth, true_dist=true_dist if self.present else None)])[-600:]
+            status=rep["status"], dist=rep["dist"], truth=truth, true_dist=true_dist,
+            count=len(rep["people"]), true_count=len(people_truth))])[-600:]
         # Rescaled so 0.5 is the presence network's report threshold (as the other curves).
         p_person = scaled(float(rep['p_person']), self.fusion.threshold)
         self.presence_history = (self.presence_history + [(self.t, p_person)])[-400:]

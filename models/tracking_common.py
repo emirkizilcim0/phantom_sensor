@@ -19,6 +19,7 @@ two networks learn presence and position from these frames.
 """
 from __future__ import annotations
 
+import os
 import zlib
 from pathlib import Path
 
@@ -33,6 +34,29 @@ VEC_DIM = 12
 MAX_CANDIDATES = 8
 LIDAR_RANGE = 10.0
 CLASSES = ("nobody", "LoS person", "NLoS person")
+SCAN_S = 0.18                   # LiDAR scan period (5.5 Hz)
+# Sensor ablation (offline experiments only, never set on the robot): hide one sensor from both networks.
+#   "wifi"          no Wi-Fi: the CSI vector (all but the robot-moving flag) and the link channel are zero
+#   "lidar_person"  no LiDAR person sensing: the current scan (free / hit) and the DR-SPAAM person channels are
+#                   zero; the robot's own map (channels 0-1, needed for SLAM anyway) stays
+SENSOR_MASK = os.environ.get("KIROSHI_MASK", "")
+
+
+def mask_inputs(g, v):
+    if SENSOR_MASK == "wifi":
+        g[:, 9] = 0
+        v[:, :-1] = 0
+    elif SENSOR_MASK == "lidar_person":
+        g[:, 2:7] = 0
+    return g, v
+
+
+def just_left(cls, steps):
+    """[B, T] class labels -> True where nobody is there but someone was, at most ``steps`` scans ago
+    (inside this span). Used to weigh the "just left" seconds more in training."""
+    t = torch.arange(cls.shape[1], device=cls.device).expand_as(cls)
+    last = torch.cummax(torch.where(cls > 0, t, torch.full_like(t, -10 ** 6)), 1).values
+    return (cls == 0) & (t - last <= steps)
 
 
 # --------------------------------------------------------------------------- the area grid
@@ -354,6 +378,19 @@ def free_csi_vectors(mission, body, version_path, checkpoints=Path("slam_out"), 
     return vec
 
 
+def _dyn_cache():
+    import os
+    d = Path(os.environ.get("KIROSHI_DYN_CACHE", "D:/kiroshi_cache"))
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    except OSError:
+        return None
+
+
+DYN_CACHE = _dyn_cache()
+
+
 class MissionFrames:
     """A built mission in memory; renders input frames for any span of steps."""
 
@@ -370,13 +407,32 @@ class MissionFrames:
         # Live map counts (what this robot has seen up to each frame) and the per-scan channels, drawn once.
         self.hits = np.cumsum(lidar[:, 1], axis=0, dtype=np.int16)
         self.free = np.cumsum(lidar[:, 0], axis=0, dtype=np.int16)
+        # The per-scan channels are the big array (~120 MB per run). With many missions they live in a
+        # memory-mapped file on disk (DYN_CACHE), so RAM only holds the spans being trained on.
+        st = Path(path).stat()
+        cache = DYN_CACHE / f"{self.name}_{st.st_size}_{int(st.st_mtime)}.f16" if DYN_CACHE else None
+        shape = (self.n, 8, *self.grid.shape)
+        if cache is not None and cache.is_file() and cache.stat().st_size == int(np.prod(shape)) * 2:
+            self.dynamic = np.memmap(cache, np.float16, "r", shape=shape)
+            return
         empty = np.zeros((2, *self.grid.shape), np.float32)
-        self.dynamic = np.stack([frame_grid(self.grid, empty, lidar[i], self.cands[i], self.robot[i, :2],
-                                            self.tx, self.link[i])[2:] for i in range(self.n)]).astype(np.float16)
+        dyn = np.stack([frame_grid(self.grid, empty, lidar[i], self.cands[i], self.robot[i, :2],
+                                   self.tx, self.link[i])[2:] for i in range(self.n)]).astype(np.float16)
+        if cache is not None and dyn.shape == shape:
+            tmp = cache.with_suffix(".tmp")
+            mm = np.memmap(tmp, np.float16, "w+", shape=shape)
+            mm[:] = dyn
+            mm.flush()
+            del mm, dyn
+            tmp.replace(cache)
+            self.dynamic = np.memmap(cache, np.float16, "r", shape=shape)
+        else:
+            self.dynamic = dyn
 
     def frames(self, start, stop, prior=None):
         dyn = self.dynamic[start:stop].astype(np.float32)
-        return np.concatenate([live_map(self.hits[start:stop], self.free[start:stop]), dyn], 1), self.vec[start:stop]
+        g, v = np.concatenate([live_map(self.hits[start:stop], self.free[start:stop]), dyn], 1), self.vec[start:stop]
+        return mask_inputs(g, v.copy()) if SENSOR_MASK else (g, v)
 
     def targets(self, start, stop):
         """Class, person cell (row, col) and sub-cell offset (dx, dy) per step."""
@@ -457,18 +513,13 @@ def sample_batch(missions, rng, batch, length, noise=True):
 
 # --------------------------------------------------------------------------- mission split
 DATA = Path("datasets/robot_rx")
-TRAIN = ["area1_mission", "area1_mideast_s11", "area1_midwest_s12", "area1_south_s13",
-         "area5_a_s21", "area5_b_s22", "area5_c_s23", "area5_d_s24", "area5_e_s25",
-         # nobody at 60% of the stops: many more real "empty building" episodes for the presence network
-         "area1_mideast_s51", "area1_midwest_s52", "area1_south_s53",
-         "area5_a_s54", "area5_b_s55", "area5_c_s56", "area5_e_s57",
-         # the Tx (laptop) away from the window centre: the networks must not expect it in the middle
-         "area1_mideast_t61", "area1_midwest_t62", "area1_south_t63", "area5_a_t65", "area5_b_t66",
-         "area5_c_t67", "area5_d_t68", "area5_e_t69", "area1_south_t70"]
-VALIDATION = ["area1_mission_s2", "area1_south_v41", "area5_d_v42"]
-TEST = ["area1_north_s3", "area5_test_s31", "area5_test_t71",
-        # benchmark additions: the same two held-out windows, other walks and Tx positions
-        "area1_north_t81", "area5_test_t83", "area1_north_t82", "area5_test_s84"]
+from models.tracking_common_names import PROCEDURAL, PROCEDURAL2, TEST, TRAIN, VALIDATION  # noqa: E402
+
+# procedural buildings are used for training only when KIROSHI_TRAIN_PROCEDURAL=1 / 2
+if os.environ.get("KIROSHI_TRAIN_PROCEDURAL") == "1":
+    TRAIN = TRAIN + PROCEDURAL
+elif os.environ.get("KIROSHI_TRAIN_PROCEDURAL") == "2":
+    TRAIN = TRAIN + PROCEDURAL2
 
 
 BODIES = ("circle", "legs")

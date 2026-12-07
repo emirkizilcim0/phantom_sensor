@@ -315,6 +315,13 @@ def mission_windows(names, out=None, empty_refs=True):
             present, xy, stops, tx = z["sense_human_present"], z["sense_human_xy"], z["stop_patrol_pose"], z["tx"][:2]
             cal_len = z["cal_len"] if "cal_len" in z.files else np.full(len(empty), empty.shape[1])
             sense_len = z["sense_len"] if "sense_len" in z.files else np.full(len(sense), sense.shape[1])
+            multi = "people_present_100hz" in z.files and int(z["n_people"]) > 1
+            if multi:                                     # several people: anyone there counts
+                pp, pxy, t0 = z["people_present_100hz"], z["people_xy_100hz"], z["stops_patrol"][:, 0]
+                n_s = sense.shape[1]
+                idx = [np.clip(int(a * FS) + np.arange(n_s), 0, len(pp) - 1) for a in t0]
+                present = np.stack([pp[i].any(1) for i in idx])
+                ppl = [(pp[i], pxy[i]) for i in idx]
         for s in range(len(sense)):
             k = out.add_stream(sense[s, :int(sense_len[s])])
             rx = stops[s][:2]
@@ -322,8 +329,14 @@ def mission_windows(names, out=None, empty_refs=True):
                 lab = present[s, end - WINDOW:end]
                 if (lab != lab[-1]).any():
                     continue
-                p = xy[s, end - 1]
-                d = np.linalg.norm(p - tx) + np.linalg.norm(p - rx) - np.linalg.norm(rx - tx) if lab[-1] else np.nan
+                if multi:
+                    here, where = ppl[s][0][end - 1], ppl[s][1][end - 1][ppl[s][0][end - 1]]
+                    det = (np.linalg.norm(where - tx, axis=1) + np.linalg.norm(where - rx, axis=1)
+                           - np.linalg.norm(rx - tx)) if here.any() else np.array([np.nan])
+                    d = float(det.min()) if lab[-1] else np.nan
+                else:
+                    p = xy[s, end - 1]
+                    d = np.linalg.norm(p - tx) + np.linalg.norm(p - rx) - np.linalg.norm(rx - tx) if lab[-1] else np.nan
                 out.add(k, end, lab[-1], d, name)
             if empty_refs:
                 k = out.add_stream(empty[s, :int(cal_len[s])])
@@ -349,6 +362,57 @@ def windows_3do(split, stride=50, out=None, root=DATA_3DO):
     return out.finish()
 
 
+HALOC = Path(r"D:\Capstone Project Datasets\wifi_human_detection_datasets\HALOC\HALOC\HALOC")
+
+
+def windows_haloc(files, stride=50, out=None):
+    """Measured ESP32 windows from HALOC (one person always walking a corridor: every window is a person)."""
+    import pandas as pd
+
+    from models.csi_datasets import parse_csi_strings
+    out = out or Windows()
+    for f in files:
+        cache = Path("D:/kiroshi_cache") / f"haloc_{f}.npy"
+        if cache.is_file():
+            packets = np.load(cache)
+        else:
+            packets = np.abs(parse_csi_strings(pd.read_csv(HALOC / f"{f}.csv", usecols=["data"])["data"])).astype(np.float32)
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            np.save(cache, packets)
+        k = out.add_stream(packets)
+        for end in range(WINDOW, len(packets) + 1, stride):
+            out.add(k, end, True, np.nan, f"HALOC_{f}")
+    return out.finish()
+
+
+def bad_wifi(w, rng):
+    """A bad Wi-Fi day (training and stress tests): long packet-loss bursts, interference spikes, gain jumps."""
+    w = np.array(w, np.float64)
+    n = len(w)
+    for _ in range(rng.integers(1, 4)):                                   # lost packets: last value held
+        a = rng.integers(0, n - 10)
+        w[a:a + rng.integers(10, 60)] = w[a]
+    for _ in range(rng.integers(0, 6)):                                   # interference spikes
+        w[rng.integers(0, n)] *= np.exp(rng.normal(0, 0.8, w.shape[1]))
+    if rng.random() < 0.5:                                                # gain jump
+        w[rng.integers(20, n - 20):] *= np.exp(rng.normal(0, 0.3))
+    return np.maximum(w, 1e-6)
+
+
+BAD_WIFI_SHARE = float(__import__("os").environ.get("KIROSHI_BAD_WIFI", "0"))   # training windows that get bad_wifi
+
+
+def merge(a, b):
+    """Two window sets as one (streams renumbered)."""
+    out = Windows()
+    for ws in (a, b):
+        base = len(out.streams)
+        out.streams += ws.streams
+        for (st, end), y, d, t in zip(ws.idx, ws.y, ws.detour, ws.tag):
+            out.add(base + int(st), int(end), y, d, t)
+    return out.finish()
+
+
 def raw(ws, picks, rng=None, strength=1.0, device_share=0.0, device_kind=None):
     """Windows as amplitudes [B, 400, 52], with hardware effects and simulated devices when asked."""
     out = []
@@ -356,7 +420,10 @@ def raw(ws, picks, rng=None, strength=1.0, device_share=0.0, device_kind=None):
         w = ws.window(i)
         if device_share and rng.random() < device_share:
             w = add_device(w, rng, device_kind)
-        out.append(esp32_effects(w, rng, strength) if strength else np.asarray(w, np.float64))
+        w = esp32_effects(w, rng, strength) if strength else np.asarray(w, np.float64)
+        if strength and BAD_WIFI_SHARE and rng.random() < BAD_WIFI_SHARE:
+            w = bad_wifi(w, rng)
+        out.append(w)
     return np.stack(out)
 
 
@@ -411,8 +478,17 @@ def train(args):
     rng = np.random.default_rng(11)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.time()
-    sim, sim_val = mission_windows(TRAIN), mission_windows(VALIDATION)
+    import os
+    extra_tr, extra_va = [], []
+    if os.environ.get("KIROSHI_CSI_MULTI") == "1":                         # 6 Dec: multi-person missions too
+        jobs = json.loads(Path("slam_out/multi_missions.json").read_text())
+        extra_tr = [j["name"] for j in jobs if j["role"] == "train"]
+        extra_va = [j["name"] for j in jobs if j["role"] == "validation"]
+    sim, sim_val = mission_windows(TRAIN + extra_tr), mission_windows(VALIDATION + extra_va)
     real, real_val = windows_3do("train", stride=25), windows_3do("val", stride=100)
+    if os.environ.get("KIROSHI_CSI_HALOC") == "1":                         # 6 Dec: HALOC files 0-3 (val: 4)
+        real = merge(real, windows_haloc(["0", "1", "2", "3"], stride=50))
+        real_val = merge(real_val, windows_haloc(["4"], stride=200))
     print(f"simulated: {len(sim)} training windows ({sim.y.mean():.0%} person), {len(sim_val)} validation | "
           f"3DO measured: {len(real)} training ({real.y.mean():.0%} person), {len(real_val)} validation "
           f"({time.time() - t0:.0f} s)", flush=True)

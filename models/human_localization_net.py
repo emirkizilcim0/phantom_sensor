@@ -32,7 +32,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from models.tracking_common import CELL, DEVICE_STOPS, TEST, TRAIN, VALIDATION, Recurrent, _conv, adapt_wifi_only, load, run_sequence, sample_batch
+from models.tracking_common import (CELL, DEVICE_STOPS, SCAN_S, TEST, TRAIN, VALIDATION, Recurrent, _conv, adapt_wifi_only,
+                                    just_left, load, run_sequence, sample_batch)
 
 CHECKPOINT = Path("slam_out/human_localization_net.pt")
 KIND = "human_localization_net_v3"
@@ -103,20 +104,23 @@ class HumanLocalization:
         heat [h, w], offsets [2, h, w], vis [h, w], P(person)."""
         out, self.state = self.net(torch.from_numpy(grid)[None, None], torch.from_numpy(vec)[None, None], self.state)
         heat, off, vis, nobody = (x[0, 0].numpy() for x in self.net.crop(out, *crop))
+        self.last_nobody = float(nobody)
         return heat, off, vis, p_person(heat, nobody)
 
 
 # --------------------------------------------------------------------------- training / evaluation
-def loss_fn(heat, off, vis, nobody, cls, cells, offsets, valid):
+def loss_fn(heat, off, vis, nobody, cls, cells, offsets, valid, burn=BURN_IN, left_w=1.0, left_steps=22, nlos_w=1.0):
     """Soft cross-entropy over all cells + "nobody" (steps with and without a person weigh the same), offset
-    and visibility at the true cell (LoS and NLoS weigh the same)."""
+    and visibility at the true cell (LoS and NLoS weigh the same). Optional: "nobody" frames right after the
+    person left weigh ``left_w`` times more, and the position of a hidden (NLoS) person ``nlos_w`` times more."""
     b, t, h, w = heat.shape
+    fw = 1 + (left_w - 1) * just_left(cls, left_steps).float()
     use = (cls > 0) & valid
-    use[:, :BURN_IN] = False
+    use[:, :burn] = False
     empty = cls == 0
-    empty[:, :BURN_IN] = False
+    empty[:, :burn] = False
     allz = torch.cat([heat.float().flatten(2), nobody.float()[..., None]], -1)           # [B, T, H*W + 1]
-    nob_loss = -allz[empty].log_softmax(1)[:, -1].mean() if empty.any() else heat.sum() * 0
+    nob_loss = ((-allz[empty].log_softmax(1)[:, -1] * fw[empty]).sum() / fw[empty].sum()) if empty.any() else heat.sum() * 0
     if not use.any():
         return nob_loss
     logp = allz[use].log_softmax(1)[:, :-1]                                              # [N, H*W]
@@ -124,7 +128,8 @@ def loss_fn(heat, off, vis, nobody, cls, cells, offsets, valid):
     yy, xx = torch.meshgrid(torch.arange(h, device=heat.device), torch.arange(w, device=heat.device), indexing="ij")
     d2 = (yy.flatten()[None] - rc[:, :1]) ** 2 + (xx.flatten()[None] - rc[:, 1:]) ** 2
     target = torch.softmax(-d2 / (2 * SIGMA_CELLS ** 2), 1)
-    cls_loss = -(target * logp).sum(1).mean()
+    wn = torch.where(cls[use] == 2, float(nlos_w), 1.0)
+    cls_loss = (-(target * logp).sum(1) * wn).sum() / wn.sum()
     idx = cells[use].long()
     n, r, c = torch.arange(len(idx)), idx[:, 0].clamp(0, h - 1), idx[:, 1].clamp(0, w - 1)
     pred = off.float().permute(0, 1, 3, 4, 2)[use][n, r, c]
@@ -216,18 +221,31 @@ def train(args):
     if args.adapt_wifi:
         opt = torch.optim.AdamW(adapt_wifi_only(net), lr=args.lr, weight_decay=0.0)
         print("training only the Wi-Fi input weights", flush=True)
+    elif args.train_memory:              # the sensor-reading encoder stays as it is; memory and outputs learn
+        for p in net.rec.encoder.parameters():
+            p.requires_grad_(False)
+        opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=args.lr, weight_decay=1e-4)
+        print("training only the memory (ConvGRU) and the output heads", flush=True)
     else:
         opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.steps,
                                                 pct_start=0.1 if args.resume else 0.3)
     for step in range(args.steps):
         net.train()
-        grids, vecs, cls, cells, offs, valid = sample_batch(train_set, rng, args.batch, args.length)
-        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-            (heat, off, vis, nobody), _ = net(grids.to(device), vecs.to(device))
-        loss = loss_fn(heat, off, vis, nobody, cls.to(device), cells.to(device), offs.to(device), valid.to(device))
+        # Long memory: ``chunks`` consecutive spans; the memory is carried (detached) from one span to the
+        # next, so the network learns to hold, and to drop, a person over chunks x length scans.
+        grids, vecs, cls, cells, offs, valid = sample_batch(train_set, rng, args.batch, args.length * args.chunks)
+        h, L = None, args.length
         opt.zero_grad()
-        loss.backward()
+        for c in range(args.chunks):
+            sl = slice(c * L, (c + 1) * L)
+            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                (heat, off, vis, nobody), h = net(grids[:, sl].to(device), vecs[:, sl].to(device), h)
+            loss = loss_fn(heat, off, vis, nobody, cls[:, sl].to(device), cells[:, sl].to(device), offs[:, sl].to(device),
+                           valid[:, sl].to(device), burn=BURN_IN if c == 0 else 0, left_w=args.left_weight,
+                           left_steps=round(args.left_seconds / SCAN_S), nlos_w=args.nlos_weight)
+            (loss / args.chunks).backward()
+            h = h.detach()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         opt.step()
         sched.step()
@@ -281,6 +299,11 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=5)
     parser.add_argument("--adapt-wifi", action="store_true", help="with --resume: train only the Wi-Fi input weights")
+    parser.add_argument("--chunks", type=int, default=1, help="consecutive spans per example, memory carried across")
+    parser.add_argument("--train-memory", action="store_true", help="freeze the encoder; train memory and outputs")
+    parser.add_argument("--left-weight", type=float, default=1.0, help="weight of the 'person just left' frames")
+    parser.add_argument("--left-seconds", type=float, default=4.0, help="how long after leaving counts as 'just left'")
+    parser.add_argument("--nlos-weight", type=float, default=1.0, help="weight of the hidden-person position loss")
     args = parser.parse_args()
     torch.set_num_threads(8)
     train(args) if args.mode == "train" else evaluate(args)

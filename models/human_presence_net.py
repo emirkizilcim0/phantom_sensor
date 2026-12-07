@@ -29,7 +29,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from models.tracking_common import DEVICE_STOPS, TEST, TRAIN, VALIDATION, VEC_DIM, Recurrent, adapt_wifi_only, load, run_sequence, sample_batch
+from models.tracking_common import (DEVICE_STOPS, SCAN_S, TEST, TRAIN, VALIDATION, VEC_DIM, Recurrent, adapt_wifi_only,
+                                    just_left, load, run_sequence, sample_batch)
 
 CHECKPOINT = Path("slam_out/human_presence_net.pt")
 KIND = "human_presence_net_v4"
@@ -124,8 +125,8 @@ def scores(probs, cls, threshold):
 
 
 def train(args):
-    torch.manual_seed(3)
-    rng = np.random.default_rng(3)
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     train_set, val_set = load(TRAIN, devices=DEVICE_STOPS), load(VALIDATION, devices=DEVICE_STOPS)
     print("training missions:", [m.name for m in train_set], "| validation:", [m.name for m in val_set], flush=True)
@@ -146,19 +147,33 @@ def train(args):
         opt = torch.optim.AdamW(adapt_wifi_only(net, [(lin.weight, cols - VEC_DIM, cols - 1)]), lr=args.lr,
                                 weight_decay=0.0)
         print("training only the Wi-Fi input weights", flush=True)
+    elif args.train_memory:              # the sensor-reading encoder stays as it is; memory and outputs learn
+        for p in net.rec.encoder.parameters():
+            p.requires_grad_(False)
+        opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=args.lr, weight_decay=1e-3)
+        print("training only the memory (ConvGRU) and the output head", flush=True)
     else:
         opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-3)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.steps,
                                                 pct_start=0.1 if args.resume else 0.3)
     for step in range(args.steps):
         net.train()
-        grids, vecs, cls, *_ = sample_batch(train_set, rng, args.batch, args.length)
-        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-            logits, _ = net(grids.to(device), vecs.to(device))
-        loss = nn.functional.cross_entropy(logits[:, BURN_IN:].float().flatten(0, 1), cls[:, BURN_IN:].flatten().to(device),
-                                           weight=weight)
+        grids, vecs, cls, *_ = sample_batch(train_set, rng, args.batch, args.length * args.chunks)
+        h, L = None, args.length
         opt.zero_grad()
-        loss.backward()
+        for c in range(args.chunks):                       # long memory: carried across consecutive spans
+            sl = slice(c * L, (c + 1) * L)
+            burn = BURN_IN if c == 0 else 0
+            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                logits, h = net(grids[:, sl].to(device), vecs[:, sl].to(device), h)
+            c_ = cls[:, sl].to(device)
+            # frames right after the person left weigh --left-weight times more (1 = plain weighted cross-entropy)
+            fw = 1 + (args.left_weight - 1) * just_left(c_, round(args.left_seconds / SCAN_S)).float()
+            ce = nn.functional.cross_entropy(logits.float().flatten(0, 1), c_.flatten(), weight=weight,
+                                             reduction="none").view_as(fw)
+            loss = (ce[:, burn:] * fw[:, burn:]).sum() / (weight[c_][:, burn:] * fw[:, burn:]).sum()
+            (loss / args.chunks).backward()
+            h = h.detach()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         opt.step()
         sched.step()
@@ -208,7 +223,12 @@ def main():
     parser.add_argument("--eval-every", type=int, default=250)
     parser.add_argument("--resume", type=Path, help="continue training from this checkpoint")
     parser.add_argument("--lr", type=float, default=5e-4)
+    parser.add_argument("--seed", type=int, default=3)
     parser.add_argument("--adapt-wifi", action="store_true", help="with --resume: train only the Wi-Fi input weights")
+    parser.add_argument("--chunks", type=int, default=1, help="consecutive spans per example, memory carried across")
+    parser.add_argument("--train-memory", action="store_true", help="freeze the encoder; train memory and outputs")
+    parser.add_argument("--left-weight", type=float, default=1.0, help="weight of the 'person just left' frames")
+    parser.add_argument("--left-seconds", type=float, default=4.0, help="how long after leaving counts as 'just left'")
     args = parser.parse_args()
     torch.set_num_threads(8)
     train(args) if args.mode == "train" else evaluate(args)

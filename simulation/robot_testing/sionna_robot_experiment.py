@@ -6,7 +6,10 @@ import mitsuba as mi
 
 sys.path.append(str(Path(__file__).resolve().parent))
 
+import os
 try:
+    if os.environ.get("KIROSHI_MI_CPU") == "1":          # render on the CPU (e.g. while the GPU trains)
+        raise RuntimeError("CPU requested")
     mi.set_variant('cuda_ad_mono_polarized')
 except Exception:
     mi.set_variant('llvm_ad_mono_polarized')

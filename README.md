@@ -1,5 +1,79 @@
 # kiroshi_optics
 
+## Multi-person system (December 2026, current default)
+
+A robot with a 2D LiDAR and an ESP32 Wi-Fi receiver finds **several people** (up to 4 counted), says whether each is
+**visible or hidden** (LoS / NLoS) and **where** they are, in **smoke, fog and other harsh conditions**, with no prior
+knowledge of the building. Every decision is a trained network; physics lives only in the simulator.
+Full results: the 6 December section of the progress report (`slam_out/report_2026-12-05.html`) and the day log
+`slam_out/day_plan_2026-12-06.md`.
+
+### Run it
+
+```powershell
+python slam/robot_rx_pygame.py                                          # 1 person on the field (4 available)
+python slam/robot_rx_pygame.py --on-field 3 --come-and-go --condition smoke_medium
+python slam/robot_rx_pygame.py --system installed --on-field 2          # the earlier single-person system
+```
+
+Keys: W/S drive, A/D turn (release all keys: the robot stands still and Wi-Fi senses), 0-4 people on the field,
+R people come and go on their own, P everyone away/back, C LiDAR condition (clear, fog, medium smoke, dense smoke,
+stress mix), F device near the link, T truth, M all models, H heading-up, +/- zoom, Esc quit.
+
+### The models (7 small networks, 0.63 M parameters, 38.5 ms per scan on CPU; a scan arrives every 182 ms)
+
+| Model | Job | Code | Checkpoint |
+|---|---|---|---|
+| Scan cleaner | removes fake LiDAR returns (smoke, sun, dirt, mirror ghosts) before SLAM | `models/scan_cleaner.py` | `slam_out/scan_cleaner.pt` |
+| Person detector (DR-SPAAM) | leg-shaped objects in the cleaned scan | `models/lidar_person_detector.py` | `slam_out/lidar_person.pt` |
+| Wi-Fi network v4 | P(someone moving near the Tx-robot link) while the robot stands still | `models/csi_presence_free.py` | `slam_out/csi_presence_free_v4.pt` |
+| Presence network | how many people, how many visible / hidden | `models/multi_person_nets.py` | `slam_out/presence_mp.pt` |
+| Localization network | heatmap with one peak per person, visibility, where each was one scan ago | `models/multi_person_nets.py` | `slam_out/localization_mp.pt` |
+| Fusion network | final head count from both networks + Wi-Fi + scan quality | `models/multi_person_nets.py` | `slam_out/fusion_mp.pt` |
+| ID linker | same person as a moment ago or not (keeps ID numbers) | `models/id_link.py` | `slam_out/id_link_installed.pt` |
+
+Run time: `slam/person_fusion_mp.py` (`MultiPersonFusion`). SLAM (`slam/scan_matching_slam.py`) is classical
+infrastructure fed with cleaned scans.
+
+**Trained models are not in git** (`slam_out/` and `*.pt` are ignored). Backups: `slam_out/best_2026-12-06/` and
+`D:\Capstone Project Datasets\kiroshi_backup\`.
+
+### Train and test (from the project root; heavy steps take hours)
+
+```powershell
+python -m simulation.s3dis_robot_mission --people 3 --out datasets/robot_rx/my_mission.npz   # a mission (Sionna)
+python -m models.scan_cleaner_data; python -m models.scan_cleaner train                       # scan cleaner
+python -m models.multi_frames build --set train --procs 2                                     # LiDAR builds (also validation,
+python -m models.multi_frames build --set test_rooms --procs 2 --raw                          #  test_area6, test_procedural)
+python -m models.csi_presence_free train --checkpoint slam_out/csi_presence_free_v4.pt         # Wi-Fi (env: KIROSHI_CSI_MULTI=1,
+python -m models.eval_wifi --choose                                                           #  KIROSHI_CSI_HALOC=1, KIROSHI_BAD_WIFI=0.3)
+python -m models.multi_person_nets train-presence --steps 3000
+python -m models.multi_person_nets train-localization --steps 4000 --lr 6e-4
+python -m models.multi_person_nets train-fusion --steps 2000
+python -m models.id_link data; python -m models.id_link train; python -m models.id_link evaluate
+python -m models.eval_mp run; python -m models.eval_mp report                                 # unseen-room test -> slam_out/eval_mp.md
+python -m models.eval_wifi                                                                    # Wi-Fi alone on unseen data
+```
+
+The scripts that ran the 6 December pipeline are in `scripts/multi_person/` (renders, builds, training chain,
+memory watchdog). **Memory:** this laptop has a small paging file; run at most one training process next to one
+build worker, keep builds CPU-only next to training (`KIROSHI_BUILD_GPU=0`), and run
+`scripts/multi_person/memory_watchdog.ps1` during long jobs.
+
+### Unseen-room results (216 runs, 27 missions never used for training or choosing)
+
+| | Earlier system | New system |
+|---|---|---|
+| One person, clear: found / false alarms | 60% / 13% | 64% / 12% |
+| Light fog: false alarms | 31% | 9% |
+| Medium smoke: false alarms | 98% (smoke read as a person) | 14% |
+| 2-4 people: visible people found | 73% | 90% |
+| SLAM error in dense smoke | 4.83 m without the scan cleaner | 0.15 m |
+
+Limits: hidden people are placed within 3 m only 27% of the time (the LiDAR cannot see them and Wi-Fi only senses
+while the robot stands still, mostly near the link); in medium smoke half of the reports are not real people (the
+detector fires on leftover smoke); exact counts of 2-4 people are right 14% of the time; everything is simulated.
+
 ## Unseen-room pipeline (multi-link robot-aware detector, multi-link localizer, calibration)
 
 **Full explanation of the models, probabilities, calibration, results and code:

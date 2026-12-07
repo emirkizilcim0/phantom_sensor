@@ -21,6 +21,9 @@ Decisions
     LoS or NLoS at the person's position.
     Presence = the two networks' P(someone) averaged (an ensemble of both decision networks), against a
     threshold chosen on the validation missions (slam_out/presence_fusion.json).
+    Post-processing (models/post_filter.py), used when slam_out/post_filter.json exists (installed only if
+    models/post_gate.py found it better): several trained copies of each network averaged, a tracking
+    filter on the heatmap (a person walks, cannot be inside a wall) and a smoothed vote.
 
 Both decision networks see a 20 m x 20 m grid around the start: a live map built from this robot's own
 scans so far, the current scan, the DR-SPAAM candidates, robot, Tx and link, plus the Wi-Fi vector.
@@ -41,6 +44,7 @@ HISTORY, HOP = 400, 25      # Wi-Fi decision: the latest 4 s (100 Hz), every 0.2
 EXTENT = 20.0               # metres: the grid around the robot's start position
 SOURCE = "AI"               # every report comes from the presence and localization networks
 FUSION = "presence_fusion.json"   # ensemble threshold and visible-person rule, chosen on validation
+POST = "post_filter.json"         # optional: copies + tracking filter + smoothed vote (models/post_gate.py)
 
 
 def scaled(p, threshold):
@@ -68,6 +72,15 @@ class PersonFusion:
         rule = json.loads((ck / FUSION).read_text(encoding="utf-8")) if (ck / FUSION).is_file() else {}
         self.threshold = float(rule.get("threshold", 0.5))
         self.visible_report = float(rule.get("visible_report", 1.01))
+        self.post = None
+        if (ck / POST).is_file():
+            from models.post_filter import TrackFilter
+            cfg = json.loads((ck / POST).read_text(encoding="utf-8"))
+            self.presence_copies = [HumanPresence(Path(p)) for p in cfg["presence"]]
+            self.localization_copies = [HumanLocalization(Path(p)) for p in cfg["localization"]]
+            self.post = TrackFilter(cfg["lam"], cfg["blur_cells"], cfg["radius_m"], cfg["ema"],
+                                    drop_k=cfg.get("drop_k", 1), drop_a=cfg.get("drop_a", 0.0))
+            self.threshold, self.visible_report = float(cfg["threshold"]), float(cfg["visible_report"])
         self.p_person = self.p_presence_net = self.p_localization_net = 0.0
         sx, sy = np.asarray(start_xy, float)[:2]
         self.grid = Grid((sx - EXTENT / 2, sy - EXTENT / 2, sx + EXTENT / 2, sy + EXTENT / 2))
@@ -107,12 +120,37 @@ class PersonFusion:
         else:
             vec = idle_vector(moving)
         g = place(grid, self.canvas, self.crop[0], self.crop[1])
+        if self.post is not None:
+            self._post_step(g, vec)
+            return
         self.probs = self.presence.step(g, vec)
         heat, off, vis, p_loc = self.localization.step(g, vec, self.crop)
         self.position, p, self.spread, self.p_visible = decode(heat, off, vis, self.grid.origin)
         self.belief = p.ravel()
         self.p_presence_net, self.p_localization_net = 1 - float(self.probs[0]), float(p_loc)
         self.p_person = 0.5 * self.p_presence_net + 0.5 * self.p_localization_net   # vote of both networks
+
+    def _post_step(self, g, vec):
+        """Copies averaged (as models/post_filter.ensemble), then the tracking filter and the smoothed vote."""
+        import torch
+
+        self.probs = np.mean([n.step(g, vec) for n in self.presence_copies], 0)
+        cells, p_nob, vis, off = [], [], [], []
+        for n in self.localization_copies:
+            heat, o, v, _ = n.step(g, vec, self.crop)
+            nobody_logit = n.last_nobody
+            allz = torch.cat([torch.as_tensor(heat).float().flatten(), torch.tensor([nobody_logit])]).softmax(0).numpy()
+            p_nob.append(allz[-1])
+            cells.append(allz[:-1].reshape(heat.shape) / max(1e-6, 1 - allz[-1]))
+            vis.append(1 / (1 + np.exp(-np.asarray(v, float))))
+            off.append(np.asarray(o, float))
+        p_nobody = float(np.mean(p_nob))
+        self.p_presence_net, self.p_localization_net = 1 - float(self.probs[0]), 1 - p_nobody
+        vote = 0.5 * self.p_presence_net + 0.5 * self.p_localization_net
+        occ = live_map(self.hits, self.free)[0] > 0
+        self.position, post, self.spread, self.p_visible, self.p_person = self.post.step(
+            np.mean(cells, 0), np.mean(vis, 0), np.mean(off, 0), occ, vote, self.grid.origin)
+        self.belief = post.ravel()
 
     # ------------------------------------------------------------------ Wi-Fi (robot still)
     def csi_start(self, rx_xy, empty_packets=None):

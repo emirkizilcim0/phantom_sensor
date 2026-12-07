@@ -378,10 +378,32 @@ def scene_boxes(win, res=0.1):
     return walls, furniture
 
 
-def build_scene(rt, mesh_dir, win, walls, furniture, with_human):
+def human_names(count):
+    """Sionna object names of ``count`` people ("human" alone keeps the single-person scenes unchanged)."""
+    return ["human"] if count == 1 else [f"human{j}" for j in range(count)]
+
+
+AWAY = 200.0                     # an absent person's box is parked this far away (no ray reaches it)
+
+
+def presence_schedule(n, rng, present_s=(25.0, 120.0), absent_s=(15.0, 80.0)):
+    """Extra people (multi-person missions): alternating stretches of being in the area and away, at FS."""
+    out = np.zeros(n, bool)
+    k, here = 0, bool(rng.random() < 0.6)
+    while k < n:
+        span = int(rng.uniform(*(present_s if here else absent_s)) * FS)
+        out[k:k + span] = here
+        k += span
+        here = not here
+    return out
+
+
+def build_scene(rt, mesh_dir, win, walls, furniture, with_human, wall_material="plasterboard", wall_thickness=0.1,
+                wall_height=2.8):
+    """``with_human``: False, True (one person) or the number of people."""
     scene = rt.load_scene()
     scene.frequency = CARRIER_HZ
-    wall_mat = rt.ITURadioMaterial(name="wall_mat", itu_type="plasterboard", thickness=0.1)
+    wall_mat = rt.ITURadioMaterial(name="wall_mat", itu_type=wall_material, thickness=wall_thickness)
     wood = rt.ITURadioMaterial(name="furniture_mat", itu_type="wood", thickness=0.05)
     floor_mat = rt.ITURadioMaterial(name="floor_mat", itu_type="concrete", thickness=0.2)
     count = [0]
@@ -397,16 +419,22 @@ def build_scene(rt, mesh_dir, win, walls, furniture, with_human):
     centre = win.origin + win.size / 2
     box("floor", (*win.size, 0.1), (*centre, -0.05), floor_mat)
     for i, (c, s) in enumerate(walls):
-        box(f"w{i}", (*s, 2.8), (*c, 1.4), wall_mat)
+        box(f"w{i}", (*s, wall_height), (*c, wall_height / 2), wall_mat)
     for i, (c, s) in enumerate(furniture):
         box(f"f{i}", (*s, 0.8), (*c, 0.4), wood)
     scene.tx_array = rt.PlanarArray(num_rows=1, num_cols=1, pattern="iso", polarization="V")
     scene.rx_array = rt.PlanarArray(num_rows=1, num_cols=1, pattern="iso", polarization="V")
     movers = {}
-    for wanted, (name, material, size, z) in ((True, ROBOT), (with_human, HUMAN)):
-        if wanted:
-            radio = rt.ITURadioMaterial(name=f"{name}_mat", itu_type=material, thickness=0.08)
-            movers[name] = (box(name, size, (*centre, z), radio), z)
+    name, material, size, z = ROBOT
+    radio = rt.ITURadioMaterial(name=f"{name}_mat", itu_type=material, thickness=0.08)
+    movers[name] = (box(name, size, (*centre, z), radio), z)
+    n_people = int(with_human)
+    if n_people:
+        _name, material, size, z = HUMAN
+        radio = rt.ITURadioMaterial(name="human_mat", itu_type=material, thickness=0.08)
+        for j, name in enumerate(human_names(n_people)):
+            pos = centre if n_people == 1 else centre + np.array([AWAY + 5.0 * j, 0.0])
+            movers[name] = (box(name, size, (*pos, z), radio), z)
     return scene, movers
 
 
@@ -424,16 +452,32 @@ def generate(args):
     tx_xy = cell_xy(win, cells[np.argmin(np.linalg.norm(cell_xy(win, cells) - want, axis=1))])
     tx = np.r_[tx_xy, TX_HEIGHT]
     patrol = mission["timeline"]["patrol"]
-    human = human_walk(win, patrol["duration"] + 1, args.seed + 1)
+    human = human_walk(win, patrol["duration"] + 1, args.seed + 1, speed=tuple(args.walk_speed))
     n_stop = len(patrol["stops"])
     main = np.flatnonzero(patrol["stops"][:, 5] == 0)          # absences are placed at the main patrol stops
     absent_stops = set(rng.choice(main, size=max(1, int(round(args.absent * len(main)))), replace=False).tolist())
     present_t = np.ones(len(human), bool)
+    # Multi-person missions (--people K > 1): K people, each with an own walk; person 0 is the usual one,
+    # the others come and go on their own (presence_schedule). At the "nobody" stops everyone is away.
+    K = max(1, int(args.people))
+    people = np.zeros((len(human), K, 2), np.float32)
+    people_present = np.ones((len(human), K), bool)
+    people[:, 0] = human
+    prng = np.random.default_rng(args.seed + 7919)
+    for j in range(1, K):
+        people[:, j] = human_walk(win, patrol["duration"] + 1, args.seed + 1 + 100 * j, speed=tuple(args.walk_speed))[:len(human)]
+        people_present[:, j] = presence_schedule(len(human), prng)
     for s in absent_stops:                       # the person leaves the area around this stop
         a, b = patrol["stops"][s][:2]
         present_t[int((a - 3) * FS):int((b + 2) * FS)] = False
+        people_present[int((a - 3) * FS):int((b + 2) * FS)] = False
+    people_present[:, 0] &= present_t
+    any_present = people_present.any(1)
     print(f"Window {win.size.round(1)} m, {len(main)} stops + {n_stop - len(main)} sensing pauses, Tx at {tx.round(2)}, person absent at stops {sorted(absent_stops)}",
           flush=True)
+    if K > 1:
+        counts = np.bincount(people_present.sum(1), minlength=K + 1) / len(people_present)
+        print("people present (share of time): " + ", ".join(f"{n}: {c:.0%}" for n, c in enumerate(counts)), flush=True)
 
     # ---------------- LiDAR + odometry for both phases
     scans = {}
@@ -443,16 +487,21 @@ def generate(args):
         poses = tl["poses"]
         idx = np.clip(np.searchsorted(poses[:, 0], times), 0, len(poses) - 1)
         p = poses[idx, 1:]
-        angles, dists, hxy, hpres = [], [], [], []
+        angles, dists, hxy, hpres, pxy, ppres = [], [], [], [], [], []
         for t, pose in zip(times, p):
-            h = None
+            h, bodies = None, None
             if phase == "patrol":
                 k = min(int(t * FS), len(human) - 1)
-                if present_t[k]:
-                    h = human[k]
+                if K == 1:
+                    if present_t[k]:
+                        h = human[k]
+                else:
+                    bodies = [(people[k, j], HUMAN_LIDAR_RADIUS, j) for j in range(K) if people_present[k, j]]
                 hxy.append(human[k])
                 hpres.append(present_t[k])
-            a, r = lidar_scan(win, pose, h, rng=rng)
+                pxy.append(people[k])
+                ppres.append(people_present[k])
+            a, r = lidar_scan(win, pose, h, rng=rng, bodies=bodies)
             angles.append(a)
             dists.append(r)
         step = np.diff(p[:, :2], axis=0, prepend=p[:1, :2])
@@ -463,6 +512,8 @@ def generate(args):
         scans[phase] = dict(times=times, pose=p, angles=np.array(angles), dists=np.array(dists), odom=odom,
                             human_xy=np.array(hxy) if hxy else np.zeros((0, 2)),
                             human_present=np.array(hpres, bool))
+        if phase == "patrol":
+            scans[phase].update(people_xy=np.array(pxy, np.float32), people_present=np.array(ppres, bool))
 
     # ---------------- Sionna CSI at the stops
     walls, furniture = scene_boxes(win)
@@ -479,8 +530,11 @@ def generate(args):
     patrol_pose = np.zeros((n_stop, 2))
     with TemporaryDirectory(prefix="s3dis_rt_", dir=out_dir) as mesh_dir:
         mesh_dir = Path(mesh_dir)
-        scene0, movers0 = build_scene(rt, mesh_dir, win, walls, furniture, with_human=False)
-        scene1, movers1 = build_scene(rt, mesh_dir, win, walls, furniture, with_human=True)
+        scene0, movers0 = build_scene(rt, mesh_dir, win, walls, furniture, with_human=False, wall_material=args.wall_material,
+                                      wall_thickness=args.wall_thickness, wall_height=args.wall_height)
+        scene1, movers1 = build_scene(rt, mesh_dir, win, walls, furniture, with_human=K, wall_material=args.wall_material,
+                                      wall_thickness=args.wall_thickness, wall_height=args.wall_height)
+        names = human_names(K)
         receivers = {}
         for scene in (scene0, scene1):
             scene.add(rt.Transmitter(name="tx", position=[float(v) for v in tx]))
@@ -507,20 +561,27 @@ def generate(args):
             place_robot(scene0, movers0, map_pose[s])
             empty_csi[s] = trace(scene0, 1)[0]
             k0 = int(t_a * FS)
-            seg_present = present_t[k0:k0 + n_s]
+            seg_present = any_present[k0:k0 + n_s]
             if not seg_present.any():
                 place_robot(scene0, movers0, patrol_pose[s])
                 sense_csi[s, :n_s] = trace(scene0, 1)[0]
             else:
                 place_robot(scene1, movers1, patrol_pose[s])
-                body, z = movers1["human"]
                 for j in range(0, n_s, args.segment_packets):
                     stop = min(j + args.segment_packets, n_s)
-                    hxy = human[k0 + j]
-                    vel = (human[min(k0 + j + 10, len(human) - 1)] - hxy) / 0.1
                     if seg_present[j]:
-                        body.position = [float(hxy[0]), float(hxy[1]), z]
-                        body.velocity = [float(vel[0]), float(vel[1]), 0.0]
+                        k = k0 + j
+                        for q, name in enumerate(names):
+                            body, z = movers1[name]
+                            if people_present[k, q]:
+                                hxy = people[k, q]
+                                vel = (people[min(k + 10, len(people) - 1), q] - hxy) / 0.1
+                                body.position = [float(hxy[0]), float(hxy[1]), z]
+                                body.velocity = [float(vel[0]), float(vel[1]), 0.0]
+                            else:                                   # away: parked far outside the building
+                                far = win.origin + win.size / 2 + np.array([AWAY + 5.0 * q, 0.0])
+                                body.position = [float(far[0]), float(far[1]), z]
+                                body.velocity = [0.0, 0.0, 0.0]
                         sense_csi[s, j:stop] = trace(scene1, stop - j)
                     else:
                         place_robot(scene0, movers0, patrol_pose[s])
@@ -540,6 +601,7 @@ def generate(args):
         stop_map_pose=map_pose, stop_patrol_pose=patrol_pose, empty_csi=empty_csi, sense_csi=sense_csi,
         sense_human_xy=sense_human, sense_human_present=sense_present,
         human_xy_100hz=human, human_present_100hz=present_t,
+        people_xy_100hz=people, people_present_100hz=people_present, n_people=K,
         **{f"{phase}_{k}": v for phase, d in scans.items() for k, v in d.items()},
         seed=args.seed, dwell=args.dwell, dwell_map=args.dwell_map, relative_noise=args.noise,
         absent_stops=np.array(sorted(absent_stops)), stop_kind=patrol["stops"][:, 5].astype(int),
@@ -565,6 +627,13 @@ def main():
     parser.add_argument("--segment-packets", type=int, default=50)
     parser.add_argument("--noise", type=float, default=0.02)
     parser.add_argument("--seed", type=int, default=1)
+    # domain randomisation: building materials and people differ between buildings
+    parser.add_argument("--wall-material", default="plasterboard", help="ITU material of walls (plasterboard, brick, concrete, wood, glass)")
+    parser.add_argument("--wall-thickness", type=float, default=0.1)
+    parser.add_argument("--wall-height", type=float, default=2.8)
+    parser.add_argument("--walk-speed", type=float, nargs=2, default=(0.6, 0.9), help="person walking speed range (m/s)")
+    parser.add_argument("--people", type=int, default=1,
+                        help="number of people (> 1: each has an own walk and comes and goes on their own)")
     parser.add_argument("--sense-every", type=float, default=2.5,
                         help="metres between short sensing pauses on the way (0 = only the patrol stops)")
     parser.add_argument("--pause", type=float, default=7.0, help="seconds of each sensing pause (>= 4 s CSI window)")

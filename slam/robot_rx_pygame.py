@@ -5,7 +5,16 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py
     python slam/robot_rx_pygame.py --area Area_1 --window -21.6 3 -8 17 --tx -14.6 10.2
 
-Keys:  W/S or Up/Down drive   A/D or Left/Right turn   P person leaves/returns
+    python slam/robot_rx_pygame.py --people 3                       # 3 people on the field (multi-person system)
+    python slam/robot_rx_pygame.py --on-field 2 --come-and-go      # up to 4 people, 2 at start, they come and go
+    python slam/robot_rx_pygame.py --system installed               # the earlier single-person system
+
+People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
+or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
+
+Keys:  W/S or Up/Down drive   A/D or Left/Right turn   0-4 people on the field   R come and go
+       P everyone leaves/returns   N one more person (1..K)
+       C LiDAR condition (clear, fog, smoke, dense smoke, stress mix)   F Wi-Fi device   G look
        T truth on/off   M all models   H heading-up view   +/- zoom   Esc quit
 
 Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network finds person candidates in every scan;
@@ -86,7 +95,7 @@ class Window:
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (x + 2, MAP - 16))
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
         # Where the person can be (the localization network's heatmap) while they are reported NLoS.
-        if o["status"] == "NLoS":
+        if any(q["status"] == "NLoS" for q in o.get("people", [])):
             b = o["belief"] / max(o["belief"].max(), 1e-12)
             cs = int(np.ceil(s * S.fusion.cell))
             shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
@@ -94,7 +103,7 @@ class Window:
                 if w > 0.05 and -cs <= x < MAP + cs and -cs <= y < MAP + cs:
                     shade.fill((240, 120, 40, int(30 + 150 * w)), (x - cs / 2, y - cs / 2, cs, cs))
             self.screen.blit(shade, (0, 0))
-            if o["region"] is not None:
+            if o.get("region") is not None:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
@@ -108,11 +117,24 @@ class Window:
         for x, y in self.px(rel(o["pts"]))[::2]:
             if 0 <= x < MAP and 0 <= y < MAP:
                 self.screen.fill((42, 157, 244), (int(x), int(y), 2, 2))
+        if o.get("removed_pts") is not None:                  # returns the scan cleaner network removed (smoke, ...)
+            for x, y in self.px(rel(o["removed_pts"])):
+                if 0 <= x < MAP and 0 <= y < MAP:
+                    self.screen.fill((150, 150, 150), (int(x), int(y), 2, 2))
         tx = self.px(rel(S.tx[:2]))[0]
         self.dashed((MAP / 2, MAP / 2), tx, TX_COL)
         pg.draw.polygon(self.screen, TX_COL, [(tx[0], tx[1] - 10), (tx[0] - 9, tx[1] + 7), (tx[0] + 9, tx[1] + 7)])
-        if self.show_truth and S.present:
-            pg.draw.circle(self.screen, (110, 200, 140), self.px(rel(o["person"]))[0], 7)
+        if S.plan_info is not None and S.route:                # active sensing: where the robot is going
+            info = S.plan_info
+            self.ellipse(rel, S.tx[:2], info["stop"], 1.5, (37, 99, 235))
+            sp = self.px(rel(info["stop"]))[0]
+            pg.draw.circle(self.screen, (37, 99, 235), sp, 9, 3)
+            self.screen.blit(self.small.render(f"checking {info['coverage']:.0%} of the orange area", True, (37, 99, 235),
+                                               (255, 255, 255)), (sp[0] + 12, sp[1] - 8))
+        if self.show_truth:
+            for q in o.get("people_truth", []):
+                pg.draw.circle(self.screen, (110, 200, 140) if q["status"] == "LoS" else (240, 150, 150),
+                               self.px(rel(q["xy"]))[0], 7)
         # The LiDAR detector's most person-like shape (may be furniture: the decision networks judge it).
         bc = S.fusion.best_candidate
         if bc is not None and o["lidar_score"] is not None and o["lidar_score"] >= 0.3:
@@ -122,13 +144,14 @@ class Window:
                     pg.draw.line(self.screen, self.C_LIDAR, (cx + d[0], cy + d[1]), (cx + d[2], cy + d[3]), 3)
                 self.screen.blit(self.small.render(f"LiDAR best shape {o['lidar_score']:.0%}", True, self.C_LIDAR,
                                                    (255, 255, 255)), (cx + 10, cy + 6))
-        if o["est"] is not None:
-            ep = self.px(rel(o["est"]))[0]
-            col = GREEN if o["status"] == "LoS" else RED
-            pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 3)
+        for q in o.get("people", []):
+            ep = self.px(rel(q["xy"]))[0]
+            col = GREEN if q["status"] == "LoS" else RED
+            pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 2)
             pg.draw.circle(self.screen, col, ep, 13, 3)
-            unc = "" if o["status"] == "LoS" else f" +-{o['spread']:.1f}"
-            self.screen.blit(self.big.render(f"{o['status']} ({o['source']})  {o['dist']:.1f}{unc} m", True, col,
+            unc = "" if q["status"] == "LoS" or o.get("spread") is None else f" +-{o['spread']:.1f}"
+            tag = f"#{q['id']} " if S.multi else ""
+            self.screen.blit(self.big.render(f"{tag}{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
                                              (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
         f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
         pg.draw.line(self.screen, BLUE, (MAP / 2, MAP / 2), f, 4)
@@ -172,9 +195,32 @@ class Window:
         if S.device is not None:
             y = self.text(f"Device running near the link: {S.device['kind']} ({S.device['f0']:.1f} Hz)  - F to change",
                           self.small, (150, 80, 20), x, y)
+        from robot_rx_interactive import COND_WORD
+        cline = f"LiDAR: {COND_WORD[o['cond']]}  - C to change"
+        if S.multi:
+            cline += f"; cleaner removed {o.get('scan_removed', 0):.0%} of returns"
+        y = self.text(cline, self.small, (90, 60, 140) if o["cond"] != "clear" else (90, 90, 90), x, y)
+        pline = (f"People on field: {S.on_field()} (set {S.active} of {S.K}, keys 0-{S.K})  "
+                 f"come and go: {'on' if S.come_and_go else 'off'} (R)" + ("  - all away (P)" if not S.present else ""))
+        y = self.text(pline, self.small, (40, 110, 70), x, y)
         # ---------------------------------------------------------------- 1. the answer
         y = self.text("ANSWER", self.big, (20, 20, 20), x, y + 8)
-        if o["status"] == "none":
+        if S.multi:
+            ppl = o.get("people", [])
+            if not ppl:
+                y = self.text("No person", self.huge, GRAY, x, y)
+            else:
+                v = sum(q["status"] == "LoS" for q in ppl)
+                y = self.text(f"{len(ppl)} {'person' if len(ppl) == 1 else 'people'}: {v} visible, {len(ppl) - v} hidden",
+                              self.huge, GREEN if v == len(ppl) else RED, x, y)
+                y = self.text("   ".join(f"#{q['id']} {'visible' if q['status'] == 'LoS' else 'hidden'} {q['dist']:.1f} m"
+                                         for q in ppl[:4]), self.small, (60, 60, 60), x, y)
+            if self.show_truth:
+                tp = o.get("people_truth", [])
+                tv = sum(q["status"] == "LoS" for q in tp)
+                y = self.text(f"Truth: {len(tp)} {'person' if len(tp) == 1 else 'people'} ({tv} visible, {len(tp) - tv} hidden)",
+                              self.font, (20, 20, 20), x, y + 2)
+        elif o["status"] == "none":
             y = self.text("No person", self.huge, GRAY, x, y)
         else:
             col = GREEN if o["status"] == "LoS" else RED
@@ -184,7 +230,7 @@ class Window:
                 where = (f"position known to +-{o['spread']:.1f} m" if o["spread"] < 1.5 else
                          f"position uncertain (+-{o['spread']:.0f} m): somewhere in the orange area")
                 y = self.text(where, self.small, (90, 90, 90), x, y)
-        if self.show_truth:
+        if self.show_truth and not S.multi:
             t = o["truth"]
             truth = "nobody there" if t == "none" else f"person {self.WORD[t]}, {o['true_dist']:.1f} m away"
             y = self.text(f"Truth: {truth}", self.font, (20, 20, 20), x, y + 2)
@@ -199,7 +245,8 @@ class Window:
         if self.detail:
             bars += [("Presence net: someone", o["p_presence_net"], None, self.C_PRES, "presence network"),
                      ("Localization net: someone", o["p_localization_net"], None, self.C_LOC, "localization network")]
-        bars += [("DECISION: someone there", o["p_person"], th, self.C_VOTE, "vote of presence + localization nets"),
+        bars += [("DECISION: someone there", o["p_person"], th, self.C_VOTE,
+                  "fusion network" if S.multi else "vote of presence + localization nets"),
                  ("DECISION: visible to LiDAR", o["p_visible"] if o["status"] != "none" else None, 0.5, self.C_VIS,
                   "localization network")]
         for label, value, need, col, source in bars:
@@ -209,8 +256,8 @@ class Window:
         # ---------------------------------------------------------------- 3. history
         y = self.detection_plot(x, y + 10)
         y = self.distance_plot(x, y + 4)
-        for line in ("W/S drive  A/D turn  P person away/back  T truth on/off  F device",
-                     "M all models (detail)  H heading-up  +/- zoom  Esc quit",
+        for line in ("W/S drive  A/D turn  0-4 people  R come/go  P all away  C LiDAR",
+                     "F device  G look  T truth  M models  H heading-up  +/- zoom  Esc",
                      "map: orange area = where the AI thinks the person is;",
                      "     purple ellipse = zone the Wi-Fi link can sense;",
                      "     orange x = LiDAR's most person-like shape (tick = its",
@@ -330,6 +377,8 @@ class Window:
     # ------------------------------------------------------------------ loop
     def run(self, script=None):
         pg, S = self.pg, self.sim
+        NUM_KEYS = {getattr(pg, f"K_{d}"): d for d in range(5)}
+        NUM_KEYS.update({getattr(pg, f"K_KP{d}"): d for d in range(5)})
         clock = pg.time.Clock()
         last, acc, step_i, running = time.perf_counter(), 0.0, 0, True
         try:
@@ -340,10 +389,20 @@ class Window:
                     elif e.type == pg.KEYDOWN:
                         if e.key == pg.K_p:
                             S.set_present(not S.present)
+                        elif e.key == pg.K_n:
+                            S.next_people()
+                        elif e.key in NUM_KEYS:
+                            S.set_people(NUM_KEYS[e.key])
+                        elif e.key == pg.K_r:
+                            S.toggle_come_and_go()
+                        elif e.key == pg.K_c:
+                            S.next_condition()
                         elif e.key == pg.K_m:
                             self.detail = not self.detail
                         elif e.key == pg.K_f:
                             S.next_device()
+                        elif e.key == pg.K_g:
+                            S.look()
                         elif e.key == pg.K_t:
                             self.show_truth = not self.show_truth
                         elif e.key == pg.K_h:
@@ -400,12 +459,28 @@ def main():
     parser.add_argument("--rays", type=int, default=200000)
     parser.add_argument("--depth", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--people", type=int, default=None,
+                        help="how many people can be on the field (1-4, default 4): their walks are made at start")
+    parser.add_argument("--on-field", type=int, default=None,
+                        help="how many of them are on the field at start (0..people; default: --people if given, else 1)")
+    parser.add_argument("--come-and-go", action="store_true",
+                        help="people enter and leave on their own schedule (in the area 25-120 s, away 15-80 s); key R")
+    parser.add_argument("--system", choices=("multi", "installed"), default="multi",
+                        help="multi: scan cleaner + multi-person networks (default when trained); installed: earlier system")
+    parser.add_argument("--csi", type=Path, default=None, help="Wi-Fi network checkpoint (default: the installed one)")
+    parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.on_field is None:
+        args.on_field = args.people if args.people is not None else 1
+    args.people = min(4, max(1, args.people if args.people is not None else 4, args.on_field))
+    args.on_field = min(args.people, max(0, args.on_field))
     import torch
 
     torch.set_num_threads(2)
     win = Window(args)
+    while win.sim.cond_name != args.condition:
+        win.sim.next_condition()
     if args.selftest:                                       # drive, then stand still and let CSI stream
         while win.sim.csi["state"] == "starting":
             win.sim._poll_worker()
