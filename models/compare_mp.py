@@ -9,6 +9,7 @@ slam_out/compare_mp_v2.json and prints one line per group and condition.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def main():
             a, b = summed(v1, keys, "new"), summed(v2, keys, "new")
             out[f"{g}|{c}|{w}"] = dict(v1=a, v2=b, runs=len(keys))
             print(f"{g:14s} {c:17s} {w:6s} " + "  ".join(f"{q} {a[q]}->{b[q]}" for q in show), flush=True)
-    Path("slam_out/compare_mp_v2.json").write_text(json.dumps(out, indent=1) + "\n")
+    Path(os.environ.get("COMPARE_OUT", "slam_out/compare_mp_v2.json")).write_text(json.dumps(out, indent=1) + "\n")
 
 
 if __name__ == "__main__":

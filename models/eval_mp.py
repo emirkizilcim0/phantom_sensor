@@ -265,7 +265,8 @@ def aggregate(runs, pick):
 
 def detector_stats(cond_suffix=""):
     """DR-SPAAM alone per condition (all test builds): candidates above its threshold vs people the LiDAR sees."""
-    th = float(torch.load("slam_out/lidar_person.pt", map_location="cpu", weights_only=True)["threshold"])
+    from models.multi_frames import DETECTOR
+    th = float(torch.load(DETECTOR, map_location="cpu", weights_only=True)["threshold"])
     out = {}
     for c in CONDS:
         tp = fp = fn = 0

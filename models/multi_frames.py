@@ -40,7 +40,8 @@ import numpy as np
 
 from simulation import lidar_conditions as lc
 
-CACHE = Path(os.environ.get("KIROSHI_MP_CACHE", "D:/kiroshi_cache/mp"))
+CACHE = Path(os.environ.get("KIROSHI_MP_CACHE", "D:/kiroshi_cache/mp_det2"))   # v3 builds (v1: D:/kiroshi_cache/mp)
+DETECTOR = os.environ.get("KIROSHI_DETECTOR", "slam_out/det_smoke/lidar_person.pt")   # v3 (v1: slam_out/lidar_person.pt)
 DATA = Path("datasets/robot_rx")
 CELL, CANVAS, LIDAR_RANGE, MAX_CANDIDATES = 0.25, 80, 10.0, 8
 GRID_CH, VEC_DIM, OLD_GRID, OLD_VEC = 11, 14, 10, 12
@@ -177,7 +178,7 @@ def build_lidar(name, cond_name, cond, cleaner_ck="slam_out/scan_cleaner.pt", us
         removed = np.zeros_like(R, bool)
     RC = np.where(removed, lc.MAX_RANGE, R)
     # the DR-SPAAM detector over the whole run (features batched, its scan-to-scan memory in order)
-    det = detector_run(LidarPersonDetector(Path("slam_out/lidar_person.pt")), RC, odo_heading)
+    det = detector_run(LidarPersonDetector(Path(DETECTOR)), RC, odo_heading)
     # pass 2: SLAM on the cleaned scans, frame channels at the SLAM pose, labels
     slam = ScanMatchingSlam(size_m=40.0)
     frame = StartFrame(pose_true[0])

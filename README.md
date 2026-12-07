@@ -5,8 +5,8 @@
 A robot with a 2D LiDAR and an ESP32 Wi-Fi receiver finds **several people** (up to 4 counted), says whether each is
 **visible or hidden** (LoS / NLoS) and **where** they are, in **smoke, fog and other harsh conditions**, with no prior
 knowledge of the building. Every decision is a trained network; physics lives only in the simulator.
-Full results: the 6 December section of the progress report (`slam_out/report_2026-12-05.html`) and the day log
-`slam_out/day_plan_2026-12-06.md`.
+Full results: the 6 and 7 December sections of the progress report (`slam_out/report_2026-12-05.html`) and the day
+log `slam_out/day_plan_2026-12-06.md`.
 
 ### Run it
 
@@ -20,12 +20,16 @@ Keys: W/S drive, A/D turn (release all keys: the robot stands still and Wi-Fi se
 R people come and go on their own, P everyone away/back, C LiDAR condition (clear, fog, medium smoke, dense smoke,
 stress mix), F device near the link, T truth, M all models, H heading-up, +/- zoom, Esc quit.
 
-### The models (7 small networks, 0.63 M parameters, 38.5 ms per scan on CPU; a scan arrives every 182 ms)
+### The models (7 small networks, 0.63 M parameters; 65 ms per scan on CPU with SLAM included; a scan arrives every 182 ms)
+
+Installed version: **v3** (7 Dec 2026, smoke-trained detector; details in `slam_out/installed_system.json`). Its LiDAR builds
+live in `D:/kiroshi_cache/mp_det2` (the defaults of `models/multi_frames.py`); the 6 Dec version (v1) and its builds
+(`D:/kiroshi_cache/mp`) are kept in `slam_out/best_2026-12-06/multi_v1`.
 
 | Model | Job | Code | Checkpoint |
 |---|---|---|---|
 | Scan cleaner | removes fake LiDAR returns (smoke, sun, dirt, mirror ghosts) before SLAM | `models/scan_cleaner.py` | `slam_out/scan_cleaner.pt` |
-| Person detector (DR-SPAAM) | leg-shaped objects in the cleaned scan | `models/lidar_person_detector.py` | `slam_out/lidar_person.pt` |
+| Person detector (DR-SPAAM), smoke-trained | leg-shaped objects in the cleaned scan | `models/lidar_person_detector.py`, `models/detector_smoke.py` | `slam_out/det_smoke/lidar_person.pt` |
 | Wi-Fi network v4 | P(someone moving near the Tx-robot link) while the robot stands still | `models/csi_presence_free.py` | `slam_out/csi_presence_free_v4.pt` |
 | Presence network | how many people, how many visible / hidden | `models/multi_person_nets.py` | `slam_out/presence_mp.pt` |
 | Localization network | heatmap with one peak per person, visibility, where each was one scan ago | `models/multi_person_nets.py` | `slam_out/localization_mp.pt` |
@@ -35,8 +39,18 @@ stress mix), F device near the link, T truth, M all models, H heading-up, +/- zo
 Run time: `slam/person_fusion_mp.py` (`MultiPersonFusion`). SLAM (`slam/scan_matching_slam.py`) is classical
 infrastructure fed with cleaned scans.
 
-**Trained models are not in git** (`slam_out/` and `*.pt` are ignored). Backups: `slam_out/best_2026-12-06/` and
-`D:\Capstone Project Datasets\kiroshi_backup\`.
+**Trained models are not in git** (`slam_out/` and `*.pt` are ignored). Backups: `slam_out/best_2026-12-06/`,
+`slam_out/best_2026-12-07/` and `D:\Capstone Project Datasets\kiroshi_backup\`.
+
+### On the real robot
+
+```powershell
+python slam/robot_live.py live --lidar COM3 --csi COM4 --tx 4.0 1.5 --view --record sessions/test1   # Tx: 4 m ahead, 1.5 m left of the start
+python slam/robot_live.py check sessions/test1                                                    # rates and formats
+python slam/robot_live.py replay sessions/test1                                                   # run a recording again
+```
+
+First-test plan (sensor checks, six test runs, fog-machine safety, fine-tuning on real data): `docs/REAL_HARDWARE_PLAN.md`.
 
 ### Train and test (from the project root; heavy steps take hours)
 
@@ -60,19 +74,26 @@ memory watchdog). **Memory:** this laptop has a small paging file; run at most o
 build worker, keep builds CPU-only next to training (`KIROSHI_BUILD_GPU=0`), and run
 `scripts/multi_person/memory_watchdog.ps1` during long jobs.
 
-### Unseen-room results (216 runs, 27 missions never used for training or choosing)
+### Unseen-room results (27 missions never used for training or choosing)
 
-| | Earlier system | New system |
-|---|---|---|
-| One person, clear: found / false alarms | 60% / 13% | 64% / 12% |
-| Light fog: false alarms | 31% | 9% |
-| Medium smoke: false alarms | 98% (smoke read as a person) | 14% |
-| 2-4 people: visible people found | 73% | 90% |
-| SLAM error in dense smoke | 4.83 m without the scan cleaner | 0.15 m |
+| | Earlier single-person system | Multi-person v1 (6 Dec) | v3 (7 Dec, installed) |
+|---|---|---|---|
+| All missions, clear: someone found / false alarms | - | 64% / 10% | 68% / 11% |
+| All missions, clear: head count exact | - | 54% | 59% |
+| One person, clear: found / false alarms | 60% / 13% | 64% / 12% | 72% / 15% |
+| Light fog: false alarms (one person) | 31% | 9% | 11% |
+| Medium smoke: false alarms (one person) | 98% (smoke read as a person) | 14% | 22% |
+| Medium smoke: visible people found | - | 71% | 80% |
+| 2-4 people: visible people found | 73% | 90% | 92% |
+| SLAM error in dense smoke | 4.83 m without the scan cleaner | 0.15 m | 0.15 m |
 
-Limits: hidden people are placed within 3 m only 27% of the time (the LiDAR cannot see them and Wi-Fi only senses
-while the robot stands still, mostly near the link); in medium smoke half of the reports are not real people (the
-detector fires on leftover smoke); exact counts of 2-4 people are right 14% of the time; everything is simulated.
+The smoke-trained detector alone, medium smoke: 55% of its detections are people (installed detector before: 7.5%).
+Active-sensing study (`models/active_sensing_study.py`): AI-chosen stops would raise Wi-Fi catches of hidden people
+from 54% to 60% (robot may move 3 m) or 66% (6 m).
+
+Limits: hidden people are placed within 3 m only about 24-32% of the time (the LiDAR cannot see them and Wi-Fi
+only senses while the robot stands still, mostly near the link); with one person, v3 raises false alarms in
+medium smoke to 22%; exact counts of 2-4 people are right 40% of the time in clear air; everything is simulated.
 
 ## Unseen-room pipeline (multi-link robot-aware detector, multi-link localizer, calibration)
 

@@ -30,6 +30,17 @@ EXTENT = 20.0
 SOURCE = "AI"
 
 
+def _resolve(path, ck):
+    """Checkpoint paths stored as "slam_out/..." (relative to the project) work from any working folder."""
+    p = Path(path)
+    if p.is_absolute() or p.exists():
+        return p
+    for base in (Path(ck).parent, Path(__file__).resolve().parents[1]):
+        if (base / p).exists():
+            return base / p
+    return p
+
+
 class MultiPersonFusion:
     def __init__(self, checkpoints, start_xy, tx_xy, csi_checkpoint=None):
         import torch
@@ -43,10 +54,11 @@ class MultiPersonFusion:
         self.torch = torch
         self.tx = np.asarray(tx_xy, float)[:2]
         self.cleaner = ScanCleaner(ck / "scan_cleaner.pt")
-        self.lidar_model = LidarPersonDetector(ck / "lidar_person.pt")
         f = torch.load(ck / "fusion_mp.pt", map_location="cpu", weights_only=True)
+        # the person detector these networks were trained with (recorded in the fusion checkpoint since 7 Dec)
+        self.lidar_model = LidarPersonDetector(_resolve(f.get("detector", ck / "lidar_person.pt"), ck))
         # the Wi-Fi network these networks were trained with (chosen on validation), unless told otherwise
-        self.csi_net = ReferenceFreeCSI(Path(csi_checkpoint or f.get("csi", ck / "csi_presence_free.pt")))
+        self.csi_net = ReferenceFreeCSI(_resolve(csi_checkpoint or f.get("csi", ck / "csi_presence_free.pt"), ck))
         self.presence = load_net("presence", ck / "presence_mp.pt")
         self.localization = load_net("localization", ck / "localization_mp.pt")
         self.fusion = FusionMP().eval()

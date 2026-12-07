@@ -38,7 +38,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from models.multi_frames import (CELL, GRID_CH, JOINT, MAXP, OLD_GRID, OLD_VEC, VEC_DIM, MPFrames, names_of,
+from models.multi_frames import (CACHE, CELL, DETECTOR, GRID_CH, JOINT, MAXP, OLD_GRID, OLD_VEC, VEC_DIM, MPFrames, names_of,
                                  sample_batch, wifi_vectors)
 
 CK = Path("slam_out")
@@ -197,8 +197,9 @@ def fusion_features(pres_logits, pk, vec):
 
 # --------------------------------------------------------------------------- data
 def load_set(role, conditions=None, csi_ck=None, devices=0.0, wifi_stress=False,
-             raw=False, tag=None, cache=Path("D:/kiroshi_cache/mp")):
+             raw=False, tag=None, cache=None):
     """All built missions of a set; ``conditions`` = which LiDAR builds (default: every build there is)."""
+    cache = Path(cache or CACHE)
     from simulation.lidar_conditions import TEST_CONDITIONS
     tags = {"t0", "t1", "harsh0", *TEST_CONDITIONS}         # exact build tags ("area1_mission" must not pick up
     out = []                                          # the files of "area1_mission_s2")
@@ -448,7 +449,8 @@ def train_fusion(args):
     net.load_state_dict(best[1])
     bias = choose_bias(net, va, device, args.max_false)
     from models.multi_frames import mp_csi
-    torch.save(dict(kind="fusion_mp_v1", weights=net.cpu().state_dict(), nobody_bias=bias, step=best[2], csi=mp_csi()),
+    torch.save(dict(kind="fusion_mp_v1", weights=net.cpu().state_dict(), nobody_bias=bias, step=best[2], csi=mp_csi(),
+                    detector=DETECTOR),
                out)
     print(f"saved {out} (step {best[2]}), nobody bias {bias:+.2f} ({time.time() - t0:.0f} s)", flush=True)
 
