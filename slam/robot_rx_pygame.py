@@ -28,6 +28,7 @@ than real time, so the simulated clock runs slower while the robot senses.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -107,10 +108,10 @@ class Window:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
-        # CSI sensing zone while still: the Tx -> Rx ellipse where a moving person is caught best.
+        # CSI sensing zone while still: soft rings that fade with the measured Wi-Fi catch rate (drawing only).
         cv = S.csi_view()
         if cv["state"] == "streaming" and S.fusion.csi is not None:
-            self.ellipse(rel, S.tx[:2], S.fusion.csi["rx"], 0.5, (176, 50, 159))
+            self.wifi_rings(rel, S.tx[:2], S.fusion.csi["rx"])
         tr = np.asarray(S.slam.trajectory[-800:], float)
         if len(tr) > 1:
             pg.draw.lines(self.screen, (120, 120, 120), False, self.px(rel(S.slam_to_map(tr))), 1)
@@ -150,7 +151,7 @@ class Window:
             pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 2)
             pg.draw.circle(self.screen, col, ep, 13, 3)
             unc = "" if q["status"] == "LoS" or o.get("spread") is None else f" +-{o['spread']:.1f}"
-            tag = f"#{q['id']} " if S.multi else ""
+            tag = "Human " if S.multi else ""
             self.screen.blit(self.big.render(f"{tag}{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
                                              (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
         f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
@@ -159,17 +160,56 @@ class Window:
         self.panel()
         pg.display.flip()
 
-    def ellipse(self, rel, a, b, excess, col):
-        """Outline of the points whose Tx -> point -> Rx path is ``excess`` m longer than the link."""
+    @staticmethod
+    def ellipse_pts(a, b, excess):
+        """Points whose Tx -> point -> Rx path is ``excess`` m longer than the link (map coordinates)."""
         a, b = np.asarray(a, float), np.asarray(b, float)
         half = np.linalg.norm(b - a) / 2
         major = half + excess / 2
         minor = np.sqrt(max(major ** 2 - half ** 2, 1e-6))
         ang = np.arctan2(*(b - a)[::-1])
         t = np.linspace(0, 2 * np.pi, 72)
-        pts = np.column_stack([major * np.cos(t), minor * np.sin(t)]) @ np.array(
+        return np.column_stack([major * np.cos(t), minor * np.sin(t)]) @ np.array(
             [[np.cos(ang), np.sin(ang)], [-np.sin(ang), np.cos(ang)]]) + (a + b) / 2
-        self.pg.draw.lines(self.screen, col, True, self.px(rel(pts)), 1)
+
+    def ellipse(self, rel, a, b, excess, col):
+        self.pg.draw.lines(self.screen, col, True, self.px(rel(self.ellipse_pts(a, b, excess))), 1)
+
+    # Measured Wi-Fi catch rate by detour (models/active_sensing_study.py on 6,922 validation windows):
+    # how often the Wi-Fi network says "someone" when a person is that far off the link. Drawing only.
+    RING_EDGES = (0.5, 3.0, 5.0)
+
+    def ring_rates(self):
+        if getattr(self, "_ring_rates", None) is None:
+            try:
+                c = json.loads(Path("slam_out/active_sensing_study.json").read_text())["curve"]
+                e, r = np.asarray(c["edges"]), np.asarray(c["rate"])
+            except (OSError, KeyError, ValueError):
+                e = np.array([0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 1e9])
+                r = np.array([0.81, 0.72, 0.63, 0.64, 0.66, 0.59, 0.48, 0.30])
+            lo, out = 0.0, []
+            for hi in self.RING_EDGES:                       # mean rate of the bins inside each band
+                out.append(float(r[(e[:-1] >= lo) & (e[:-1] < hi)].mean()))
+                lo = hi
+            self._ring_rates = out
+        return self._ring_rates
+
+    def wifi_rings(self, rel, a, b):
+        """Wi-Fi sensing zone as nested soft rings: darker where the network catches people more often."""
+        col = (176, 50, 159)
+        rates = self.ring_rates()
+        shade = self.pg.Surface((MAP, MAP), self.pg.SRCALPHA)
+        rings = []
+        for excess, rate in sorted(zip(self.RING_EDGES, rates), reverse=True):    # outermost first
+            pts = self.px(rel(self.ellipse_pts(a, b, excess)))
+            self.pg.draw.polygon(shade, (*col, int(110 * rate ** 2)), pts)
+            self.pg.draw.lines(shade, (*col, int(60 + 120 * rate)), True, pts, 1)
+            rings.append((pts, rate))
+        self.screen.blit(shade, (0, 0))
+        for pts, rate in rings:                            # label each band at its top point
+            x, y = min(pts, key=lambda p: p[1])
+            if 0 <= x < MAP - 40 and 12 <= y < MAP:
+                self.screen.blit(self.small.render(f"{rate:.0%}", True, col), (x - 12, y - 14))
 
     def dashed(self, a, b, col):
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -213,7 +253,7 @@ class Window:
                 v = sum(q["status"] == "LoS" for q in ppl)
                 y = self.text(f"{len(ppl)} {'person' if len(ppl) == 1 else 'people'}: {v} visible, {len(ppl) - v} hidden",
                               self.huge, GREEN if v == len(ppl) else RED, x, y)
-                y = self.text("   ".join(f"#{q['id']} {'visible' if q['status'] == 'LoS' else 'hidden'} {q['dist']:.1f} m"
+                y = self.text("   ".join(f"human {'visible' if q['status'] == 'LoS' else 'hidden'} {q['dist']:.1f} m"
                                          for q in ppl[:4]), self.small, (60, 60, 60), x, y)
             if self.show_truth:
                 tp = o.get("people_truth", [])
@@ -259,7 +299,8 @@ class Window:
         for line in ("W/S drive  A/D turn  0-4 people  R come/go  P all away  C LiDAR",
                      "F device  G look  T truth  M models  H heading-up  +/- zoom  Esc",
                      "map: orange area = where the AI thinks the person is;",
-                     "     purple ellipse = zone the Wi-Fi link can sense;",
+                     "     purple rings = how often Wi-Fi catches a person (fades",
+                     "     with distance from the Tx-robot line; nothing hard-coded);",
                      "     orange x = LiDAR's most person-like shape (tick = its",
                      "     'yes, a person' level; often furniture below it)"):
             y = self.text(line, self.small, (90, 90, 90), x, y)

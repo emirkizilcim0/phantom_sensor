@@ -23,6 +23,14 @@ SYSTEMS = {
                                         presence="slam_out/mp_v3/presence_mp.pt",
                                         localization="slam_out/mp_v3/localization_mp.pt",
                                         fusion="slam_out/mp_v3/fusion_mp.pt"),
+    "v3.1 (fusion on all 95 missions, picked as deployed)": dict(
+        cache="D:/kiroshi_cache/mp_det2", detector="slam_out/det_smoke/lidar_person.pt",
+        presence="slam_out/mp_v3/presence_mp.pt", localization="slam_out/mp_v3/localization_mp.pt",
+        fusion="slam_out/mp_v31/fusion_mp.pt"),
+    "v3.2 (as v3.1, 400-scan training sequences)": dict(
+        cache="D:/kiroshi_cache/mp_det2", detector="slam_out/det_smoke/lidar_person.pt",
+        presence="slam_out/mp_v3/presence_mp.pt", localization="slam_out/mp_v3/localization_mp.pt",
+        fusion="slam_out/mp_v32/fusion_mp.pt"),
 }
 
 
@@ -32,7 +40,7 @@ def one(cfg):
     from models.multi_person_nets import FusionMP, fusion_sequences, fusion_validate, load_net, load_set
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     f = torch.load(cfg["fusion"], map_location="cpu", weights_only=True)
-    net = FusionMP()
+    net = FusionMP(int(f.get("hidden", 48)))
     net.load_state_dict(f["weights"])
     net = net.to(device).eval()
     va = fusion_sequences(load_set("validation", devices=0.35), load_net("presence", cfg["presence"]).to(device),
@@ -47,13 +55,16 @@ def main():
         print(json.dumps(one(json.loads(sys.argv[2]))))
         return
     res = {}
+    only = os.environ.get("COMPARE_SYSTEMS")          # e.g. "v3,v3.1": names starting with these
     for name, cfg in SYSTEMS.items():
+        if only and not any(name.startswith(o + " ") for o in only.split(",")):
+            continue
         env = dict(os.environ, KIROSHI_MP_CACHE=cfg["cache"], KIROSHI_DETECTOR=cfg["detector"])
         p = subprocess.run([sys.executable, "-m", "models.compare_validation", "--one", json.dumps(cfg)], env=env,
                            capture_output=True, text=True)
         res[name] = json.loads(p.stdout.strip().splitlines()[-1])
         print(name, json.dumps(res[name]), flush=True)
-    Path("slam_out/mp_v3/validation_deployed.json").write_text(json.dumps(res, indent=1) + "\n")
+    Path(os.environ.get("COMPARE_VAL_OUT", "slam_out/mp_v3/validation_deployed.json")).write_text(json.dumps(res, indent=1) + "\n")
 
 
 if __name__ == "__main__":

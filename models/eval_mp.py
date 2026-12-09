@@ -198,7 +198,7 @@ def run(args):
     t0 = time.time()
     cfg = json.loads(Path("slam_out/post_filter.json").read_text())
     fck = torch.load(getattr(args, "fusion_ck", None) or FUSION_CK, map_location="cpu", weights_only=True)
-    fusion = FusionMP()
+    fusion = FusionMP(int(fck.get("hidden", 48)))
     fusion.load_state_dict(fck["weights"])
     nets = (load_net("presence", getattr(args, "presence_ck", None)).to(device),
             load_net("localization", getattr(args, "localization_ck", None)).to(device), fusion.to(device).eval(),

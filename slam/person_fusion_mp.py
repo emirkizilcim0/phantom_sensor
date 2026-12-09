@@ -61,7 +61,7 @@ class MultiPersonFusion:
         self.csi_net = ReferenceFreeCSI(_resolve(csi_checkpoint or f.get("csi", ck / "csi_presence_free.pt"), ck))
         self.presence = load_net("presence", ck / "presence_mp.pt")
         self.localization = load_net("localization", ck / "localization_mp.pt")
-        self.fusion = FusionMP().eval()
+        self.fusion = FusionMP(int(f.get("hidden", 48))).eval()
         self.fusion.load_state_dict(f["weights"])
         self.nobody_bias = float(f["nobody_bias"])
         self.threshold = 0.5                       # P(someone) shown against 0.5 (the fusion's own decision)

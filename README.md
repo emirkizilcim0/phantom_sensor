@@ -22,7 +22,8 @@ stress mix), F device near the link, T truth, M all models, H heading-up, +/- zo
 
 ### The models (7 small networks, 0.63 M parameters; 65 ms per scan on CPU with SLAM included; a scan arrives every 182 ms)
 
-Installed version: **v3** (7 Dec 2026, smoke-trained detector; details in `slam_out/installed_system.json`). Its LiDAR builds
+Installed version: **v4** (7 Dec 2026 evening: v3's smoke-trained detector plus a better-trained fusion network;
+details, costs and the one-line way back to v3 in `slam_out/installed_system.json`). Its LiDAR builds
 live in `D:/kiroshi_cache/mp_det2` (the defaults of `models/multi_frames.py`); the 6 Dec version (v1) and its builds
 (`D:/kiroshi_cache/mp`) are kept in `slam_out/best_2026-12-06/multi_v1`.
 
@@ -33,7 +34,7 @@ live in `D:/kiroshi_cache/mp_det2` (the defaults of `models/multi_frames.py`); t
 | Wi-Fi network v4 | P(someone moving near the Tx-robot link) while the robot stands still | `models/csi_presence_free.py` | `slam_out/csi_presence_free_v4.pt` |
 | Presence network | how many people, how many visible / hidden | `models/multi_person_nets.py` | `slam_out/presence_mp.pt` |
 | Localization network | heatmap with one peak per person, visibility, where each was one scan ago | `models/multi_person_nets.py` | `slam_out/localization_mp.pt` |
-| Fusion network | final head count from both networks + Wi-Fi + scan quality | `models/multi_person_nets.py` | `slam_out/fusion_mp.pt` |
+| Fusion network | final head count from both networks + Wi-Fi + scan quality | `models/multi_person_nets.py`, `models/fusion_sweep.py` | `slam_out/fusion_mp.pt` |
 | ID linker | same person as a moment ago or not (keeps ID numbers) | `models/id_link.py` | `slam_out/id_link_installed.pt` |
 
 Run time: `slam/person_fusion_mp.py` (`MultiPersonFusion`). SLAM (`slam/scan_matching_slam.py`) is classical
@@ -63,7 +64,8 @@ python -m models.csi_presence_free train --checkpoint slam_out/csi_presence_free
 python -m models.eval_wifi --choose                                                           #  KIROSHI_CSI_HALOC=1, KIROSHI_BAD_WIFI=0.3)
 python -m models.multi_person_nets train-presence --steps 3000
 python -m models.multi_person_nets train-localization --steps 4000 --lr 6e-4
-python -m models.multi_person_nets train-fusion --steps 2000
+python -m models.multi_person_nets train-fusion --steps 3000 --fusion-missions 95 --fusion-length 400 --select deployed --feature-cache D:/kiroshi_cache/fusion_feats_v3.pkl
+python -m models.fusion_sweep                                                                 # 24 fusion variants in ~12 min on saved features
 python -m models.id_link data; python -m models.id_link train; python -m models.id_link evaluate
 python -m models.eval_mp run; python -m models.eval_mp report                                 # unseen-room test -> slam_out/eval_mp.md
 python -m models.eval_wifi                                                                    # Wi-Fi alone on unseen data
@@ -76,16 +78,26 @@ build worker, keep builds CPU-only next to training (`KIROSHI_BUILD_GPU=0`), and
 
 ### Unseen-room results (27 missions never used for training or choosing)
 
-| | Earlier single-person system | Multi-person v1 (6 Dec) | v3 (7 Dec, installed) |
-|---|---|---|---|
-| All missions, clear: someone found / false alarms | - | 64% / 10% | 68% / 11% |
-| All missions, clear: head count exact | - | 54% | 59% |
-| One person, clear: found / false alarms | 60% / 13% | 64% / 12% | 72% / 15% |
-| Light fog: false alarms (one person) | 31% | 9% | 11% |
-| Medium smoke: false alarms (one person) | 98% (smoke read as a person) | 14% | 22% |
-| Medium smoke: visible people found | - | 71% | 80% |
-| 2-4 people: visible people found | 73% | 90% | 92% |
-| SLAM error in dense smoke | 4.83 m without the scan cleaner | 0.15 m | 0.15 m |
+| | Earlier single-person system | Multi-person v1 (6 Dec) | v3 (7 Dec) | v4 (7 Dec evening, installed) |
+|---|---|---|---|---|
+| All missions, clear: someone found / false alarms | - | 64% / 10% | 68% / 11% | 73% / 13% |
+| All missions, clear: head count exact | - | 54% | 59% | 60% |
+| All missions, clear: hidden people placed within 3 m | - | 21% | 24% | 28% |
+| One person, clear: found / false alarms | 60% / 13% | 64% / 12% | 72% / 15% | 72% / 15% |
+| Light fog: false alarms (one person) | 31% | 9% | 11% | 13% |
+| Medium smoke: false alarms (one person) | 98% (smoke read as a person) | 14% | 22% | 16% |
+| Medium smoke: visible people found | - | 71% | 80% | 81% |
+| Dense smoke: someone found / false alarms (all missions) | - | 43% / 7% | 49% / 9% | 61% / 21% |
+| 2-4 people: visible people found | 73% | 90% | 92% | 92% |
+| SLAM error in dense smoke | 4.83 m without the scan cleaner | 0.15 m | 0.15 m | 0.15 m |
+
+v4 was installed by a rule written before its unseen test (`slam_out/mp_v4/gate_rule.txt`, result
+`slam_out/mp_v4/gate.txt`, run by run comparison `slam_out/mp_v4/compare.log`): it finds and counts more people in
+5 of 6 conditions, at the price of more false alarms in 5 of 6 (precision 1-5 points lower).
+A stricter setting of the same network ("cautious", `slam_out/mp_v5/fusion_mp.pt`, chosen so validation false
+alarms stay <= 10% in every weather) halves false alarms on unseen rooms (mean 15% -> 9%, dense smoke 21% -> 11%) but
+finds and counts only as many people as v3; it was not installed (`slam_out/mp_v5/gate.txt`). To use it:
+`Copy-Item slam_out/mp_v5/fusion_mp.pt slam_out/fusion_mp.pt` (back: `slam_out/best_2026-12-07/v4/fusion_mp.pt`).
 
 The smoke-trained detector alone, medium smoke: 55% of its detections are people (installed detector before: 7.5%).
 Active-sensing study (`models/active_sensing_study.py`): AI-chosen stops would raise Wi-Fi catches of hidden people
@@ -93,7 +105,8 @@ from 54% to 60% (robot may move 3 m) or 66% (6 m).
 
 Limits: hidden people are placed within 3 m only about 24-32% of the time (the LiDAR cannot see them and Wi-Fi
 only senses while the robot stands still, mostly near the link); with one person, v3 raises false alarms in
-medium smoke to 22%; exact counts of 2-4 people are right 40% of the time in clear air; everything is simulated.
+medium smoke to 22% (v4: 16%); v4 raises false alarms in dense smoke to 21%; exact counts of 2-4 people are right
+40-42% of the time in clear air; everything is simulated.
 
 ## Unseen-room pipeline (multi-link robot-aware detector, multi-link localizer, calibration)
 

@@ -197,11 +197,11 @@ def fusion_features(pres_logits, pk, vec):
 
 # --------------------------------------------------------------------------- data
 def load_set(role, conditions=None, csi_ck=None, devices=0.0, wifi_stress=False,
-             raw=False, tag=None, cache=None):
+             raw=False, tag=None, cache=None, extra_tags=()):
     """All built missions of a set; ``conditions`` = which LiDAR builds (default: every build there is)."""
     cache = Path(cache or CACHE)
     from simulation.lidar_conditions import TEST_CONDITIONS
-    tags = {"t0", "t1", "harsh0", *TEST_CONDITIONS}         # exact build tags ("area1_mission" must not pick up
+    tags = {"t0", "t1", "harsh0", *TEST_CONDITIONS, *extra_tags}   # exact build tags ("area1_mission" must not pick up
     out = []                                          # the files of "area1_mission_s2")
     for n in names_of(role):
         files = sorted(cache.glob(f"lidar_{n}_*.npz"))
@@ -411,21 +411,33 @@ def fusion_sequences(missions, pres, loc, device):
 def train_fusion(args):
     """The fusion network learns from the frozen networks' outputs on the training builds (with sensor noise
     off: the networks see the builds as at run time) and is checked on validation."""
-    torch.manual_seed(9)
-    rng = np.random.default_rng(9)
+    seed = getattr(args, "fusion_seed", 9)
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.time()
     pres = load_net("presence", getattr(args, "presence_ck", None)).to(device)
     loc = load_net("localization", getattr(args, "localization_ck", None)).to(device)
     out = Path(getattr(args, "fusion_out", None) or FUSION_CK)
-    builds = load_set("train", devices=0.35)
-    pick = np.random.default_rng(4).permutation(len(builds))[:args.fusion_missions]
-    tr = fusion_sequences([builds[i] for i in sorted(pick)], pres, loc, device)
-    va = fusion_sequences(load_set("validation", devices=0.35), pres, loc, device)
+    fc = getattr(args, "feature_cache", None)       # the frozen networks' outputs, saved once for many fusion runs
+    if fc and Path(fc).is_file():
+        import pickle
+        tr, va = pickle.loads(Path(fc).read_bytes())       # saved with every training mission, in order
+        pick = np.random.default_rng(4).permutation(len(tr))[:args.fusion_missions]   # the same pick as without it
+        tr = [tr[i] for i in sorted(pick)]
+    else:
+        builds = load_set("train", devices=0.35)
+        pick = np.random.default_rng(4).permutation(len(builds))[:args.fusion_missions]
+        tr = fusion_sequences([builds[i] for i in sorted(pick)], pres, loc, device)
+        va = fusion_sequences(load_set("validation", devices=0.35), pres, loc, device)
+        if fc:
+            import pickle
+            Path(fc).parent.mkdir(parents=True, exist_ok=True)
+            Path(fc).write_bytes(pickle.dumps((tr, va)))
     print(f"fusion data: {len(tr)} training, {len(va)} validation sequences ({time.time() - t0:.0f} s)", flush=True)
-    net = FusionMP().to(device)
+    net = FusionMP(getattr(args, "fusion_hidden", 48)).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
-    L = 200
+    L = getattr(args, "fusion_length", 200)          # scans per training sequence (memory span seen in training)
     best = None
     for step in range(args.steps):
         xs, ys = [], []
@@ -442,14 +454,18 @@ def train_fusion(args):
         loss.backward()
         opt.step()
         if step % 200 == 0 or step == args.steps - 1:
-            q = fusion_validate(net, va, device)
+            if getattr(args, "select", "raw") == "deployed":     # pick the checkpoint as it will be used
+                q, b = deployed_validate(net, va, device, args.max_false)
+                q = dict(q, bias=b)
+            else:
+                q = fusion_validate(net, va, device)
             if best is None or q["score"] > best[0]:
                 best = (q["score"], {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}, step)
             print(f"  step {step:5d} loss {loss.item():.4f} validation {json.dumps({k: round(float(v), 4) for k, v in q.items()})}", flush=True)
     net.load_state_dict(best[1])
     bias = choose_bias(net, va, device, args.max_false)
     from models.multi_frames import mp_csi
-    torch.save(dict(kind="fusion_mp_v1", weights=net.cpu().state_dict(), nobody_bias=bias, step=best[2], csi=mp_csi(),
+    torch.save(dict(kind="fusion_mp_v1", weights=net.cpu().state_dict(), nobody_bias=bias, step=best[2], csi=mp_csi(), hidden=net.gru.hidden_size,
                     detector=DETECTOR),
                out)
     print(f"saved {out} (step {best[2]}), nobody bias {bias:+.2f} ({time.time() - t0:.0f} s)", flush=True)
@@ -463,9 +479,9 @@ def fusion_logits(net, seqs, device):
     return out
 
 
-def fusion_validate(net, va, device, bias=0.0):
+def fusion_validate(net, va, device, bias=0.0, lgs=None):
     found, false, ns, nn_, cnt_ok = 0, 0, 0, 0, 0
-    for lg, (x, y, _) in zip(fusion_logits(net, va, device), va):
+    for lg, (x, y, _) in zip(lgs if lgs is not None else fusion_logits(net, va, device), va):
         lg = lg.clone()
         lg[:, 0] += bias
         pred = lg.argmax(-1).numpy()[BURN:]
@@ -478,12 +494,20 @@ def fusion_validate(net, va, device, bias=0.0):
     return dict(score=0.5 * (f + 1 - fa) + 0.5 * ca, found=f, false=fa, count_when_present=ca)
 
 
-def choose_bias(net, va, device, max_false):
+def choose_bias(net, va, device, max_false, lgs=None):
     """Operating point: the smallest extra weight on "nobody" that keeps validation false alarms <= max_false."""
+    lgs = lgs if lgs is not None else fusion_logits(net, va, device)
     for bias in np.round(np.arange(-1.0, 4.01, 0.1), 2):
-        if fusion_validate(net, va, device, bias)["false"] <= max_false:
+        if fusion_validate(net, va, device, bias, lgs)["false"] <= max_false:
             return float(bias)
     return 4.0
+
+
+def deployed_validate(net, va, device, max_false):
+    """Validation at the operating point the robot would use (the bias chosen for this very network)."""
+    lgs = fusion_logits(net, va, device)
+    bias = choose_bias(net, va, device, max_false, lgs)
+    return fusion_validate(net, va, device, bias, lgs), bias
 
 
 if __name__ == "__main__":
@@ -500,6 +524,14 @@ if __name__ == "__main__":
     ap.add_argument("--val-missions", type=int, default=8)
     ap.add_argument("--max-false", type=float, default=0.10)
     ap.add_argument("--fusion-missions", type=int, default=50)
+    ap.add_argument("--fusion-length", type=int, default=200, help="fusion: scans per training sequence")
+    ap.add_argument("--feature-cache", help="fusion: file with the presence / localization outputs (made if missing; "
+                                            "only valid for the same presence, localization and build folder)")
+    ap.add_argument("--fusion-seed", type=int, default=9, help="fusion: training seed")
+    ap.add_argument("--fusion-hidden", type=int, default=48, help="fusion: GRU width")
+    ap.add_argument("--select", choices=("raw", "deployed"), default="raw",
+                    help="fusion: keep the checkpoint with the best validation score at bias 0 (raw) or at its own "
+                         "chosen nobody bias (deployed, as the robot uses it)")
     ap.add_argument("--resume", help="presence / localization: fine-tune from this multi-person checkpoint")
     ap.add_argument("--presence-ck", help="fusion: presence network to read (default slam_out/presence_mp.pt)")
     ap.add_argument("--localization-ck", help="fusion: localization network to read (default slam_out/localization_mp.pt)")

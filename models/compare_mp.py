@@ -28,7 +28,9 @@ def summed(runs, keys, system):
 
 
 def main():
-    v1 = json.loads(Path("slam_out/eval_mp.json").read_text())["runs"]
+    v1 = {}                                   # baseline: COMPARE_BASE (comma-separated), default the v1 runs
+    for f in os.environ.get("COMPARE_BASE", "slam_out/eval_mp.json").split(","):
+        v1.update(json.loads(Path(f).read_text())["runs"])
     v2 = {}
     for f in sys.argv[1:]:
         v2.update(json.loads(Path(f).read_text())["runs"])

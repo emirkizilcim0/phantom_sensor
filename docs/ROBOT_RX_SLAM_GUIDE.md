@@ -375,7 +375,8 @@ A pygame game loop. Sionna runs in a separate worker process, so ray tracing nev
 On the map:
 
 * blue dots: the LiDAR scan;
-* purple: the Tx, the link, and while sensing the 0.5 m link ellipse (drawn for orientation only);
+* purple: the Tx, the link, and while sensing three soft rings (0.5 / 3 / 5 m detour) labelled with the measured
+  Wi-Fi catch rate inside each (from `slam_out/active_sensing_study.json`; drawn for orientation only, no model uses them);
 * green circle: LoS;
 * red circle + orange: NLoS and the localization network's heatmap;
 * light green dot: the true person (T).

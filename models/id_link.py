@@ -174,7 +174,7 @@ def mission_pairs(rep, lab):
 def _nets(device):
     from models.multi_person_nets import FUSION_CK, FusionMP, load_net
     f = torch.load(FUSION_CK, map_location="cpu", weights_only=True)
-    fu = FusionMP()
+    fu = FusionMP(int(f.get("hidden", 48)))
     fu.load_state_dict(f["weights"])
     return (load_net("presence").to(device), load_net("localization").to(device), fu.to(device).eval(),
             float(f["nobody_bias"]))

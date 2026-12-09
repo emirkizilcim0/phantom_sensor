@@ -509,12 +509,17 @@ def main():
     ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--raw", action="store_true", help="test sets: also builds without the scan cleaner")
     ap.add_argument("--train-tag", default="t0", help="train set: t0 = 40%% clear + random harsh; t1, t2 ... = always harsh")
+    ap.add_argument("--val-conditions", help="validation set: build these test conditions instead (comma-separated), "
+                                             "tagged v_<condition> so the clear / harsh0 validation stays as it was")
     args = ap.parse_args()
     names = [n for n in names_of(args.set) if (DATA / f"{n}.npz").is_file()]
     jobs = []
     if args.set == "train":                                          # one build per mission
         k = int(args.train_tag[1:])
         jobs = [(n, args.train_tag, train_condition(n, k, clear_share=0.4 if k == 0 else 0.0), True) for n in names]
+    elif args.set == "validation" and args.val_conditions:      # 7 Dec: weather-specific validation (v_<cond>)
+        for n in names:
+            jobs += [(n, f"v_{c}", lc.TEST_CONDITIONS[c], True) for c in args.val_conditions.split(",")]
     elif args.set == "validation":
         for n in names:
             jobs += [(n, "clear", {}, True), (n, "harsh0", train_condition(n, 0, clear_share=0.0), True)]

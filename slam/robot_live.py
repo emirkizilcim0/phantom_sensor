@@ -154,7 +154,7 @@ class Pipeline:
 def describe(rep):
     ppl = rep["people"]
     v = sum(p["status"] == "LoS" for p in ppl)
-    who = ", ".join(f"#{p['id']} {p['status']} {p['dist']:.1f} m" for p in ppl[:4])
+    who = ", ".join(f"human {p['status']} {p['dist']:.1f} m" for p in ppl[:4])
     wifi = "driving" if rep["moving"] else ("Wi-Fi " + ("warming up" if rep["wifi"] is None else f"P={rep['wifi']:.2f}"))
     return (f"t={rep['t']:7.1f}s robot ({rep['robot'][0]:5.1f},{rep['robot'][1]:5.1f}) {wifi:16s} "
             f"{len(ppl)} people ({v} visible, {len(ppl) - v} hidden) {who}  [cleaner removed {rep['scan_removed']:.0%}]")
@@ -434,7 +434,7 @@ class View:
             x, y = self.px(p["xy"], robot)[0]
             col = (30, 150, 70) if p["status"] == "LoS" else (210, 50, 40)
             pg.draw.circle(self.screen, col, (x, y), 9, 3)
-            self.screen.blit(self.font.render(f"#{p['id']} {p['status']}", True, col), (x + 10, y - 8))
+            self.screen.blit(self.font.render(f"Human {p['status']}", True, col), (x + 10, y - 8))
         self.screen.blit(self.font.render(describe(rep)[:95], True, (20, 20, 20)), (8, self.size + 8))
         self.screen.blit(self.font.render("blue = robot, purple = Wi-Fi transmitter, green = visible, red = hidden; Esc quits",
                                           True, (90, 90, 90)), (8, self.size + 32))
