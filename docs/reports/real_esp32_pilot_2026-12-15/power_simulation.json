@@ -1,0 +1,54 @@
+{
+ "note": "Monte-Carlo behaviour of the FROZEN decision rule (evaluate.decision) under the planned design, before real data.\n\nDesign per room: 8 positions x 12 occupied trials (2 activities x 2 routes x 3 blocks); positions are the resampling units\ninside a room (packets, windows, retries are never units); 2 rooms; 4 swap pairs per room (12 matched swaps per position\n-> 96 swapped trials per room, resampled by pair).\nGenerative assumptions (stated, not measured): baseline per-trial 2D error = |N(mu_p, sigma_t)| with position means\nmu_p ~ N(2.5, 0.7) m; the CSI model's error = baseline - effect + N(0, sigma_m) per trial (clipped at 0.05 m);\nswap: P(move toward donor) = 0.5 (no signal) or 0.5 + 0.25 * min(effect / 0.6, 1); mean shift = effect (m).\n    python scripts/real_esp32_v2/pilot.py power [--sims 400]",
+ "sims": 300,
+ "results": {
+  "sigma_trial=0.6,sigma_model=0.4,effect=0.0": {
+   "P_positive": 0.0,
+   "P_no_measurable_gain": 0.87,
+   "P_inconclusive": 0.13,
+   "median_CI_halfwidth_m": 0.18851802069322574
+  },
+  "sigma_trial=0.6,sigma_model=0.4,effect=0.3": {
+   "P_positive": 0.12,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.88,
+   "median_CI_halfwidth_m": 0.19189614005089484
+  },
+  "sigma_trial=0.6,sigma_model=0.4,effect=0.6": {
+   "P_positive": 0.9933333333333333,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.006666666666666667,
+   "median_CI_halfwidth_m": 0.18787133915210658
+  },
+  "sigma_trial=0.6,sigma_model=0.4,effect=1.0": {
+   "P_positive": 0.9966666666666667,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.0033333333333333335,
+   "median_CI_halfwidth_m": 0.18931998770552858
+  },
+  "sigma_trial=1.0,sigma_model=0.8,effect=0.0": {
+   "P_positive": 0.0,
+   "P_no_measurable_gain": 0.23333333333333334,
+   "P_inconclusive": 0.7666666666666667,
+   "median_CI_halfwidth_m": 0.2977415405897219
+  },
+  "sigma_trial=1.0,sigma_model=0.8,effect=0.3": {
+   "P_positive": 0.1,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.9,
+   "median_CI_halfwidth_m": 0.29480643765540737
+  },
+  "sigma_trial=1.0,sigma_model=0.8,effect=0.6": {
+   "P_positive": 0.9266666666666666,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.07333333333333333,
+   "median_CI_halfwidth_m": 0.29597611881328434
+  },
+  "sigma_trial=1.0,sigma_model=0.8,effect=1.0": {
+   "P_positive": 0.9966666666666667,
+   "P_no_measurable_gain": 0.0,
+   "P_inconclusive": 0.0033333333333333335,
+   "median_CI_halfwidth_m": 0.292762730432455
+  }
+ }
+}

@@ -1,0 +1,11 @@
+Multi-stop PRESENCE (13 Dec 2026, 14:5x) - rule written BEFORE looking at the test rooms for presence.
+Observed on development rooms only (user's check, reproduced): hidden person vs empty, frozen v4 Wi-Fi P(person) averaged
+over 30 s: three stops (s1, c, s3) AUC 0.721 vs the same 30 s at c 0.627 (+0.094, room-bootstrap 95% CI +0.037..+0.160);
+one 10 s observation at c 0.665.
+Test: the 12 sealed spatial test rooms (Areas 3, 6; never used to tune anything about presence), all scenarios with a
+never-seen hidden person (matched + realistic) vs empty scenarios; same frozen network, same averaging, no fitting.
+PASS (multi-stop listening improves hidden-person presence at equal listening time) if:
+  (1) AUC(three stops) - AUC(same place 30 s) >= +0.03 AND its room-bootstrap 95% interval lies above 0;
+  (2) recall at a matched 5% false-alarm rate (threshold from that test set's empty scenarios, diagnostic) is not lower.
+FAIL if the interval's upper bound < 0.03; otherwise INCONCLUSIVE. (Statistics: 12 rooms, 48 empty scenarios.)
+This is evidence for WHERE to listen (presence), not for localization.

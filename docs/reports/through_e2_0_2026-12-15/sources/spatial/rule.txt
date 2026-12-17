@@ -1,0 +1,46 @@
+Controlled three-stop spatial feasibility (Task 1, 13 Dec 2026) - rule written BEFORE any scenario was rendered.
+
+Question: can ONE mobile Wi-Fi receiver extract useful spatial information about an unseen, roughly stationary
+person behind a wall by combining observations from different robot positions?
+
+Design (simulation/robot_testing/spatial_feasibility.py). Rooms are 7 m and 10 m windows of S3DIS buildings.
+Development rooms come from Areas 1, 2, 4, 5. The FINAL TEST rooms come from Areas 3 and 6 (other buildings); they
+are fixed in slam_out/spatial/plan.json before rendering and used exactly once.
+Per room: the robot starts at stop s1, drives along a straight line to c and then s3 (1-2 m apart, all reachable).
+Matched pair: the person at pL = c + a*u + b*n or at its mirror pR = c - a*u + b*n, where u is the robot's travel
+direction and n points through a wall. The person is wall-blocked from every point of the route, so the LiDAR never
+sees them. Everything else is identical within the pair (Tx, route, building).
+Two Tx configurations: Tx on the robot's side of the wall, or on the person's side.
+Three repetitions: independent breathing, micro-motion and noise, with a +-0.15 m position jitter.
+Two "realistic" random hidden positions per Tx. Two empty scenarios per Tx (false alarms only).
+Observations (10 s each, 100 Hz, no reference): s1, c, s3, then c twice more.
+D = 3 x c (30 s at the same place); E = s1, c, s3 (30 s at three places): equal total time.
+Label: is the person towards s3 (x > 0 in the route frame)? Matched scenarios are exactly balanced.
+
+Configurations:
+  A online map + known geometry (Tx position in the route frame, stop spacing, online LiDAR map quadrants)
+  B A + shuffled Wi-Fi
+  C A + Wi-Fi at c
+  D A + 3 Wi-Fi observations at c
+  E A + Wi-Fi at s1, c, s3
+  F A + TRUE detours from s1, c, s3 (diagnostic only)
+  G E without the online map (Wi-Fi + known Tx geometry)
+Classifiers: logistic regression, gradient boosting, random forest, small MLP. Features: handcrafted
+statistics (shape, variation, bands, correlations, differences between observations) or frozen v4 embeddings.
+The classifier and features for each configuration are chosen ONLY by leave-one-room-out balanced accuracy on the
+development rooms. Final numbers: trained on all development rooms, scored once on the final test rooms.
+Uncertainty: 95% bootstrap over test rooms.
+
+PASS (three-stop Wi-Fi carries useful spatial information) only if, on the FINAL TEST matched scenarios:
+  (1) E balanced accuracy >= 70%;
+  (2) E - A >= 10 points and E - B >= 10 points;
+  (3) E - D >= 5 points;
+  (4) E beats D in more than half of the test rooms;
+  (5) the room-bootstrap 95% interval of E's accuracy lies above 50%.
+FAIL if E's interval upper bound is < 70%, or the E - D interval upper bound is < 5 points.
+PARTIAL if (5) holds but some of (1)-(4) fail.
+INCONCLUSIVE otherwise, or if there are fewer than 6 test rooms. In that case more rooms are rendered before deciding.
+The realistic scenarios are reported with the same configurations (balanced accuracy), but the verdict uses the
+matched ones.
+Caveat: simulated Sionna CSI. The human is a box, breathing is modelled as 0.5-1.5 cm body motion, and the noise
+is Gaussian. A pass here is necessary, not sufficient, for the real robot.

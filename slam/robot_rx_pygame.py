@@ -8,6 +8,7 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --people 3                       # 3 people on the field (multi-person system)
     python slam/robot_rx_pygame.py --on-field 2 --come-and-go      # up to 4 people, 2 at start, they come and go
     python slam/robot_rx_pygame.py --system installed               # the earlier single-person system
+    python slam/robot_rx_pygame.py --classic                       # original multi-person tracker alone
 
 People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
 or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
@@ -16,12 +17,14 @@ Keys:  W/S or Up/Down drive   A/D or Left/Right turn   0-4 people on the field  
        P everyone leaves/returns   N one more person (1..K)
        C LiDAR condition (clear, fog, smoke, dense smoke, stress mix)   F Wi-Fi device   G look
        T truth on/off   M all models   H heading-up view   +/- zoom   Esc quit
+       L Transfer 05 Wi-Fi estimate on/off (only with --t5-locator; experimental)
 
 Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network finds person candidates in every scan;
 the reference-free Wi-Fi network gives P(person near the Tx -> robot link) every 0.25 s while the robot
 stands still (0.4 s after you release the keys); two recurrent networks decide: the presence network
-and the localization network (where, LoS / NLoS, and P(person) too). A person is reported when the
-mean of the two networks' P(person) reaches the threshold chosen on validation. The panel shows every
+and the localization network (where and LoS / NLoS). The learned fusion head counts tracks. For a
+never-seen walker the search assistant can flag activity independently and suggest three search regions.
+Stop for at least four seconds of simulated time. M displays the component outputs. The panel shows every
 model's output now, a 30 s plot of all of them against the truth, and the distance estimate vs truth. Ray tracing is slower
 than real time, so the simulated clock runs slower while the robot senses.
 """
@@ -59,7 +62,11 @@ class Window:
         self.small = pygame.font.SysFont("consolas", 13)
         self.big = pygame.font.SysFont("consolas", 18, bold=True)
         self.show_truth, self.heading_up, self.detail = True, False, False
+        self.show_t5 = True                                     # independent of the truth toggle
         self.huge = pygame.font.SysFont("consolas", 22, bold=True)
+        self.title = pygame.font.SysFont("segoeui", 30, bold=True)
+        self.subtitle = pygame.font.SysFont("segoeui", 19)
+        self.caption, self.frame_no = None, 0
         self.sim = Simulator(args, status=self.status)
 
     def status(self, message):
@@ -96,7 +103,8 @@ class Window:
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (x + 2, MAP - 16))
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
         # Where the person can be (the localization network's heatmap) while they are reported NLoS.
-        if any(q["status"] == "NLoS" for q in o.get("people", [])):
+        search = o.get("walk", {})
+        if not search.get("active") and any(q["status"] == "NLoS" for q in o.get("people", [])):
             b = o["belief"] / max(o["belief"].max(), 1e-12)
             cs = int(np.ceil(s * S.fusion.cell))
             shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
@@ -108,6 +116,31 @@ class Window:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
+        # Hidden person's most likely direction (12 Dec): 90 deg funnel from the localization network's heatmap over
+        # what the LiDAR cannot see now; shown only while the decision reports a hidden person.
+        fn = o.get("funnel")
+        if fn is not None:
+            half = np.deg2rad(fn.get("width_deg", 90.0) / 2)
+            ang = fn["direction"] + np.linspace(-half, half, 25)
+            near, far = fn.get("near", 0.3), min(fn.get("far", 6.0), 12.0)
+            ring = lambda r: robot + r * np.column_stack([np.cos(ang), np.sin(ang)])
+            band = np.vstack([ring(near), ring(far)[::-1]])
+            pts = self.px(rel(band))
+            fresh = fn.get("state", "fresh") == "fresh"
+            surf = pg.Surface((MAP, MAP), pg.SRCALPHA)
+            pg.draw.polygon(surf, (245, 158, 11, 70 if fresh else 30), pts)
+            if fresh:
+                pg.draw.lines(surf, (217, 119, 6, 220), True, pts, 2)
+            else:                                           # remembered from the last stop: dashed outline
+                for a_, b_ in zip(pts[:-1:2], pts[1::2]):
+                    pg.draw.line(surf, (217, 119, 6, 160), a_, b_, 2)
+            self.screen.blit(surf, (0, 0))
+            mid = self.px(rel(robot + (near + far) / 2 * np.array([np.cos(fn["direction"]), np.sin(fn["direction"])])))[0]
+            text = (f"search sector (±{fn.get('width_deg', 90) / 2:.0f}°, {near:.1f}-{far:.1f} m)" if fresh else
+                    f"remembered from the last stop ({fn.get('age', 0):.0f} s ago)")
+            self.screen.blit(self.small.render(text, True, (146, 64, 14), (255, 251, 235)), (mid[0] - 120, mid[1] - 8))
+        if self.show_t5 and o.get("t5") is not None:
+            self.draw_t5(rel, o["t5"])
         # CSI sensing zone while still: soft rings that fade with the measured Wi-Fi catch rate (drawing only).
         cv = S.csi_view()
         if cv["state"] == "streaming" and S.fusion.csi is not None:
@@ -146,6 +179,8 @@ class Window:
                 self.screen.blit(self.small.render(f"LiDAR best shape {o['lidar_score']:.0%}", True, self.C_LIDAR,
                                                    (255, 255, 255)), (cx + 10, cy + 6))
         for q in o.get("people", []):
+            if search.get("active"):
+                continue  # never draw a precise track over an uncertain search region
             ep = self.px(rel(q["xy"]))[0]
             col = GREEN if q["status"] == "LoS" else RED
             pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 2)
@@ -154,11 +189,69 @@ class Window:
             tag = "Human " if S.multi else ""
             self.screen.blit(self.big.render(f"{tag}{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
                                              (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
+        if search.get("active"):
+            self.draw_search(rel, search)
         f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
         pg.draw.line(self.screen, BLUE, (MAP / 2, MAP / 2), f, 4)
         pg.draw.circle(self.screen, BLUE, (MAP / 2, MAP / 2), 11)
         self.panel()
+        if self.caption is not None:                       # demo: what this moment shows
+            head, line = self.caption
+            band = pg.Surface((MAP, 78), pg.SRCALPHA)
+            band.fill((255, 255, 255, 228))
+            self.screen.blit(band, (0, 0))
+            pg.draw.line(self.screen, (31, 111, 139), (0, 78), (MAP, 78), 3)
+            self.screen.blit(self.title.render(head, True, (24, 32, 43)), (16, 6))
+            self.screen.blit(self.subtitle.render(line, True, (60, 70, 85)), (18, 46))
         pg.display.flip()
+        rec = getattr(self.args, "record", None)
+        if rec is not None:
+            self.frame_no += 1
+            if self.frame_no % 2 == 0:
+                Path(rec).mkdir(parents=True, exist_ok=True)
+                pg.image.save(self.screen, str(Path(rec) / f"frame_{self.frame_no // 2:05d}.png"))
+
+    def draw_search(self, rel, search):
+        """One possible target, three alternatives. Numbers give the order to search."""
+        pg = self.pg
+        layer = pg.Surface((MAP, MAP), pg.SRCALPHA)
+        centres = self.px(rel(search["regions"]))
+        for i in (2, 1, 0):
+            colour = (124, 58, 177) if i == 0 else (65, 75, 112)
+            xy = tuple(centres[i].astype(int))
+            radius = round(MAP / self.args.view)  # 2 m in map pixels
+            pg.draw.circle(layer, (*colour, 32 if i == 0 else 14), xy, radius)
+            pg.draw.circle(layer, (*colour, 220), xy, radius, 3 if i == 0 else 1)
+            pg.draw.circle(layer, (*colour, 255), xy, 12)
+            number = self.big.render(str(i + 1), True, (255, 255, 255))
+            layer.blit(number, number.get_rect(center=xy))
+        self.screen.blit(layer, (0, 0))
+        basis = "Wi-Fi ranked" if search["ranked"] else "tracker + scan" if self.sim.out["people"] else "scan ranked"
+        self.screen.blit(self.font.render(f"Search 1, 2, 3   |   2 m radius   |   {basis}", True,
+                                          (64, 38, 108), (250, 246, 255)), (12, MAP - 32))
+
+    def draw_t5(self, rel, t5):
+        """Transfer 05 temporal Wi-Fi estimate (experimental): three 2 m search circles shaded by the learned
+        probability, the first choice in bold, and the listen count / none-of-three probability / age."""
+        pg = self.pg
+        s = MAP / (2 * self.args.view)
+        if t5.get("state") != "estimate":
+            msg = f"T5 Wi-Fi: {t5.get('message', '')}" + (f"  listening {t5['listening']}/1000" if t5.get("listening") is not None else "")
+            self.screen.blit(self.small.render(msg, True, (55, 48, 163), (238, 242, 255)), (8, MAP - 40))
+            return
+        surf = pg.Surface((MAP, MAP), pg.SRCALPHA)
+        for xy, p in zip(t5["proposals"], t5["prob"]):
+            c = self.px(rel(xy))[0]
+            pg.draw.circle(surf, (79, 70, 229, int(25 + 120 * p)), c, int(2.0 * s))
+            pg.draw.circle(surf, (67, 56, 202, 200), c, int(2.0 * s), 1)
+        c = self.px(rel(t5["first"]))[0]
+        pg.draw.circle(surf, (49, 46, 129, 255), c, int(2.0 * s), 3)
+        pg.draw.circle(surf, (49, 46, 129, 255), c, 5)
+        self.screen.blit(surf, (0, 0))
+        stale = t5["age"] > 15
+        msg = (f"T5 Wi-Fi estimate ({t5['listens']} listen{'s' if t5['listens'] > 1 else ''}, p(first)={max(t5['prob']):.2f}, "
+               f"p(none of 3)={t5['p_none']:.2f}, {t5['age']:.0f} s old{' - person may have moved' if stale else ''}) EXPERIMENTAL")
+        self.screen.blit(self.small.render(msg, True, (49, 46, 129), (238, 242, 255)), (8, MAP - 40))
 
     @staticmethod
     def ellipse_pts(a, b, excess):
@@ -232,6 +325,8 @@ class Window:
         mode = ("driving - Wi-Fi off" if o["driving"] else
                 "standing still - Wi-Fi sensing" if c["state"] == "streaming" else "standing still")
         y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, (70, 70, 70), x, y)
+        if getattr(S, "listen_hint", False) and o["driving"] and S.keys:
+            y = self.text("Tip: stop ~6 s every few metres so the Wi-Fi can listen", self.small, (180, 83, 9), x, y)
         if S.device is not None:
             y = self.text(f"Device running near the link: {S.device['kind']} ({S.device['f0']:.1f} Hz)  - F to change",
                           self.small, (150, 80, 20), x, y)
@@ -240,14 +335,20 @@ class Window:
         if S.multi:
             cline += f"; cleaner removed {o.get('scan_removed', 0):.0%} of returns"
         y = self.text(cline, self.small, (90, 60, 140) if o["cond"] != "clear" else (90, 90, 90), x, y)
-        pline = (f"People on field: {S.on_field()} (set {S.active} of {S.K}, keys 0-{S.K})  "
-                 f"come and go: {'on' if S.come_and_go else 'off'} (R)" + ("  - all away (P)" if not S.present else ""))
+        pline = "Truth hidden   |   T to reveal   |   M for model detail"
+        if self.show_truth:
+            pline = (f"People on field: {S.on_field()} (set {S.active} of {S.K}, keys 0-{S.K})  "
+                     f"come and go: {'on' if S.come_and_go else 'off'} (R)" + ("  - all away (P)" if not S.present else ""))
         y = self.text(pline, self.small, (40, 110, 70), x, y)
         # ---------------------------------------------------------------- 1. the answer
         y = self.text("ANSWER", self.big, (20, 20, 20), x, y + 8)
         if S.multi:
             ppl = o.get("people", [])
-            if not ppl:
+            if o.get("walk", {}).get("active"):
+                msg = "Hidden track - search area" if ppl else "Activity - no confirmed track"
+                y = self.text(msg, self.huge, (100, 48, 148), x, y)
+                y = self.text("Broad search only. Circle centres may be obstructed.", self.small, GRAY, x, y)
+            elif not ppl:
                 y = self.text("No person", self.huge, GRAY, x, y)
             else:
                 v = sum(q["status"] == "LoS" for q in ppl)
@@ -284,8 +385,18 @@ class Window:
                  "Wi-Fi network" if c["state"] == "streaming" else "off while driving")]
         if self.detail:
             bars += [("Presence net: someone", o["p_presence_net"], None, self.C_PRES, "presence network"),
-                     ("Localization net: someone", o["p_localization_net"], None, self.C_LOC, "localization network")]
-        bars += [("DECISION: someone there", o["p_person"], th, self.C_VOTE,
+                     ("Localization peak strength", o["p_localization_net"], None, self.C_LOC, "localization network")]
+        walk = o.get("walk")
+        if walk:
+            if walk["blocked"]:
+                y = self.text("Interference suspected. Extra walking alert paused.", self.small, (155, 75, 14), x, y)
+            for key, label in (("wifi", "Walking / Wi-Fi only"), ("fusion", "Walking / fused evidence")):
+                chosen = walk["head"] == key
+                if chosen or self.detail:
+                    bars.append((label, walk[key], walk["threshold"] if chosen else None, (112, 55, 165), ""))
+        elif getattr(S, "walk_assist", None) is not None and c["state"] == "streaming":
+            y = self.text(f"Walking check   {min(c['packets'], 400)} / 400 packets", self.small, GRAY, x, y)
+        bars += [("Tracker: someone there", o["p_person"], th, self.C_VOTE,
                   "fusion network" if S.multi else "vote of presence + localization nets"),
                  ("DECISION: visible to LiDAR", o["p_visible"] if o["status"] != "none" else None, 0.5, self.C_VIS,
                   "localization network")]
@@ -298,11 +409,9 @@ class Window:
         y = self.distance_plot(x, y + 4)
         for line in ("W/S drive  A/D turn  0-4 people  R come/go  P all away  C LiDAR",
                      "F device  G look  T truth  M models  H heading-up  +/- zoom  Esc",
-                     "map: orange area = where the AI thinks the person is;",
-                     "     purple rings = how often Wi-Fi catches a person (fades",
-                     "     with distance from the Tx-robot line; nothing hard-coded);",
-                     "     orange x = LiDAR's most person-like shape (tick = its",
-                     "     'yes, a person' level; often furniture below it)"):
+                     "Numbered circles are alternatives. Amber shows search spread.",
+                     "Dashed sector = tracker memory. Orange x = LiDAR candidate.",
+                     "Purple link contours show where Wi-Fi tends to sense motion."):
             y = self.text(line, self.small, (90, 90, 90), x, y)
 
     def bands_line(self, x, y, bands):
@@ -373,10 +482,12 @@ class Window:
         for key, col, width in series:
             pts = [(r["t"], (self._px(px, w, r["t"]), y0 + h * (1 - r[key]))) for r in hist if r[key] is not None]
             self._lines(pts, col, width)
-        lab = self.small.render("green line = AI 'someone there'; dashed = needed to report", True, (90, 90, 90))
+        lab = self.small.render("Green = tracker presence score. Search alerts are separate.", True, (90, 90, 90))
         self.screen.blit(lab, (px, y0 + h + 2))
         y = y0 + h + 20
-        for label, key in (("said", "status"), ("truth", "truth")):
+        for label, key in (("track", "status"), ("truth", "truth")):
+            if key == "truth" and not self.show_truth:
+                continue
             self.screen.blit(self.small.render(label, True, (90, 90, 90)), (x0, y - 1))
             for a, b in zip(hist[:-1], hist[1:]):
                 xa, xb = self._px(px, w, a["t"]), self._px(px, w, b["t"])
@@ -389,7 +500,7 @@ class Window:
             self.screen.blit(self.small.render(self.WORD[key], True, (90, 90, 90)), (lx + 15, y))
             lx += 78
         agree = [a["status"] == a["truth"] for a in hist]
-        if agree:
+        if agree and self.show_truth:
             self.screen.blit(self.small.render(f"right {np.mean(agree):.0%} of the time", True, (40, 40, 40)), (lx + 6, y))
         return y + 18
 
@@ -411,7 +522,7 @@ class Window:
             if a["dist"] is not None and b["dist"] is not None and b["t"] - a["t"] <= 1.5:
                 pg.draw.line(self.screen, self.STATUS_COL[a["status"]], (self._px(px, w, a["t"]), yv(a["dist"])),
                              (self._px(px, w, b["t"]), yv(b["dist"])), 3)
-        self.screen.blit(self.small.render("black = truth;  thick = AI (green visible, red hidden)",
+        self.screen.blit(self.small.render(("Black = truth. " if self.show_truth else "") + "Track distance (green visible, red hidden)",
                                            True, (90, 90, 90)), (px, y0 + h + 2))
         return y0 + h + 22
 
@@ -446,6 +557,8 @@ class Window:
                             S.look()
                         elif e.key == pg.K_t:
                             self.show_truth = not self.show_truth
+                        elif e.key == pg.K_l:
+                            self.show_t5 = not self.show_t5
                         elif e.key == pg.K_h:
                             self.heading_up = not self.heading_up
                         elif e.key in (pg.K_PLUS, pg.K_EQUALS, pg.K_KP_PLUS):
@@ -460,6 +573,23 @@ class Window:
                     if step_i >= len(script):
                         break
                     S.keys = script[step_i]
+                if getattr(self.args, "demo", False):          # scripted presentation story
+                    import demo_scenario as demo
+                    S.keys = set()
+                    start_t, target, cap = demo.phase_at(S.t)
+                    if start_t != getattr(self, "_demo_step", None):
+                        self._demo_step = start_t
+                        S.route = [np.asarray(target, float)] if target is not None else None
+                    S.set_condition(demo.condition_at(S.t))
+                    self.caption = demo.CAPTIONS[cap]
+                    if S.t >= demo.END:
+                        self.caption = ("End of the demo", "Esc to close.  Every decision about people was made by trained AI models.")
+                        self.draw()
+                        clock.tick(10)
+                        self._end_frames = getattr(self, "_end_frames", 0) + 1
+                        if getattr(self.args, "record", None) is not None and self._end_frames > 40:
+                            break                                   # recording: close after the end screen
+                        continue
                 now = time.perf_counter()
                 acc += min(now - last, 0.3)
                 last = now
@@ -490,11 +620,23 @@ class Window:
         return self
 
 
+# Tested window and transmitter per S3DIS area (the ones the simulated missions use)
+AREA_DEFAULTS = {
+    "Area_1": ((-21.6, 3.0, -8.0, 17.0), (-14.6, 10.2)),
+    "Area_2": ((7.7, -6.5, 21.7, 7.5), (19.6, -2.5)),
+    "Area_3": ((2.4, -10.3, 16.4, 3.7), (14.6, -0.6)),
+    "Area_4": ((0.3, -0.9, 14.3, 13.1), (1.8, 10.8)),
+    "Area_5": ((-11.0, -23.3, 2.6, -10.0), (-4.2, -16.7)),
+    "Area_6": ((-21.1, -2.4, -7.5, 11.6), (-14.3, 4.6)),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--area", default="Area_1")
-    parser.add_argument("--window", type=float, nargs=4, default=(-21.6, 3.0, -8.0, 17.0))
-    parser.add_argument("--tx", type=float, nargs=2, default=(-14.6, 10.2))
+    parser.add_argument("--window", type=float, nargs=4, default=None,
+                        help="x0 y0 x1 y1 of the part of the building (default: a tested window of that area)")
+    parser.add_argument("--tx", type=float, nargs=2, default=None, help="transmitter x y (default: one for that window)")
     parser.add_argument("--checkpoints", type=Path, default=Path("slam_out"))
     parser.add_argument("--view", type=float, default=8.0)
     parser.add_argument("--rays", type=int, default=200000)
@@ -509,9 +651,32 @@ def main():
     parser.add_argument("--system", choices=("multi", "installed"), default="multi",
                         help="multi: scan cleaner + multi-person networks (default when trained); installed: earlier system")
     parser.add_argument("--csi", type=Path, default=None, help="Wi-Fi network checkpoint (default: the installed one)")
+    parser.add_argument("--classic", dest="walk_assist", action="store_false",
+                        help="Use the original tracker without the stationary walking assistant")
     parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--demo", action="store_true", help="the scripted presentation story (slam/demo_scenario.py)")
+    parser.add_argument("--record", type=Path, default=None, help="save every 2nd frame as PNG into this folder")
+    parser.add_argument("--t5-locator", action="store_true",
+                        help="opt-in: Transfer 05 temporal Wi-Fi locator (experimental; one hidden person; key L)")
     args = parser.parse_args()
+    if args.window is None or args.tx is None:            # per-building defaults (the windows the missions use)
+        win_d, tx_d = AREA_DEFAULTS.get(args.area, (None, None))
+        if win_d is None:                                  # any other building: all of it, Tx in the middle
+            import numpy as _np
+            from simulation import s3dis_robot_mission as _sm
+            d = _np.load(_sm.AREA_DIR / f"{args.area}.npz")
+            lo = _np.asarray(d["origin"], float)
+            hi = lo + _np.array(d["occ"].shape[::-1]) * float(d["res"])
+            win_d, tx_d = [*lo, *hi], list((lo + hi) / 2)
+        args.window = list(args.window) if args.window is not None else list(win_d)
+        args.tx = list(args.tx) if args.tx is not None else list(tx_d)
+    if args.demo:                                           # fixed building, people and robot story
+        import demo_scenario as demo
+        args.area, args.window, args.tx = demo.AREA, list(demo.WINDOW), list(demo.TX)
+        args.walks, args.schedules = demo.build()
+        args.people = args.on_field = len(args.walks)
+        args.come_and_go = True
     if args.on_field is None:
         args.on_field = args.people if args.people is not None else 1
     args.people = min(4, max(1, args.people if args.people is not None else 4, args.on_field))
@@ -522,6 +687,11 @@ def main():
     win = Window(args)
     while win.sim.cond_name != args.condition:
         win.sim.next_condition()
+    if args.demo:                                           # start the story only when the radio simulation is ready
+        while win.sim.csi["state"] == "starting":
+            win.sim._poll_worker()
+            win.status("Preparing the radio simulation (Sionna) ...")
+            time.sleep(0.2)
     if args.selftest:                                       # drive, then stand still and let CSI stream
         while win.sim.csi["state"] == "starting":
             win.sim._poll_worker()

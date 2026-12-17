@@ -1,0 +1,6 @@
+{"kind": "process", "tag": "run A1 A2 A3 A4", "start": "2026-12-14 19:05:14", "seconds": 175.6}
+{"kind": "process", "tag": "run P C2 C4 (stopped manually after P folds 0-1; wall time estimated conservatively from 19:08:10 to 19:11:10)", "start": "2026-12-14 19:08:10", "seconds": 180.0}
+{"kind": "process", "tag": "run Pdbg-dyn Pdbg-both", "start": "2026-12-14 19:13:04", "seconds": 313.5}
+{"kind": "process", "tag": "run P-dyn-234 C2-dyn B1-dyn B1s-dyn B0-dyn B3-dyn B3c-dyn C1-dyn B2-dyn B2m-dyn B1", "start": "2026-12-14 19:18:41", "seconds": 1496.6}
+{"kind": "process", "tag": "run A3-dyn A4-dyn", "start": "2026-12-14 19:43:57", "seconds": 143.1}
+{"kind": "process", "tag": "run B1-dyn B1s-dyn C2-dyn --seeds 1", "start": "2026-12-14 19:46:24", "seconds": 370.3}

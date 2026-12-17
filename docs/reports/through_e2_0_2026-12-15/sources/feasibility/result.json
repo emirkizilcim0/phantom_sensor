@@ -1,0 +1,115 @@
+{
+ "rule": "slam_out/feasibility/rule.txt",
+ "samples": 2609,
+ "results": {
+  "one stop": {
+   "train_stops": 2223,
+   "test_stops": 386,
+   "test_hidden": 299,
+   "test_missions": 36,
+   "left_share_test": 0.5,
+   "accuracy": {
+    "A map": {
+     "all": 0.7591,
+     "hidden": 0.7659
+    },
+    "B map + shuffled Wi-Fi": {
+     "all": 0.7591,
+     "hidden": 0.7692
+    },
+    "C map + Wi-Fi": {
+     "all": 0.7824,
+     "hidden": 0.796
+    },
+    "C0 Wi-Fi, no map": {
+     "all": 0.513,
+     "hidden": 0.5217
+    }
+   },
+   "differences_hidden": {
+    "C - B": {
+     "diff": 0.0268,
+     "ci95": [
+      -0.0072,
+      0.0582
+     ]
+    },
+    "C - A": {
+     "diff": 0.0301,
+     "ci95": [
+      -0.0034,
+      0.0633
+     ]
+    }
+   }
+  },
+  "three stops": {
+   "train_stops": 10,
+   "test_stops": 3,
+   "test_hidden": 2,
+   "test_missions": 1,
+   "left_share_test": 0.0,
+   "accuracy": {
+    "A map": {
+     "all": 1.0,
+     "hidden": 1.0
+    },
+    "B map + shuffled Wi-Fi": {
+     "all": 1.0,
+     "hidden": 1.0
+    },
+    "C map + Wi-Fi": {
+     "all": 1.0,
+     "hidden": 1.0
+    },
+    "C0 Wi-Fi, no map": {
+     "all": 1.0,
+     "hidden": 1.0
+    },
+    "D map + Wi-Fi of 3 stops": {
+     "all": 1.0,
+     "hidden": 1.0
+    },
+    "E map + TRUE detours of 3 stops": {
+     "all": 1.0,
+     "hidden": 1.0
+    }
+   },
+   "differences_hidden": {
+    "C - B": {
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "C - A": {
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "D - C": {
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "E - A": {
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "verdict": {
+  "Wi-Fi carries side information": false,
+  "several stops add information": false,
+  "distance from several stops would help": false
+ }
+}

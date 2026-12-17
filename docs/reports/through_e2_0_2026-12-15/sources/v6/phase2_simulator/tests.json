@@ -1,0 +1,769 @@
+{
+ "hard_tests": {
+  "T1_no_leakage": true,
+  "T4_navigation_lidar_rasters_unchanged": true,
+  "T6_no_duplicate_surfaces": true,
+  "T7_no_surface_outside_raster": true,
+  "T2_full_crossings_never_missed": true
+ },
+ "T2_totals": {
+  "segments": 7200,
+  "physical_walls": 10532,
+  "box_interactions": 26237,
+  "surface_interactions": 9549,
+  "missing": 242,
+  "missing_full_crossing": 0,
+  "spurious": 4
+ },
+ "T3_link_segments": {
+  "total": 36,
+  "mismatched": [
+   [
+    8,
+    "tx_rx"
+   ]
+  ],
+  "note": "link 8 tx_rx clips the end corner of a one-cell (0.1 m) wall without reaching its centre line: below the raster's resolution"
+ },
+ "surfaces_per_physical_wall": {
+  "boxes": 2.49,
+  "centreline": 0.91
+ },
+ "links": [
+  {
+   "link": 0,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_interactions": 4,
+    "centreline_interactions": 1
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 2,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   }
+  },
+  {
+   "link": 1,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_interactions": 6,
+    "centreline_interactions": 2
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   }
+  },
+  {
+   "link": 2,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_interactions": 10,
+    "centreline_interactions": 2
+   }
+  },
+  {
+   "link": 3,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   }
+  },
+  {
+   "link": 4,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   }
+  },
+  {
+   "link": 5,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_interactions": 6,
+    "centreline_interactions": 2
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   }
+  },
+  {
+   "link": 6,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_interactions": 4,
+    "centreline_interactions": 2
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions": 2,
+    "centreline_interactions": 1
+   }
+  },
+  {
+   "link": 7,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_interactions": 8,
+    "centreline_interactions": 2
+   }
+  },
+  {
+   "link": 8,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions": 2,
+    "centreline_interactions": 0
+   }
+  },
+  {
+   "link": 9,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions": 4,
+    "centreline_interactions": 1
+   }
+  },
+  {
+   "link": 10,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 2,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions": 2,
+    "centreline_interactions": 1
+   }
+  },
+  {
+   "link": 11,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions": 0,
+    "centreline_interactions": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions": 3,
+    "centreline_interactions": 1
+   },
+   "tx_rx": {
+    "physical_walls": 2,
+    "box_interactions": 7,
+    "centreline_interactions": 2
+   }
+  }
+ ],
+ "rooms": [
+  {
+   "room": "dev_00",
+   "area": "Area_2",
+   "wall_material": "plasterboard",
+   "n_surfaces": 77,
+   "n_wall_boxes": 58,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 483,
+    "box_interactions": 1213,
+    "surface_interactions": 461,
+    "missing": 6,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_01",
+   "area": "Area_1",
+   "wall_material": "plasterboard",
+   "n_surfaces": 55,
+   "n_wall_boxes": 49,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0038,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 319,
+    "box_interactions": 818,
+    "surface_interactions": 270,
+    "missing": 16,
+    "missing_full_crossing": 0,
+    "spurious": 1
+   }
+  },
+  {
+   "room": "dev_02",
+   "area": "Area_5",
+   "wall_material": "plasterboard",
+   "n_surfaces": 49,
+   "n_wall_boxes": 41,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 281,
+    "box_interactions": 662,
+    "surface_interactions": 246,
+    "missing": 8,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_03",
+   "area": "Area_1",
+   "wall_material": "brick",
+   "n_surfaces": 45,
+   "n_wall_boxes": 39,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 314,
+    "box_interactions": 825,
+    "surface_interactions": 268,
+    "missing": 11,
+    "missing_full_crossing": 0,
+    "spurious": 1
+   }
+  },
+  {
+   "room": "dev_04",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 93,
+   "n_wall_boxes": 61,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 363,
+    "box_interactions": 912,
+    "surface_interactions": 337,
+    "missing": 9,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_05",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 84,
+   "n_wall_boxes": 76,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 572,
+    "box_interactions": 1521,
+    "surface_interactions": 552,
+    "missing": 4,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_06",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 90,
+   "n_wall_boxes": 58,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 415,
+    "box_interactions": 1072,
+    "surface_interactions": 388,
+    "missing": 10,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_07",
+   "area": "Area_1",
+   "wall_material": "plasterboard",
+   "n_surfaces": 100,
+   "n_wall_boxes": 86,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0025,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 528,
+    "box_interactions": 1395,
+    "surface_interactions": 460,
+    "missing": 13,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_08",
+   "area": "Area_4",
+   "wall_material": "brick",
+   "n_surfaces": 134,
+   "n_wall_boxes": 117,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 4,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0081,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 707,
+    "box_interactions": 1957,
+    "surface_interactions": 670,
+    "missing": 10,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_09",
+   "area": "Area_5",
+   "wall_material": "brick",
+   "n_surfaces": 102,
+   "n_wall_boxes": 78,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 4,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 578,
+    "box_interactions": 1341,
+    "surface_interactions": 546,
+    "missing": 5,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_10",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 106,
+   "n_wall_boxes": 85,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 524,
+    "box_interactions": 1267,
+    "surface_interactions": 441,
+    "missing": 12,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_11",
+   "area": "Area_5",
+   "wall_material": "brick",
+   "n_surfaces": 49,
+   "n_wall_boxes": 36,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 3,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 388,
+    "box_interactions": 947,
+    "surface_interactions": 322,
+    "missing": 21,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_12",
+   "area": "Area_1",
+   "wall_material": "concrete",
+   "n_surfaces": 87,
+   "n_wall_boxes": 70,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 552,
+    "box_interactions": 1324,
+    "surface_interactions": 486,
+    "missing": 10,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_13",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 91,
+   "n_wall_boxes": 60,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 3,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 377,
+    "box_interactions": 836,
+    "surface_interactions": 352,
+    "missing": 11,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_14",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 38,
+   "n_wall_boxes": 33,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 221,
+    "box_interactions": 606,
+    "surface_interactions": 164,
+    "missing": 15,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_15",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 101,
+   "n_wall_boxes": 81,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 532,
+    "box_interactions": 1395,
+    "surface_interactions": 502,
+    "missing": 8,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_16",
+   "area": "Area_2",
+   "wall_material": "plasterboard",
+   "n_surfaces": 45,
+   "n_wall_boxes": 35,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 3,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 516,
+    "box_interactions": 1182,
+    "surface_interactions": 500,
+    "missing": 4,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_17",
+   "area": "Area_5",
+   "wall_material": "brick",
+   "n_surfaces": 77,
+   "n_wall_boxes": 52,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0025,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 500,
+    "box_interactions": 1187,
+    "surface_interactions": 482,
+    "missing": 7,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_18",
+   "area": "Area_5",
+   "wall_material": "concrete",
+   "n_surfaces": 102,
+   "n_wall_boxes": 58,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 356,
+    "box_interactions": 878,
+    "surface_interactions": 350,
+    "missing": 7,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_19",
+   "area": "Area_4",
+   "wall_material": "plasterboard",
+   "n_surfaces": 75,
+   "n_wall_boxes": 63,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 3,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 388,
+    "box_interactions": 1012,
+    "surface_interactions": 353,
+    "missing": 11,
+    "missing_full_crossing": 0,
+    "spurious": 1
+   }
+  },
+  {
+   "room": "dev_20",
+   "area": "Area_2",
+   "wall_material": "concrete",
+   "n_surfaces": 46,
+   "n_wall_boxes": 34,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 310,
+    "box_interactions": 699,
+    "surface_interactions": 257,
+    "missing": 21,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_21",
+   "area": "Area_1",
+   "wall_material": "concrete",
+   "n_surfaces": 90,
+   "n_wall_boxes": 66,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0031,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 461,
+    "box_interactions": 1107,
+    "surface_interactions": 399,
+    "missing": 9,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_22",
+   "area": "Area_5",
+   "wall_material": "concrete",
+   "n_surfaces": 70,
+   "n_wall_boxes": 56,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 2,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 393,
+    "box_interactions": 890,
+    "surface_interactions": 334,
+    "missing": 9,
+    "missing_full_crossing": 0,
+    "spurious": 0
+   }
+  },
+  {
+   "room": "dev_23",
+   "area": "Area_1",
+   "wall_material": "concrete",
+   "n_surfaces": 71,
+   "n_wall_boxes": 56,
+   "T4_rasters_unchanged": true,
+   "T1_separated_regions": 1,
+   "T1_leaks": 0,
+   "T7_surface_area_outside_raster_m2": 0.0025,
+   "T6_duplicate_surfaces": 0,
+   "T2": {
+    "segments": 300,
+    "physical_walls": 454,
+    "box_interactions": 1191,
+    "surface_interactions": 409,
+    "missing": 5,
+    "missing_full_crossing": 0,
+    "spurious": 1
+   }
+  }
+ ],
+ "note": "T2 'missing' counts segments that clip the wall raster without crossing its centre line (glancing contact with a thick wall's face, or a raster blob thinner than the skeleton keeps); missing_full_crossing counts those whose end points lie in different raster-separated regions."
+}

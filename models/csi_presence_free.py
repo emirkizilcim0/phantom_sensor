@@ -214,6 +214,7 @@ class ReferenceFreeCSI:
         self.net = CsiPresenceNet(width=cfg.get("width", 96)).eval()
         self.net.load_state_dict(cfg["weights"])
         self.threshold = float(cfg["threshold"])
+        self.layout = cfg.get("csi_layout", "legacy")      # ESP32 byte layout of its measured training data
 
     @torch.no_grad()
     def __call__(self, window):
@@ -369,10 +370,11 @@ def windows_haloc(files, stride=50, out=None):
     """Measured ESP32 windows from HALOC (one person always walking a corridor: every window is a person)."""
     import pandas as pd
 
-    from models.csi_datasets import parse_csi_strings
+    from models.csi_datasets import csi_layout, parse_csi_strings
     out = out or Windows()
     for f in files:
-        cache = Path("D:/kiroshi_cache") / f"haloc_{f}.npy"
+        suffix = "" if csi_layout() == "legacy" else f"_{csi_layout()}"     # one cache per ESP32 byte layout
+        cache = Path("D:/kiroshi_cache") / f"haloc_{f}{suffix}.npy"
         if cache.is_file():
             packets = np.load(cache)
         else:
@@ -484,6 +486,10 @@ def train(args):
         jobs = json.loads(Path("slam_out/multi_missions.json").read_text())
         extra_tr = [j["name"] for j in jobs if j["role"] == "train"]
         extra_va = [j["name"] for j in jobs if j["role"] == "validation"]
+    if os.environ.get("KIROSHI_CSI_STEP2") == "1":                         # 12 Dec: step 2 missions (breathing people,
+        s2 = json.loads(Path("slam_out/step2_missions.json").read_text())    # walk-out leaving, laptop behind walls)
+        have = lambda r: [j["name"] for j in s2 if j["role"] == r and Path(f"datasets/robot_rx/{j['name']}.npz").is_file()]
+        extra_tr, extra_va = extra_tr + have("train"), extra_va + have("validation")
     sim, sim_val = mission_windows(TRAIN + extra_tr), mission_windows(VALIDATION + extra_va)
     real, real_val = windows_3do("train", stride=25), windows_3do("val", stride=100)
     if os.environ.get("KIROSHI_CSI_HALOC") == "1":                         # 6 Dec: HALOC files 0-3 (val: 4)
@@ -546,7 +552,9 @@ def train(args):
     ok = [i for i, r in enumerate(rows) if r["false_alarm_when_nobody"] <= 0.05]
     threshold = float(grid[max(ok, key=lambda i: rows[i]["recall"])] if ok else grid[-1])
     args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    from models.csi_datasets import csi_layout
     torch.save(dict(kind=KIND, width=args.width, weights=best[1], threshold=threshold, best_epoch=best[2],
+                    csi_layout=csi_layout(),
                     bands=BANDS, train=TRAIN + ["3DO day 1 train"], validation=VALIDATION + ["3DO day 1 val"]),
                args.checkpoint)
     print(f"saved {args.checkpoint} (epoch {best[2]}), threshold {threshold}; simulated validation (half with "

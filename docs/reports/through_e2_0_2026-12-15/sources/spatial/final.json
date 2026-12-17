@@ -1,0 +1,581 @@
+{
+ "rule": "slam_out/spatial/rule.txt",
+ "dropped_lidar_saw_person": 1,
+ "dev": {
+  "matched": {
+   "A|hand|logistic": {
+    "acc": 0.5,
+    "rooms_above_50": 0
+   },
+   "A|hand|boosting": {
+    "acc": 0.5,
+    "rooms_above_50": 0
+   },
+   "A|hand|forest": {
+    "acc": 0.5,
+    "rooms_above_50": 0
+   },
+   "A|hand|mlp": {
+    "acc": 0.5,
+    "rooms_above_50": 0
+   },
+   "B|hand|logistic": {
+    "acc": 0.5625,
+    "rooms_above_50": 7
+   },
+   "B|hand|boosting": {
+    "acc": 0.5625,
+    "rooms_above_50": 7
+   },
+   "B|hand|forest": {
+    "acc": 0.5139,
+    "rooms_above_50": 5
+   },
+   "B|hand|mlp": {
+    "acc": 0.5278,
+    "rooms_above_50": 5
+   },
+   "B|emb|logistic": {
+    "acc": 0.5486,
+    "rooms_above_50": 5
+   },
+   "B|emb|boosting": {
+    "acc": 0.5139,
+    "rooms_above_50": 4
+   },
+   "B|emb|forest": {
+    "acc": 0.5764,
+    "rooms_above_50": 8
+   },
+   "B|emb|mlp": {
+    "acc": 0.5,
+    "rooms_above_50": 5
+   },
+   "C|hand|logistic": {
+    "acc": 0.4861,
+    "rooms_above_50": 2
+   },
+   "C|hand|boosting": {
+    "acc": 0.5,
+    "rooms_above_50": 5
+   },
+   "C|hand|forest": {
+    "acc": 0.5139,
+    "rooms_above_50": 4
+   },
+   "C|hand|mlp": {
+    "acc": 0.5347,
+    "rooms_above_50": 7
+   },
+   "C|emb|logistic": {
+    "acc": 0.4931,
+    "rooms_above_50": 3
+   },
+   "C|emb|boosting": {
+    "acc": 0.5694,
+    "rooms_above_50": 6
+   },
+   "C|emb|forest": {
+    "acc": 0.5972,
+    "rooms_above_50": 8
+   },
+   "C|emb|mlp": {
+    "acc": 0.5139,
+    "rooms_above_50": 5
+   },
+   "D|hand|logistic": {
+    "acc": 0.5972,
+    "rooms_above_50": 9
+   },
+   "D|hand|boosting": {
+    "acc": 0.5278,
+    "rooms_above_50": 7
+   },
+   "D|hand|forest": {
+    "acc": 0.5625,
+    "rooms_above_50": 5
+   },
+   "D|hand|mlp": {
+    "acc": 0.5556,
+    "rooms_above_50": 5
+   },
+   "D|emb|logistic": {
+    "acc": 0.5486,
+    "rooms_above_50": 6
+   },
+   "D|emb|boosting": {
+    "acc": 0.5972,
+    "rooms_above_50": 8
+   },
+   "D|emb|forest": {
+    "acc": 0.5764,
+    "rooms_above_50": 6
+   },
+   "D|emb|mlp": {
+    "acc": 0.6111,
+    "rooms_above_50": 8
+   },
+   "E|hand|logistic": {
+    "acc": 0.5069,
+    "rooms_above_50": 3
+   },
+   "E|hand|boosting": {
+    "acc": 0.5556,
+    "rooms_above_50": 5
+   },
+   "E|hand|forest": {
+    "acc": 0.4306,
+    "rooms_above_50": 3
+   },
+   "E|hand|mlp": {
+    "acc": 0.4792,
+    "rooms_above_50": 3
+   },
+   "E|emb|logistic": {
+    "acc": 0.4722,
+    "rooms_above_50": 4
+   },
+   "E|emb|boosting": {
+    "acc": 0.4514,
+    "rooms_above_50": 2
+   },
+   "E|emb|forest": {
+    "acc": 0.5486,
+    "rooms_above_50": 7
+   },
+   "E|emb|mlp": {
+    "acc": 0.5069,
+    "rooms_above_50": 5
+   },
+   "F|hand|logistic": {
+    "acc": 0.8681,
+    "rooms_above_50": 12
+   },
+   "F|hand|boosting": {
+    "acc": 0.8403,
+    "rooms_above_50": 10
+   },
+   "F|hand|forest": {
+    "acc": 0.7778,
+    "rooms_above_50": 11
+   },
+   "F|hand|mlp": {
+    "acc": 0.8681,
+    "rooms_above_50": 10
+   },
+   "G|hand|logistic": {
+    "acc": 0.5278,
+    "rooms_above_50": 2
+   },
+   "G|hand|boosting": {
+    "acc": 0.5417,
+    "rooms_above_50": 5
+   },
+   "G|hand|forest": {
+    "acc": 0.4653,
+    "rooms_above_50": 4
+   },
+   "G|hand|mlp": {
+    "acc": 0.4722,
+    "rooms_above_50": 2
+   },
+   "G|emb|logistic": {
+    "acc": 0.4861,
+    "rooms_above_50": 5
+   },
+   "G|emb|boosting": {
+    "acc": 0.4722,
+    "rooms_above_50": 3
+   },
+   "G|emb|forest": {
+    "acc": 0.5278,
+    "rooms_above_50": 7
+   },
+   "G|emb|mlp": {
+    "acc": 0.5,
+    "rooms_above_50": 3
+   }
+  },
+  "realistic": {
+   "A|hand|logistic": {
+    "acc": 0.5609,
+    "rooms_above_50": 7
+   },
+   "A|hand|boosting": {
+    "acc": 0.4687,
+    "rooms_above_50": 4
+   },
+   "A|hand|forest": {
+    "acc": 0.5191,
+    "rooms_above_50": 6
+   },
+   "A|hand|mlp": {
+    "acc": 0.5243,
+    "rooms_above_50": 6
+   },
+   "B|hand|logistic": {
+    "acc": 0.3991,
+    "rooms_above_50": 3
+   },
+   "B|hand|boosting": {
+    "acc": 0.5574,
+    "rooms_above_50": 3
+   },
+   "B|hand|forest": {
+    "acc": 0.347,
+    "rooms_above_50": 1
+   },
+   "B|hand|mlp": {
+    "acc": 0.4157,
+    "rooms_above_50": 2
+   },
+   "B|emb|logistic": {
+    "acc": 0.5209,
+    "rooms_above_50": 6
+   },
+   "B|emb|boosting": {
+    "acc": 0.5157,
+    "rooms_above_50": 5
+   },
+   "B|emb|forest": {
+    "acc": 0.4939,
+    "rooms_above_50": 4
+   },
+   "B|emb|mlp": {
+    "acc": 0.4643,
+    "rooms_above_50": 4
+   },
+   "C|hand|logistic": {
+    "acc": 0.4957,
+    "rooms_above_50": 6
+   },
+   "C|hand|boosting": {
+    "acc": 0.4122,
+    "rooms_above_50": 3
+   },
+   "C|hand|forest": {
+    "acc": 0.4539,
+    "rooms_above_50": 3
+   },
+   "C|hand|mlp": {
+    "acc": 0.4757,
+    "rooms_above_50": 5
+   },
+   "C|emb|logistic": {
+    "acc": 0.4991,
+    "rooms_above_50": 5
+   },
+   "C|emb|boosting": {
+    "acc": 0.3904,
+    "rooms_above_50": 2
+   },
+   "C|emb|forest": {
+    "acc": 0.5191,
+    "rooms_above_50": 6
+   },
+   "C|emb|mlp": {
+    "acc": 0.5574,
+    "rooms_above_50": 5
+   },
+   "D|hand|logistic": {
+    "acc": 0.4957,
+    "rooms_above_50": 5
+   },
+   "D|hand|boosting": {
+    "acc": 0.4957,
+    "rooms_above_50": 4
+   },
+   "D|hand|forest": {
+    "acc": 0.3887,
+    "rooms_above_50": 2
+   },
+   "D|hand|mlp": {
+    "acc": 0.4774,
+    "rooms_above_50": 5
+   },
+   "D|emb|logistic": {
+    "acc": 0.4991,
+    "rooms_above_50": 6
+   },
+   "D|emb|boosting": {
+    "acc": 0.4522,
+    "rooms_above_50": 3
+   },
+   "D|emb|forest": {
+    "acc": 0.3939,
+    "rooms_above_50": 4
+   },
+   "D|emb|mlp": {
+    "acc": 0.4174,
+    "rooms_above_50": 3
+   },
+   "E|hand|logistic": {
+    "acc": 0.5009,
+    "rooms_above_50": 5
+   },
+   "E|hand|boosting": {
+    "acc": 0.3722,
+    "rooms_above_50": 1
+   },
+   "E|hand|forest": {
+    "acc": 0.3739,
+    "rooms_above_50": 2
+   },
+   "E|hand|mlp": {
+    "acc": 0.4791,
+    "rooms_above_50": 5
+   },
+   "E|emb|logistic": {
+    "acc": 0.5661,
+    "rooms_above_50": 6
+   },
+   "E|emb|boosting": {
+    "acc": 0.4322,
+    "rooms_above_50": 3
+   },
+   "E|emb|forest": {
+    "acc": 0.5009,
+    "rooms_above_50": 6
+   },
+   "E|emb|mlp": {
+    "acc": 0.6026,
+    "rooms_above_50": 7
+   },
+   "F|hand|logistic": {
+    "acc": 0.5426,
+    "rooms_above_50": 6
+   },
+   "F|hand|boosting": {
+    "acc": 0.3939,
+    "rooms_above_50": 3
+   },
+   "F|hand|forest": {
+    "acc": 0.4791,
+    "rooms_above_50": 5
+   },
+   "F|hand|mlp": {
+    "acc": 0.6609,
+    "rooms_above_50": 8
+   },
+   "G|hand|logistic": {
+    "acc": 0.3591,
+    "rooms_above_50": 2
+   },
+   "G|hand|boosting": {
+    "acc": 0.3104,
+    "rooms_above_50": 1
+   },
+   "G|hand|forest": {
+    "acc": 0.3922,
+    "rooms_above_50": 3
+   },
+   "G|hand|mlp": {
+    "acc": 0.5426,
+    "rooms_above_50": 4
+   },
+   "G|emb|logistic": {
+    "acc": 0.4557,
+    "rooms_above_50": 5
+   },
+   "G|emb|boosting": {
+    "acc": 0.4357,
+    "rooms_above_50": 3
+   },
+   "G|emb|forest": {
+    "acc": 0.3904,
+    "rooms_above_50": 4
+   },
+   "G|emb|mlp": {
+    "acc": 0.4357,
+    "rooms_above_50": 4
+   }
+  }
+ },
+ "choice": {
+  "A": "A|hand|logistic",
+  "B": "B|emb|forest",
+  "C": "C|emb|forest",
+  "D": "D|emb|mlp",
+  "E": "E|hand|boosting",
+  "F": "F|hand|logistic",
+  "G": "G|hand|boosting"
+ },
+ "presence_check": {
+  "n_empty": 48,
+  "n_person": 192,
+  "auc_one_obs": 0.6655,
+  "auc_three_stops": 0.7206
+ },
+ "final": {
+  "matched": {
+   "test_rooms": 12,
+   "samples": 144,
+   "left_share": 0.5,
+   "accuracy": {
+    "A": {
+     "acc": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "B": {
+     "acc": 0.5694,
+     "ci95": [
+      0.5068,
+      0.6319
+     ]
+    },
+    "C": {
+     "acc": 0.4514,
+     "ci95": [
+      0.3681,
+      0.5347
+     ]
+    },
+    "D": {
+     "acc": 0.4653,
+     "ci95": [
+      0.3819,
+      0.5486
+     ]
+    },
+    "E": {
+     "acc": 0.5069,
+     "ci95": [
+      0.4375,
+      0.5764
+     ]
+    },
+    "F": {
+     "acc": 0.7639,
+     "ci95": [
+      0.6875,
+      0.8333
+     ]
+    },
+    "G": {
+     "acc": 0.5,
+     "ci95": [
+      0.4444,
+      0.5625
+     ]
+    }
+   },
+   "diff": {
+    "E-A": {
+     "d": 0.0069,
+     "ci95": [
+      -0.0625,
+      0.0764
+     ]
+    },
+    "E-B": {
+     "d": -0.0625,
+     "ci95": [
+      -0.1458,
+      0.0208
+     ]
+    },
+    "E-D": {
+     "d": 0.0417,
+     "ci95": [
+      -0.0347,
+      0.125
+     ]
+    }
+   },
+   "rooms_E_beats_D": 5
+  },
+  "realistic": {
+   "test_rooms": 12,
+   "samples": 47,
+   "left_share": 0.298,
+   "accuracy": {
+    "A": {
+     "acc": 0.6039,
+     "ci95": [
+      0.4583,
+      0.7708
+     ]
+    },
+    "B": {
+     "acc": 0.5584,
+     "ci95": [
+      0.4375,
+      0.6818
+     ]
+    },
+    "C": {
+     "acc": 0.5887,
+     "ci95": [
+      0.4681,
+      0.7234
+     ]
+    },
+    "D": {
+     "acc": 0.6807,
+     "ci95": [
+      0.5319,
+      0.75
+     ]
+    },
+    "E": {
+     "acc": 0.3853,
+     "ci95": [
+      0.2552,
+      0.587
+     ]
+    },
+    "F": {
+     "acc": 0.619,
+     "ci95": [
+      0.4894,
+      0.7826
+     ]
+    },
+    "G": {
+     "acc": 0.5011,
+     "ci95": [
+      0.4792,
+      0.7391
+     ]
+    }
+   },
+   "diff": {
+    "E-A": {
+     "d": -0.1915,
+     "ci95": [
+      -0.4375,
+      0.0
+     ]
+    },
+    "E-B": {
+     "d": -0.1277,
+     "ci95": [
+      -0.3478,
+      0.0426
+     ]
+    },
+    "E-D": {
+     "d": -0.2128,
+     "ci95": [
+      -0.4045,
+      -0.0638
+     ]
+    }
+   },
+   "rooms_E_beats_D": 1
+  },
+  "verdict": {
+   "verdict": "FAIL",
+   "conditions": {
+    "E>=70%": false,
+    "E-A,E-B>=10": false,
+    "E-D>=5": false,
+    "E beats D in most rooms": false,
+    "E interval above 50%": false
+   }
+  }
+ }
+}

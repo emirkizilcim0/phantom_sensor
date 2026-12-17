@@ -1,0 +1,15 @@
+{
+  "buildings": 8,
+  "threshold": 0.9031268954277039,
+  "clean_hidden_before": 0.5439814814814815,
+  "clean_hidden_after": 0.5277777777777778,
+  "clean_false": 0.0,
+  "noisy_false_before": 0.23958333333333334,
+  "noisy_false_after": 0.0,
+  "noisy_hidden_before": 0.5983796296296297,
+  "noisy_hidden_after": 0.29398148148148145,
+  "device_rejection": 0.7878472222222223,
+  "clear_rejection": 0.011111111111111112,
+  "max_stop_false": 0.0,
+  "adopt": true
+}

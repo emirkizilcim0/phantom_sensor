@@ -1,0 +1,357 @@
+{
+ "hard": {
+  "PL1_nothing_above_walls": true,
+  "PL2_boxes_loaded_match_raster": false,
+  "PL3_centreline_one_hit_per_wall": 32,
+  "PL3_total": 36,
+  "PL4_no_wall_where_raster_has_none": true
+ },
+ "links": [
+  {
+   "link": 0,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_interactions_raster": 4,
+    "boxes_loaded_hits_z2.0": 4,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 2,
+    "boxes_loaded_hits_z2.0": 2,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 1,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_interactions_raster": 6,
+    "boxes_loaded_hits_z2.0": 6,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 2,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_interactions_raster": 10,
+    "boxes_loaded_hits_z2.0": 9,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 3,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 4,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 5,
+   "group": "weak at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_interactions_raster": 6,
+    "boxes_loaded_hits_z2.0": 6,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 6,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_interactions_raster": 4,
+    "boxes_loaded_hits_z2.0": 4,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 2,
+    "boxes_loaded_hits_z2.0": 2,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 7,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_interactions_raster": 8,
+    "boxes_loaded_hits_z2.0": 6,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 8,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 2,
+    "boxes_loaded_hits_z2.0": 2,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 9,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 4,
+    "boxes_loaded_hits_z2.0": 4,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 10,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 2,
+    "boxes_loaded_hits_z2.0": 2,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 2,
+    "boxes_loaded_hits_z2.0": 2,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  },
+  {
+   "link": 11,
+   "group": "strong at baseline",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_interactions_raster": 0,
+    "boxes_loaded_hits_z2.0": 0,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 0,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_interactions_raster": 3,
+    "boxes_loaded_hits_z2.0": 3,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 1,
+    "centreline_loaded_hits_z2.9": 0
+   },
+   "tx_rx": {
+    "physical_walls": 2,
+    "box_interactions_raster": 7,
+    "boxes_loaded_hits_z2.0": 7,
+    "boxes_loaded_hits_z2.9": 0,
+    "centreline_loaded_hits_z2.0": 2,
+    "centreline_loaded_hits_z2.9": 0
+   }
+  }
+ ],
+ "note": "Mitsuba ray casts through the loaded Sionna scene at z = 2.0 m (only walls reach that height) and 2.9 m (above the 2.8 m walls); Scene6 also asserts the loaded wall bounding box (check_loaded_walls). Radio geometry version v6-centreline-2",
+ "mismatch_analysis": {
+  "centreline (PL3, 4 of 36)": "link 0 tx_person, link 2 tx_rx, link 7 tx_rx, link 8 tx_rx: every unmatched raster run is a glancing contact - the line clips a wall face, a small raster fragment or the outer half of a thick L-corner and never reaches that wall's centre line (max penetration <= half the local thickness; nearest centre line 2.5-15 cm away; link 7 runs 1.9 m along inside a 0.2 m wall's outer half). Inherent to Sionna's single-surface wall model, not a placement error.",
+  "boxes (PL2, 2 of 36)": "link 2 tx_rx 10 vs 9 and link 7 tx_rx 8 vs 6: lines running along box faces; the 5 mm raster sampling and the Mitsuba ray (1e-4 m step past each hit) disagree by 1-2 grazing face interactions."
+ },
+ "hard_pass": {
+  "PL1_nothing_above_walls": true,
+  "PL4_no_wall_where_raster_has_none": true,
+  "check_loaded_walls_bbox_all_12_links": true
+ }
+}

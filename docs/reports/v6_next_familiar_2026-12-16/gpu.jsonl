@@ -1,0 +1,6 @@
+{"kind": "start", "id": "1797421373389", "tag": "familiar01 natural training and evaluation", "t": 1797421373.3895564, "est_s": 150, "used_before_s": 0, "time": "2026-12-16 14:42:53"}
+{"kind": "end", "id": "1797421373389", "tag": "familiar01 natural training and evaluation", "seconds": 77.3, "how": "ok", "time": "2026-12-16 14:44:10"}
+{"kind": "start", "id": "1797421543369", "tag": "familiar01 cross-fit", "t": 1797421543.3698292, "est_s": 160, "used_before_s": 77.3, "time": "2026-12-16 14:45:43"}
+{"kind": "end", "id": "1797421543369", "tag": "familiar01 cross-fit", "seconds": 96.4, "how": "ok", "time": "2026-12-16 14:47:19"}
+{"kind": "start", "id": "1797421717055", "tag": "familiar01 synthetic strength", "t": 1797421717.0555696, "est_s": 150, "used_before_s": 173.7, "time": "2026-12-16 14:48:37"}
+{"kind": "end", "id": "1797421717055", "tag": "familiar01 synthetic strength", "seconds": 62.9, "how": "ok", "time": "2026-12-16 14:49:39"}

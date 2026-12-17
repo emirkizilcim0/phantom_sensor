@@ -1,0 +1,52 @@
+{"kind": "start", "id": "1797424006969", "tag": "transfer trace proc_13", "t": 1797424006.9697049, "est_s": 35, "used_before_s": 0, "time": "2026-12-16 15:26:46"}
+{"kind": "end", "id": "1797424006969", "tag": "transfer trace proc_13", "seconds": 14.2, "how": "ok", "time": "2026-12-16 15:27:01"}
+{"kind": "start", "id": "1797424022011", "tag": "transfer trace proc_14", "t": 1797424022.0119653, "est_s": 35, "used_before_s": 14.2, "time": "2026-12-16 15:27:02"}
+{"kind": "end", "id": "1797424022011", "tag": "transfer trace proc_14", "seconds": 7.1, "how": "ok", "time": "2026-12-16 15:27:09"}
+{"kind": "start", "id": "1797424029889", "tag": "transfer trace proc_21", "t": 1797424029.8895276, "est_s": 35, "used_before_s": 21.3, "time": "2026-12-16 15:27:09"}
+{"kind": "end", "id": "1797424029889", "tag": "transfer trace proc_21", "seconds": 10.6, "how": "ok", "time": "2026-12-16 15:27:20"}
+{"kind": "start", "id": "1797424041317", "tag": "transfer trace proc_25", "t": 1797424041.3172219, "est_s": 35, "used_before_s": 31.9, "time": "2026-12-16 15:27:21"}
+{"kind": "end", "id": "1797424041317", "tag": "transfer trace proc_25", "seconds": 11.3, "how": "ok", "time": "2026-12-16 15:27:32"}
+{"kind": "start", "id": "1797424053353", "tag": "transfer trace proc_08", "t": 1797424053.3539188, "est_s": 35, "used_before_s": 43.2, "time": "2026-12-16 15:27:33"}
+{"kind": "end", "id": "1797424053353", "tag": "transfer trace proc_08", "seconds": 10.8, "how": "ok", "time": "2026-12-16 15:27:44"}
+{"kind": "start", "id": "1797424064847", "tag": "transfer trace proc_09", "t": 1797424064.8479388, "est_s": 35, "used_before_s": 54.0, "time": "2026-12-16 15:27:44"}
+{"kind": "end", "id": "1797424064847", "tag": "transfer trace proc_09", "seconds": 10.5, "how": "ok", "time": "2026-12-16 15:27:55"}
+{"kind": "start", "id": "1797424076185", "tag": "transfer trace proc_01", "t": 1797424076.185687, "est_s": 35, "used_before_s": 64.5, "time": "2026-12-16 15:27:56"}
+{"kind": "end", "id": "1797424076185", "tag": "transfer trace proc_01", "seconds": 10.9, "how": "ok", "time": "2026-12-16 15:28:07"}
+{"kind": "start", "id": "1797424087818", "tag": "transfer trace proc_02", "t": 1797424087.8185558, "est_s": 35, "used_before_s": 75.4, "time": "2026-12-16 15:28:07"}
+{"kind": "end", "id": "1797424087818", "tag": "transfer trace proc_02", "seconds": 10.9, "how": "ok", "time": "2026-12-16 15:28:18"}
+{"kind": "start", "id": "1797424099513", "tag": "transfer trace proc_05", "t": 1797424099.5137033, "est_s": 35, "used_before_s": 86.3, "time": "2026-12-16 15:28:19"}
+{"kind": "end", "id": "1797424099513", "tag": "transfer trace proc_05", "seconds": 10.4, "how": "ok", "time": "2026-12-16 15:28:29"}
+{"kind": "start", "id": "1797424110766", "tag": "transfer trace proc_06", "t": 1797424110.7667942, "est_s": 35, "used_before_s": 96.7, "time": "2026-12-16 15:28:30"}
+{"kind": "end", "id": "1797424110766", "tag": "transfer trace proc_06", "seconds": 7.0, "how": "ok", "time": "2026-12-16 15:28:37"}
+{"kind": "start", "id": "1797424118553", "tag": "transfer trace proc_10", "t": 1797424118.55333, "est_s": 35, "used_before_s": 103.7, "time": "2026-12-16 15:28:38"}
+{"kind": "end", "id": "1797424118553", "tag": "transfer trace proc_10", "seconds": 7.0, "how": "ok", "time": "2026-12-16 15:28:45"}
+{"kind": "start", "id": "1797424126284", "tag": "transfer trace proc_11", "t": 1797424126.2841792, "est_s": 35, "used_before_s": 110.7, "time": "2026-12-16 15:28:46"}
+{"kind": "end", "id": "1797424126284", "tag": "transfer trace proc_11", "seconds": 10.5, "how": "ok", "time": "2026-12-16 15:28:56"}
+{"kind": "start", "id": "1797424137589", "tag": "transfer trace proc_19", "t": 1797424137.5899935, "est_s": 35, "used_before_s": 121.2, "time": "2026-12-16 15:28:57"}
+{"kind": "end", "id": "1797424137589", "tag": "transfer trace proc_19", "seconds": 10.2, "how": "ok", "time": "2026-12-16 15:29:07"}
+{"kind": "start", "id": "1797424148557", "tag": "transfer trace proc_22", "t": 1797424148.55721, "est_s": 35, "used_before_s": 131.4, "time": "2026-12-16 15:29:08"}
+{"kind": "end", "id": "1797424148557", "tag": "transfer trace proc_22", "seconds": 7.1, "how": "ok", "time": "2026-12-16 15:29:15"}
+{"kind": "start", "id": "1797424271005", "tag": "transfer fit", "t": 1797424271.005816, "est_s": 380, "used_before_s": 138.5, "time": "2026-12-16 15:31:11"}
+{"kind": "end", "id": "1797424271005", "tag": "transfer fit", "seconds": 237.8, "how": "ok", "time": "2026-12-16 15:35:08"}
+{"kind": "start", "id": "1797424519737", "tag": "transfer locked inference", "t": 1797424519.737411, "est_s": 100, "used_before_s": 376.3, "time": "2026-12-16 15:35:19"}
+{"kind": "end", "id": "1797424519737", "tag": "transfer locked inference", "seconds": 32.8, "how": "ok", "time": "2026-12-16 15:35:52"}
+{"kind": "start", "id": "1797424557244", "tag": "transfer axis diagnostic", "t": 1797424557.2449636, "est_s": 180, "used_before_s": 409.1, "time": "2026-12-16 15:35:57"}
+{"kind": "end", "id": "1797424557244", "tag": "transfer axis diagnostic", "seconds": 89.4, "how": "ok", "time": "2026-12-16 15:37:26"}
+{"kind": "start", "id": "1797424686526", "tag": "transfer trace proc_26", "t": 1797424686.5265403, "est_s": 35, "used_before_s": 498.5, "time": "2026-12-16 15:38:06"}
+{"kind": "end", "id": "1797424686526", "tag": "transfer trace proc_26", "seconds": 15.1, "how": "ok", "time": "2026-12-16 15:38:21"}
+{"kind": "start", "id": "1797424702588", "tag": "transfer trace proc_27", "t": 1797424702.5882287, "est_s": 35, "used_before_s": 513.6, "time": "2026-12-16 15:38:22"}
+{"kind": "end", "id": "1797424702588", "tag": "transfer trace proc_27", "seconds": 16.3, "how": "ok", "time": "2026-12-16 15:38:38"}
+{"kind": "start", "id": "1797424719807", "tag": "transfer trace proc_28", "t": 1797424719.8071816, "est_s": 35, "used_before_s": 529.9, "time": "2026-12-16 15:38:39"}
+{"kind": "end", "id": "1797424719807", "tag": "transfer trace proc_28", "seconds": 48.6, "how": "ok", "time": "2026-12-16 15:39:28"}
+{"kind": "start", "id": "1797424769546", "tag": "transfer trace proc_29", "t": 1797424769.5462246, "est_s": 35, "used_before_s": 578.5, "time": "2026-12-16 15:39:29"}
+{"kind": "end", "id": "1797424769546", "tag": "transfer trace proc_29", "seconds": 13.5, "how": "ok", "time": "2026-12-16 15:39:43"}
+{"kind": "start", "id": "1797424783885", "tag": "transfer trace proc_31", "t": 1797424783.8856478, "est_s": 35, "used_before_s": 592.0, "time": "2026-12-16 15:39:43"}
+{"kind": "end", "id": "1797424783885", "tag": "transfer trace proc_31", "seconds": 12.8, "how": "ok", "time": "2026-12-16 15:39:56"}
+{"kind": "start", "id": "1797424797466", "tag": "transfer trace proc_32", "t": 1797424797.4668853, "est_s": 35, "used_before_s": 604.8, "time": "2026-12-16 15:39:57"}
+{"kind": "end", "id": "1797424797466", "tag": "transfer trace proc_32", "seconds": 11.2, "how": "ok", "time": "2026-12-16 15:40:08"}
+{"kind": "start", "id": "1797424809459", "tag": "transfer trace proc_33", "t": 1797424809.4592953, "est_s": 35, "used_before_s": 616.0, "time": "2026-12-16 15:40:09"}
+{"kind": "end", "id": "1797424809459", "tag": "transfer trace proc_33", "seconds": 10.8, "how": "ok", "time": "2026-12-16 15:40:20"}
+{"kind": "start", "id": "1797424821044", "tag": "transfer trace proc_36", "t": 1797424821.0442204, "est_s": 35, "used_before_s": 626.8, "time": "2026-12-16 15:40:21"}
+{"kind": "end", "id": "1797424821044", "tag": "transfer trace proc_36", "seconds": 11.6, "how": "ok", "time": "2026-12-16 15:40:32"}
+{"kind": "start", "id": "1797424847674", "tag": "region fit and independent inference", "t": 1797424847.6746693, "est_s": 95, "used_before_s": 638.4, "time": "2026-12-16 15:40:47"}
+{"kind": "end", "id": "1797424847674", "tag": "region fit and independent inference", "seconds": 22.6, "how": "ok", "time": "2026-12-16 15:41:10"}

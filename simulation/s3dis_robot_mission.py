@@ -260,8 +260,24 @@ def plan_mission(win, stops, dwell_map, dwell_patrol, speed, seed, turn_deg_s=25
     return dict(start=xy0, order=order, legs=legs, robot_free=robot_free, timeline=timeline)
 
 
-def human_walk(win, duration, seed, speed=(0.6, 0.9), pause=(0.5, 2.5), dt=0.01):
-    """Random-waypoint walk through free space (doors included), sampled every ``dt`` seconds."""
+def micro_motion(n, rng, dt=0.01):
+    """A paused person is never frozen (12 Dec 2026): breathing (0.2-0.4 Hz, ~1 cm), small shifts and arm / upper-body
+    motion (0.5-1.5 Hz, ~1 cm) and an occasional lean (~5-12 cm, every 5-15 s). [n, 2] offsets in metres that start
+    and end at zero, so the walk continues where it paused."""
+    t = np.arange(n) * dt
+    out = np.zeros((n, 2))
+    for ax in range(2):
+        out[:, ax] += rng.uniform(0.005, 0.015) * np.sin(2 * np.pi * rng.uniform(0.2, 0.4) * t + rng.uniform(0, 6.3))
+        out[:, ax] += rng.uniform(0.003, 0.012) * np.sin(2 * np.pi * rng.uniform(0.5, 1.5) * t + rng.uniform(0, 6.3))
+        period = rng.uniform(5, 15)
+        out[:, ax] += rng.uniform(0.05, 0.12) * np.sin(2 * np.pi * t / period + rng.uniform(0, 6.3)) ** 3
+    ramp = np.minimum(1.0, np.minimum(t, t[-1] - t) / 0.5) if n > 1 else np.zeros(n)   # 0.5 s fade in / out
+    return out * ramp[:, None]
+
+
+def human_walk(win, duration, seed, speed=(0.6, 0.9), pause=(0.5, 2.5), dt=0.01, micro=False):
+    """Random-waypoint walk through free space (doors included), sampled every ``dt`` seconds. ``micro``: the
+    person moves a little while paused (breathing, shifting; 12 Dec 2026) instead of standing perfectly still."""
     rng = np.random.default_rng(seed)
     free = largest_component(plan_grid(win, 0.20))
     cells = np.argwhere(free)
@@ -277,8 +293,12 @@ def human_walk(win, duration, seed, speed=(0.6, 0.9), pause=(0.5, 2.5), dt=0.01)
             n = max(1, int(np.hypot(*seg) / (v * dt)))
             for k in range(n):
                 xy.append(a + seg * k / n)
-        for _ in range(int(rng.uniform(*pause) / dt)):
-            xy.append(pts[-1])
+        n_pause = int(rng.uniform(*pause) / dt)
+        if micro and n_pause > 1:
+            xy.extend(pts[-1] + micro_motion(n_pause, rng, dt))
+        else:
+            for _ in range(n_pause):
+                xy.append(pts[-1])
         t = len(xy) * dt
         cur, pos = goal, pts[-1]
     return np.array(xy[:int(duration / dt) + 1])
@@ -386,6 +406,52 @@ def human_names(count):
 AWAY = 200.0                     # an absent person's box is parked this far away (no ray reaches it)
 
 
+def walk_out(win, xy, present, rng, speed=0.8, dt=0.01, max_s=12.0):
+    """People leave and come back by WALKING through an exit (12 Dec 2026) instead of vanishing in place: before
+    each absence the person walks from where they are to the nearest exit (a free cell at the area's edge, where the
+    building continues), and after it they walk in from there. Returns a new path [n, 2]; presence is unchanged."""
+    free = largest_component(plan_grid(win, 0.20))
+    cells = np.argwhere(free)
+    cxy = cell_xy(win, cells)
+    lo, hi = win.origin, win.origin + win.size
+    edge = np.min(np.column_stack([cxy[:, 0] - lo[0], hi[0] - cxy[:, 0], cxy[:, 1] - lo[1], hi[1] - cxy[:, 1]]), 1)
+    exits = cells[edge <= 0.8]
+    if not len(exits):                                   # closed area: the farthest-from-centre free cells
+        exits = cells[np.argsort(edge)[:max(1, len(cells) // 50)]]
+    exy = cell_xy(win, exits)
+    rc_of = lambda p: tuple(cells[np.argmin(np.linalg.norm(cxy - p, axis=1))])
+    out = np.array(xy, float, copy=True)
+    pres = np.asarray(present, bool)
+    trans = list(np.flatnonzero(np.diff(pres.astype(int)) != 0) + 1)
+    bounds = [0] + trans + [len(pres)]
+    for i, k in enumerate(trans):
+        leaving = pres[k - 1] and not pres[k]
+        room = (k - bounds[i]) if leaving else (bounds[i + 2] - k)     # samples available before / after
+        anchor = out[k - 1] if leaving else out[min(k + 1, len(out) - 1)]
+        e = exits[np.argmin(np.linalg.norm(exy - anchor, axis=1))]
+
+        def route(a, b):
+            pts = [cell_xy(win, rc) for rc in smooth_path(free, astar(free, rc_of(a), rc_of(b)))]
+            pts = [np.asarray(a, float)] + pts[1:-1] + [np.asarray(b, float)]
+            return pts, np.cumsum([0] + [np.linalg.norm(q - p) for p, q in zip(pts[:-1], pts[1:])])
+        try:
+            path, seg = route(anchor, cell_xy(win, e))
+            n = min(int(min(seg[-1] / speed, max_s) / dt), room - 1)
+            if n < 10:
+                continue
+            # the walk starts where the person really is n samples earlier (leaving) / ends where the path goes on
+            path, seg = route(out[k - n - 1] if leaving else out[min(k + n, len(out) - 1)], cell_xy(win, e))
+        except ValueError:
+            continue
+        s = np.linspace(0, seg[-1], n)
+        walk = np.column_stack([np.interp(s, seg, [p[0] for p in path]), np.interp(s, seg, [p[1] for p in path])])
+        if leaving:                                       # from where they are, out through the exit, gone at k
+            out[k - n:k] = walk
+        else:                                             # in through the exit, to where the walk continues
+            out[k:k + n] = walk[::-1]
+    return out
+
+
 def presence_schedule(n, rng, present_s=(25.0, 120.0), absent_s=(15.0, 80.0)):
     """Extra people (multi-person missions): alternating stretches of being in the area and away, at FS."""
     out = np.zeros(n, bool)
@@ -452,7 +518,8 @@ def generate(args):
     tx_xy = cell_xy(win, cells[np.argmin(np.linalg.norm(cell_xy(win, cells) - want, axis=1))])
     tx = np.r_[tx_xy, TX_HEIGHT]
     patrol = mission["timeline"]["patrol"]
-    human = human_walk(win, patrol["duration"] + 1, args.seed + 1, speed=tuple(args.walk_speed))
+    pause, micro = tuple(args.pause_s), bool(args.micro_motion)
+    human = human_walk(win, patrol["duration"] + 1, args.seed + 1, speed=tuple(args.walk_speed), pause=pause, micro=micro)
     n_stop = len(patrol["stops"])
     main = np.flatnonzero(patrol["stops"][:, 5] == 0)          # absences are placed at the main patrol stops
     absent_stops = set(rng.choice(main, size=max(1, int(round(args.absent * len(main)))), replace=False).tolist())
@@ -465,13 +532,20 @@ def generate(args):
     people[:, 0] = human
     prng = np.random.default_rng(args.seed + 7919)
     for j in range(1, K):
-        people[:, j] = human_walk(win, patrol["duration"] + 1, args.seed + 1 + 100 * j, speed=tuple(args.walk_speed))[:len(human)]
+        people[:, j] = human_walk(win, patrol["duration"] + 1, args.seed + 1 + 100 * j, speed=tuple(args.walk_speed),
+                                  pause=pause, micro=micro)[:len(human)]
         people_present[:, j] = presence_schedule(len(human), prng)
     for s in absent_stops:                       # the person leaves the area around this stop
         a, b = patrol["stops"][s][:2]
         present_t[int((a - 3) * FS):int((b + 2) * FS)] = False
         people_present[int((a - 3) * FS):int((b + 2) * FS)] = False
     people_present[:, 0] &= present_t
+    if args.walk_out:                                    # leave / come back by walking through an exit
+        wrng = np.random.default_rng(args.seed + 31)
+        for j in range(K):
+            people[:, j] = walk_out(win, people[:, j], people_present[:, j], wrng)
+        human = people[:, 0].astype(float).copy()
+        present_t = people_present[:, 0].copy()
     any_present = people_present.any(1)
     print(f"Window {win.size.round(1)} m, {len(main)} stops + {n_stop - len(main)} sensing pauses, Tx at {tx.round(2)}, person absent at stops {sorted(absent_stops)}",
           flush=True)
@@ -637,6 +711,12 @@ def main():
     parser.add_argument("--sense-every", type=float, default=2.5,
                         help="metres between short sensing pauses on the way (0 = only the patrol stops)")
     parser.add_argument("--pause", type=float, default=7.0, help="seconds of each sensing pause (>= 4 s CSI window)")
+    parser.add_argument("--pause-s", type=float, nargs=2, default=(0.5, 2.5),
+                        help="how long a walking person stays at each waypoint (seconds, min max)")
+    parser.add_argument("--micro-motion", action="store_true",
+                        help="paused people breathe and shift (a few cm) instead of standing perfectly still")
+    parser.add_argument("--walk-out", action="store_true",
+                        help="people leave and return by walking through an exit instead of vanishing in place")
     parser.add_argument("--out", type=Path, default=Path("datasets/robot_rx/area1_mission.npz"))
     args = parser.parse_args()
     generate(args)

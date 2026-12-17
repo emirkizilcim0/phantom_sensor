@@ -1,0 +1,117 @@
+study,task,model_or_evaluation,metric,value,unit,denominator,source
+E1,Along-route,main,balanced_accuracy,0.5079365079365079,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1,Along-route,map_only,balanced_accuracy,0.5,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1,Along-route,geometry_only,balanced_accuracy,0.5,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1,Along-route,csi_only,balanced_accuracy,0.4861111111111111,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1,Along-route,shuffled_csi,balanced_accuracy,0.5099206349206349,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1,Along-route,shuffled_pose,balanced_accuracy,0.49206349206349204,fraction,252 pairs,sources/v6/e1/stage1_results/evaluation.json
+E1.5,Along-route,B0_multitask_dyn/mean_8_draws,balanced_accuracy,0.503968253968254,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B0_multitask_dyn/single_draw16,balanced_accuracy,0.5079365079365079,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1_side/mean_8_draws,balanced_accuracy,0.5,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1_side/single_draw16,balanced_accuracy,0.5,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1_side_dyn/mean_8_draws,balanced_accuracy,0.5059523809523809,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1_side_dyn/single_draw16,balanced_accuracy,0.5079365079365079,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1s_side_shuffled_dyn/mean_8_draws,balanced_accuracy,0.5099206349206349,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,B1s_side_shuffled_dyn/single_draw16,balanced_accuracy,0.503968253968254,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,C1_clean100_dyn/mean_8_draws,balanced_accuracy,0.4880952380952381,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,C1_clean100_dyn/single_draw16,balanced_accuracy,0.4880952380952381,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,C2_clean25_dyn/mean_8_draws,balanced_accuracy,0.4742063492063492,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Along-route,C2_clean25_dyn/single_draw16,balanced_accuracy,0.4742063492063492,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Planted cue,P_cue010_dyn/mean_8_draws,balanced_accuracy,0.9940476190476191,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E1.5,Planted cue,P_cue010_dyn/single_draw16,balanced_accuracy,0.9900793650793651,fraction,252 pairs,sources/v6/e1_5/evaluation.json
+E2-0,Along-route,NATSHUF_A,balanced_accuracy,0.501984126984127,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Along-route,NAT_A,balanced_accuracy,0.49206349206349204,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Along-route,NAT_B,balanced_accuracy,0.498015873015873,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Along-route,NAT_C,balanced_accuracy,0.4742063492063492,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Along-route,NAT_D,balanced_accuracy,0.47023809523809523,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_A,direction_balanced_accuracy,0.512487322515213,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_B,direction_balanced_accuracy,0.8233392494929006,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_B_csi_only,direction_balanced_accuracy,0.5171146044624746,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_B_geometry_only,direction_balanced_accuracy,0.5,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_B_shuffled_pose,direction_balanced_accuracy,0.5138184584178499,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_C,direction_balanced_accuracy,0.4560091277890467,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E2-0,Planted geometry cue,PGC_D,direction_balanced_accuracy,0.5005704868154158,fraction,252 pairs,sources/v6/e2_0/E2_0_RESULTS.json
+E1,2D peak,main,median_error_m,2.2324465920794245,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,main,p90_error_m,6.2958376738973225,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,main,within_1m,0.17407407407407408,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,main,within_2m,0.4074074074074074,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,map_only,median_error_m,2.274757987979739,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,map_only,p90_error_m,6.393775640188159,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,map_only,within_1m,0.15555555555555556,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,map_only,within_2m,0.3888888888888889,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,geometry_only,median_error_m,2.2192594503210668,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,geometry_only,p90_error_m,7.183026316167969,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,geometry_only,within_1m,0.044444444444444446,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,geometry_only,within_2m,0.3851851851851852,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,csi_only,median_error_m,6.5119966935037965,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,csi_only,p90_error_m,8.071602319862794,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,csi_only,within_1m,0.022222222222222223,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,csi_only,within_2m,0.17037037037037037,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_csi,median_error_m,2.3466860615168352,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_csi,p90_error_m,6.084473359932145,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_csi,within_1m,0.16666666666666666,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_csi,within_2m,0.37777777777777777,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_pose,median_error_m,3.0978987519344527,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_pose,p90_error_m,6.847207037954868,m,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_pose,within_1m,0.13333333333333333,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1,2D peak,shuffled_pose,within_2m,0.29259259259259257,fraction,540 occupied,sources/v6/e1/stage1_results/evaluation.json
+E1.5,2D peak,B0_multitask_dyn,median_error_m,2.38486909866333,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B0_multitask_dyn,p90_error_m,6.187493324279785,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B0_multitask_dyn,within_1m,0.17962962962962964,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B0_multitask_dyn,within_2m,0.37777777777777777,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2_heat_dyn,median_error_m,2.6467010974884033,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2_heat_dyn,p90_error_m,6.595111846923828,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2_heat_dyn,within_1m,0.1574074074074074,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2_heat_dyn,within_2m,0.31296296296296294,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2m_heat_maponly_dyn,median_error_m,2.352091073989868,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2m_heat_maponly_dyn,p90_error_m,6.516271591186523,m,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2m_heat_maponly_dyn,within_1m,0.17407407407407408,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5,2D peak,B2m_heat_maponly_dyn,within_2m,0.4111111111111111,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/mean_8_draws,recall,0.9277777777777778,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/mean_8_draws,false_alarm_actual,0.0763888888888889,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/mean_8_draws,auc,0.949511316872428,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/single_draw16,recall,0.8462962962962963,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/single_draw16,false_alarm_actual,0.10416666666666667,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B0_multitask_dyn/single_draw16,auc,0.9164223251028807,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/mean_8_draws,recall,0.9796296296296296,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/mean_8_draws,false_alarm_actual,0.125,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/mean_8_draws,auc,0.9890174897119342,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/single_draw16,recall,0.9462962962962963,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/single_draw16,false_alarm_actual,0.0625,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3_pres_dyn/single_draw16,auc,0.977713477366255,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/mean_8_draws,recall,0.975925925925926,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/mean_8_draws,false_alarm_actual,0.09027777777777778,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/mean_8_draws,auc,0.9901234567901234,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/single_draw16,recall,0.9462962962962963,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/single_draw16,false_alarm_actual,0.0625,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,B3c_pres_csionly_dyn/single_draw16,auc,0.9784465020576132,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_csi_only/mean_8_draws_2seeds,recall,0.9037037037037037,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_csi_only/mean_8_draws_2seeds,false_alarm_actual,0.08333333333333333,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_csi_only/mean_8_draws_2seeds,auc,0.9502829218106996,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_main/mean_8_draws_2seeds,recall,0.587037037037037,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_main/mean_8_draws_2seeds,false_alarm_actual,0.06944444444444445,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,E1_main/mean_8_draws_2seeds,auc,0.8299768518518518,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/mean_8_draws,recall,0.8481481481481481,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/mean_8_draws,false_alarm_actual,0.0625,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/mean_8_draws,auc,0.9298225308641976,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/single_draw16,recall,0.7092592592592593,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/single_draw16,false_alarm_actual,0.06944444444444445,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_max/single_draw16,auc,0.874537037037037,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/mean_8_draws,recall,0.8814814814814815,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/mean_8_draws,false_alarm_actual,0.04861111111111111,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/mean_8_draws,auc,0.9398533950617285,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/single_draw16,recall,0.7537037037037037,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/single_draw16,false_alarm_actual,0.0763888888888889,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v4_mean/single_draw16,auc,0.8988168724279835,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/mean_8_draws,recall,0.8851851851851852,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/mean_8_draws,false_alarm_actual,0.05555555555555555,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/mean_8_draws,auc,0.9533307613168723,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/single_draw16,recall,0.8462962962962963,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/single_draw16,false_alarm_actual,0.05555555555555555,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_max/single_draw16,auc,0.9389917695473251,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/mean_8_draws,recall,0.8703703703703703,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/mean_8_draws,false_alarm_actual,0.0625,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/mean_8_draws,auc,0.948045267489712,fraction,684 total,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/single_draw16,recall,0.825925925925926,fraction,540 occupied,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/single_draw16,false_alarm_actual,0.06944444444444445,fraction,144 empty,sources/v6/e1_5/evaluation.json
+E1.5 comparison,Presence,REF_v5e_mean/single_draw16,auc,0.9310056584362141,fraction,684 total,sources/v6/e1_5/evaluation.json

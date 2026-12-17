@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V6 · Hidden position replay</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f4f6f5;color:#19323a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1030px,95%);margin:24px auto}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1.1px;line-height:1.08;margin:9px 0}
+small{color:#006554;font-weight:750;letter-spacing:.12em}p{margin:12px 0}article{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;margin-top:20px}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:9px}section{min-width:0}aside{background:white;border:1px solid #dae1dd;border-radius:10px;padding:20px}
+label,select,button{font:inherit}button,select{border:1px solid #bdcbc7;background:white;border-radius:6px;padding:6px 11px;color:inherit;cursor:pointer}
+button:hover{background:#e9f6f3}button:focus-visible,select:focus-visible{outline:3px solid #12aa8a}
+nav,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:#067b6b}input[type=checkbox]{accent-color:#067b6b}strong{font-variant-numeric:tabular-nums}
+.row{padding:12px 0;border-bottom:1px solid #e3eae7}.tag{font-weight:700}#trial{font-weight:650}
+.key,footer{font-size:14px;color:#4a646a}.key{margin:6px 0 0}h2{font-size:19px;margin:16px 0 2px}
+footer{margin-top:12px} @media(max-width:750px){article{grid-template-columns:1fr;gap:12px}aside{padding:14px}main{margin-top:16px}}
+</style>
+<main>
+<small>V6 &nbsp; / &nbsp; SIMULATION · 16 DEC 2026</small>
+<h1>Where would the robot search?</h1>
+<p>Explore all 2,070 trials in eight unseen buildings. The robot listened for 10 seconds at each of three stops.</p>
+<article><section><canvas width="960" height="960" aria-label="Causal LiDAR map and learned search scores"></canvas>
+<p class="key">14.4 m square · Each grid interval is 1 m · Forward is right and robot left is up. Dark lines mark LiDAR returns. Yellow indicates a higher model score.</p>
+</section><aside>
+<nav><select id="room" aria-label="Building"></select><button id="prev" aria-label="Previous trial">←</button><button id="next" aria-label="Next trial">→</button></nav>
+<p id="trial"></p><input id="seek" type="range" min="0" value="0" aria-label="Trial in building">
+<p id="motion"></p><label><input id="show" type="checkbox" checked> Reveal true position and errors</label>
+<div class="row"><span class="tag" style="color:#b0294e">✕ &nbsp;True position</span><strong id="truth"></strong></div>
+<div class="row"><span class="tag" style="color:#1d58bf">● &nbsp;Average position</span><strong id="mean"></strong></div>
+<div class="row"><span class="tag" style="color:#00654f">◎ &nbsp;Learned region</span><strong id="chosen"></strong></div>
+<div class="row"><span class="tag" style="color:#7e409e">◇ &nbsp;Region without Wi-Fi</span><strong id="prior"></strong></div>
+<p class="key">The circle has a 2 m radius. Markers can overlap. The black route connects the listening stops. T marks the transmitter.</p>
+<h2>Across all eight buildings</h2>
+<p>The region selector raised the side-balanced share within 2 m from <b>7.2% to 27.9%</b>. Median error grew from <b>3.35 m to 5.02 m</b>. Without Wi-Fi the selector reached <b>28.5%</b>.</p>
+</aside></article>
+<footer>Recorded simulation outputs only. The true position is used for scoring. Scores are uncalibrated. Each trial assumes one hidden person. No empty-room scan was provided to the model.</footer></main>
+<script>
+const d=/*PAYLOAD*/;
+const el=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),maps=atob(d.maps),heat=atob(d.scores),s=960/14.4;
+const lists=d.names.map((n,r)=>d.rows.map((row,i)=>row[0]===r?i:-1).filter(i=>i>=0));
+const room=el('room'),seek=el('seek');
+d.names.forEach((n,i)=>room.add(new Option('Building '+n.slice(-2),i)));
+function pt(p){return [480+s*p[0],480-s*p[1]]}
+function line(points,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()}
+function circle(x,y,r,color,w,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=w;if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke()}
+function draw(){
+ const r=+room.value,seq=lists[r],j=+seek.value,i=seq[j],a=d.xy[i],visible=el('show').checked;
+ el('trial').textContent='Trial '+(j+1)+' of '+seq.length+' · Position '+(d.rows[i][1]+1);
+ el('motion').textContent=['Breathing','Breathing and sway','Breathing and small shifts'][d.rows[i][2]];
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+ const k=maps.charCodeAt(r*9216+y*96+x),v=heat.charCodeAt(i*576+Math.floor(y/4)*24+Math.floor(x/4))/255;
+ ctx.fillStyle=['#243d43','#fafaf9','#d8e0e4'][k];ctx.fillRect(10*x,950-10*y,10,10);
+ if(k!==0){ctx.fillStyle='rgba(255,183,0,'+Math.min(1,v*2.2)+')';ctx.fillRect(10*x,950-10*y,10,10)}
+ }
+ for(let u=-7;u<=7;u++){let t=480+s*u;line([[t,0],[t,960]],'#26495525',1.3);line([[0,t],[960,t]],'#26495525',1.3)}
+ let p=d.poses[r].map(pt);line(p.slice(0,3),'#182d33',6);
+ p.slice(0,3).forEach(([x,y])=>circle(x,y,10,'white',3,'#182d33'));
+ ctx.font='bold 24px system-ui';ctx.fillStyle='#12262b';ctx.fillText('T',p[3][0]-7,p[3][1]+8);
+ const [x,y]=pt(a[2]);circle(x,y,s*2,'#00654f',5,'#09917512');circle(x,y,13,'white',4,'#00654f');
+ const [b,c]=pt(a[3]);line([[b,c-23],[b+23,c],[b,c+23],[b-23,c],[b,c-23]],'#7e409e',6);
+ circle(...pt(a[1]),13,'white',4,'#1d58bf');
+ if(visible){const [g,h]=pt(a[0]);for(let z of [-1,1]){line([[g-16,h-z*16],[g+16,h+z*16]],'white',12);line([[g-16,h-z*16],[g+16,h+z*16]],'#b0294e',7)}}
+ el('truth').textContent=visible?a[0].map(t=>t.toFixed(1)).join(', ')+' m':'Hidden';
+ ['mean','chosen','prior'].forEach((id,k)=>el(id).textContent=visible?Math.hypot(a[0][0]-a[k+1][0],a[0][1]-a[k+1][1]).toFixed(2)+' m':'—');
+}
+room.onchange=()=>{seek.max=lists[+room.value].length-1;seek.value=0;draw()};
+seek.oninput=el('show').onchange=draw;
+function move(step){seek.value=(+seek.value+step+(+seek.max+1))%(+seek.max+1);draw()}
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);room.onchange();
+</script></html>

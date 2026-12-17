@@ -1,0 +1,46 @@
+{
+  "train": {
+    "n": 3840,
+    "per_motion": [
+      1280,
+      1280,
+      1280
+    ],
+    "digest": "1cb40ebcf51e393e77f5f2094691f38fde12a776abd39847e359e02c526eb5cb"
+  },
+  "val": {
+    "n": 480,
+    "per_motion": [
+      160,
+      160,
+      160
+    ],
+    "digest": "6451fadbe6ba6301da581fd18d27be132b8262b128f91fdde64281d15261c0f0"
+  },
+  "l1": {
+    "n": 960,
+    "per_motion": [
+      320,
+      320,
+      320
+    ],
+    "digest": "3b0c7eaa13e1d914d090861a4619abaca495210afa8616b0f4fe9fe1489802af"
+  },
+  "l2": {
+    "n": 960,
+    "per_motion": [
+      320,
+      320,
+      320
+    ],
+    "digest": "c588d5bfa9e05f803780c7681818eff16343c5514462c75801fa6c368956c3f1"
+  },
+  "PROTOCOL.md": "3fbb58c10b534e7b92b0dcd06212c59268d94a284e93a5e4711ee9a9db6b15f3",
+  "split.json": "46c29d074f97647ad2801f88ed8b585aaedbe73626fbc248558516c9a961099a",
+  "familiar_plan.py": "f77eb292d65f1bcc64bf75a5fd495ef279674058b9d89284c2969a4d4dfbf70f",
+  "familiar_data.py": "0983ab53e194c179f9160b30873e445bf023000b571f9d5a66a485eb51ff478a",
+  "familiar_run.py": "b3441b4cdde9f7b5787024fab77f32b47ca8fec81342779f25218f1040278b62",
+  "gpub_lib.py": "c992e69325a4696e32406acb4118b18089d8a0dee214ae168a5d2eedaf7d9cbd",
+  "model_v6.py": "507cd57f3c7ddf72c1b65307053c661a7866158823ff3855edc5d1c86bb4b05f",
+  "gpu_budget.py": "a6959248601d58f4129ffec375d22b607e1829695a6fb71e089ba4179429e440"
+}

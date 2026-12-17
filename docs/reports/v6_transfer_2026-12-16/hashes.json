@@ -1,0 +1,9 @@
+{
+  "PROTOCOL.md": "30170cb4015fe3441ce8425ddd6bd0f19846766db30b56885017a741ab96b51d",
+  "split.json": "bd067ed95d7aac16837a905cee7b110c0b38aecbd29bb3bcbd5efc2a40f46982",
+  "transfer_data.py": "be7828a11ad9be3b647f4f5fdc91c03898901cbbda5010298ba29142fb9fe2b0",
+  "transfer_model.py": "40b6c39edd3c4d5cc2bca311e6b4c01f3b04c79f2c7cdb8ecad6c3f649d3a530",
+  "transfer_plan.py": "34caceaed6b118f78752d1b4f7cd54230068692025418914561a2b0452c96c94",
+  "transfer_trace.py": "2a70b2fb4c93aefb97718506128aa5d08aec919ee42c1a53431d4541f74ce29d",
+  "transfer_train.py": "31972337c5f0498b318fd290a80f221e1e6b95e8c8b9fbf802ea1cbc7b0140c9"
+}

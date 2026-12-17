@@ -1,0 +1,11 @@
+stops simulated: 94; hidden people within 6 m: 19
+1. strongest heading within 45 deg of the hidden person: 32% (need >= 60%, chance 25%): FAIL
+   median direction error 88 deg
+2. 'point at the transmitter' within 45 deg: 68% (need >= 15 points less): FAIL
+3. two people >= 60 deg apart, both found: 1/5 = 20% (need >= 40%): FAIL
+NO-GO: keep today's system
+
+Information only (after the verdict, not used for it): same saved signals, absolute change measure (no division by
+the mean signal): points at the person 66% (visible, n=53) / 68% (hidden, n=19), but at the transmitter 57-58%;
+people NOT in the transmitter's direction (within 6 m): 48% of 25 (chance 25%). Some direction information exists in
+the simulation, far below the 60% bar, on a small sample.

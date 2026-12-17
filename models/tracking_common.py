@@ -142,6 +142,24 @@ def marker_planes(grid, robot_xy, tx_xy, link_rx=None):
     return out
 
 
+def detour_plane(grid, tx_xy, link_rx=None, scale=2.0):
+    """[1, H, W]: for every cell, how much longer the path Tx -> cell -> Rx is than the Tx -> Rx link, as
+    exp(-detour / 2 m) (1 on the link, fading outwards); zeros while CSI is not streaming. Pure geometry of the
+    current link, like the link line: it lets the networks turn the Wi-Fi network's distance-from-link output into
+    a ring on the map (10 Dec 2026)."""
+    out = np.zeros((1, *grid.shape), np.float32)
+    if link_rx is None or not np.all(np.isfinite(link_rx)):
+        return out
+    h, w = grid.shape
+    xs = grid.origin[0] + (np.arange(w) + 0.5) * CELL
+    ys = grid.origin[1] + (np.arange(h) + 0.5) * CELL
+    x, y = np.meshgrid(xs, ys)
+    a, b = np.asarray(tx_xy, float)[:2], np.asarray(link_rx, float)[:2]
+    d = np.hypot(x - a[0], y - a[1]) + np.hypot(x - b[0], y - b[1]) - np.linalg.norm(b - a)
+    out[0] = np.exp(-d / scale)
+    return out
+
+
 def frame_grid(grid, static, lidar, cands, robot_xy, tx_xy, link_rx=None):
     """One input frame [10, H, W] float32."""
     return np.concatenate([static, lidar.astype(np.float32), person_planes(grid, cands),

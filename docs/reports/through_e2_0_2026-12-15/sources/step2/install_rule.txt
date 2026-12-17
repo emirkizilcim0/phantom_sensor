@@ -1,0 +1,12 @@
+Written 12 Dec 2026, BEFORE any step-2 model was trained.
+Candidate "v6": new Wi-Fi network (trained with the step-2 missions: breathing / shifting people, walk-out leaving,
+laptop behind walls, plus 3DO and HALOC real recordings) + presence, localization and fusion retrained on old +
+step-2 missions. Compared with the installed v4 on exactly the same runs. Install v6 only if ALL hold:
+  A. Old unseen test (162 runs, 6 conditions): mean of 0.5*(found + 1 - false) + 0.5*count_exact over the 6 rows
+     >= v4's - 0.005, and mean false alarms not more than 1 point above v4's.
+  B. New realistic test (step2_test: 20 Area_6 missions never trained on, 5 conditions):
+     1. Wi-Fi-led presence: with only hidden people present and the robot standing, "someone there" at least
+        5 points more often than v4, with false alarms (nobody there, robot standing) not above v4's;
+     2. the same mean score as in A higher than v4's.
+  C. The Wi-Fi network alone on real ESP32 data (3DO day 3): F1 not more than 0.01 below v4's network.
+Otherwise v4 stays installed and v6 is kept as a record.

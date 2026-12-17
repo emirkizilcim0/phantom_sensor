@@ -1,0 +1,10 @@
+Three-state occupancy (13 Dec 2026) - verdict under rule.txt (written before results). Simulated test stops.
+v5e single-window, P only (thresholds from validation: empty <= 0.40, occupied >= 0.55):
+ (1) confident accuracy 66.6% vs two-state 61.5% at the same 5% FA: +5.1 points (needed +3)       pass
+ (2) coverage 83.8% (>= 80%); occupied recall 53.4% vs 57.2% (-3.8, allowed -5)                  pass
+ (3) hidden people: confident accuracy 58.3% vs 54.0%: +4.3 points (needed +3)                   pass
+     (computed after the main run: slam_out/three_state/rule3_hidden.json - the main script omitted it)
+ -> ADOPT the three-state output for v5e (uncertain = listen longer / keep map evidence). Nothing installed.
+Reliability head (two-window): 57.4% vs 58.3% without it -> not kept. Calibration error of P is high (v5e 0.27):
+ the thresholds are a validation-chosen decision rule on a network output - flagged for professor approval under
+ the strict AI-only rule (alternative: a learned 3-class / selective-prediction head).

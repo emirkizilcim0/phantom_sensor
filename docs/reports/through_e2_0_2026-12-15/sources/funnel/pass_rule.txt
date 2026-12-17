@@ -1,0 +1,11 @@
+Written 12 Dec 2026, BEFORE any funnel result existed.
+Question: can the system give a useful DIRECTION (a 90 deg funnel from the robot) to a hidden person it never saw?
+Data: the 27 small-room missions (D:/kiroshi_cache/mp_small, clear + light fog); hidden moments where the person
+was not seen by the LiDAR for > 30 s (truth used only for scoring).
+Funnels (only AI outputs and live sensors): (a) evidence funnel = the 90 deg sector with the most cells in
+blind spots AND free space AND the Wi-Fi network's distance band (when it says someone) AND reachable from the
+localization network's last visible report; (b) AI funnel = the 90 deg sector with the most localization-network
+heatmap weight over cells the LiDAR cannot see now.
+Baselines (no AI): the 90 deg sector with the most blind cells; the sector containing the nearest blind cell.
+PASS (worth building into the system) only if a funnel contains the never-seen person's direction in >= 60% of
+moments AND at least 10 points more than the better baseline. Otherwise NO-GO for funnels from this evidence.

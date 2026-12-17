@@ -1,0 +1,171 @@
+{
+  "kind": "segmented",
+  "yaw_deg": 0.0,
+  "dimensions": "metres",
+  "parts": [
+    {
+      "name": "head",
+      "centre_m": [
+        0.0,
+        0.006000000000000019,
+        1.6025
+      ],
+      "slab_m": 0.103,
+      "triangles": 56
+    },
+    {
+      "name": "neck",
+      "centre_m": [
+        0.0,
+        0.0005000000000000039,
+        1.4525000000000001
+      ],
+      "slab_m": 0.058,
+      "triangles": 20
+    },
+    {
+      "name": "thorax",
+      "centre_m": [
+        0.0,
+        1.3877787807814457e-17,
+        1.2349999999999999
+      ],
+      "slab_m": 0.12,
+      "triangles": 44
+    },
+    {
+      "name": "abdomen",
+      "centre_m": [
+        0.0,
+        -0.00799999999999998,
+        0.9165000000000001
+      ],
+      "slab_m": 0.111,
+      "triangles": 44
+    },
+    {
+      "name": "right_upper_arm",
+      "centre_m": [
+        -0.21750000000000003,
+        6.938893903907228e-18,
+        1.21
+      ],
+      "slab_m": 0.0585,
+      "triangles": 32
+    },
+    {
+      "name": "right_forearm",
+      "centre_m": [
+        -0.199,
+        0.012000000000000004,
+        0.9025000000000001
+      ],
+      "slab_m": 0.0425,
+      "triangles": 32
+    },
+    {
+      "name": "right_hand",
+      "centre_m": [
+        -0.1985,
+        0.066,
+        0.6845
+      ],
+      "slab_m": 0.0425,
+      "triangles": 32
+    },
+    {
+      "name": "right_thigh",
+      "centre_m": [
+        -0.082,
+        -0.009999999999999988,
+        0.6155
+      ],
+      "slab_m": 0.0875,
+      "triangles": 32
+    },
+    {
+      "name": "right_calf",
+      "centre_m": [
+        -0.103,
+        -0.0072499999999999926,
+        0.267
+      ],
+      "slab_m": 0.0645,
+      "triangles": 32
+    },
+    {
+      "name": "right_foot",
+      "centre_m": [
+        -0.106,
+        0.06500000000000002,
+        0.043
+      ],
+      "slab_m": 0.12,
+      "triangles": 32
+    },
+    {
+      "name": "left_upper_arm",
+      "centre_m": [
+        0.21750000000000003,
+        6.938893903907228e-18,
+        1.21
+      ],
+      "slab_m": 0.0585,
+      "triangles": 32
+    },
+    {
+      "name": "left_forearm",
+      "centre_m": [
+        0.199,
+        0.012000000000000004,
+        0.9025000000000001
+      ],
+      "slab_m": 0.0425,
+      "triangles": 32
+    },
+    {
+      "name": "left_hand",
+      "centre_m": [
+        0.1985,
+        0.066,
+        0.6845
+      ],
+      "slab_m": 0.0425,
+      "triangles": 32
+    },
+    {
+      "name": "left_thigh",
+      "centre_m": [
+        0.082,
+        -0.009999999999999988,
+        0.6155
+      ],
+      "slab_m": 0.0875,
+      "triangles": 32
+    },
+    {
+      "name": "left_calf",
+      "centre_m": [
+        0.103,
+        -0.0072499999999999926,
+        0.267
+      ],
+      "slab_m": 0.0645,
+      "triangles": 32
+    },
+    {
+      "name": "left_foot",
+      "centre_m": [
+        0.106,
+        0.06500000000000002,
+        0.043
+      ],
+      "slab_m": 0.12,
+      "triangles": 32
+    }
+  ],
+  "rest_envelope_radius_m": 0.275,
+  "validated_rf": false,
+  "relative_permittivity": 52.0,
+  "conductivity_S_m": 1.8
+}

@@ -70,19 +70,20 @@ class ConvGRU(nn.Module):
 
 
 class Encoder(nn.Module):
-    def __init__(self, width=32):
+    def __init__(self, width=32, grid_ch=GRID_CH):
         super().__init__()
-        self.net = nn.Sequential(_conv(GRID_CH + VEC_DIM, width), _conv(width, width, 2), _conv(width, width, 4))
+        self.grid_ch = grid_ch                          # map layers this network reads (11 before 10 Dec)
+        self.net = nn.Sequential(_conv(grid_ch + VEC_DIM, width), _conv(width, width, 2), _conv(width, width, 4))
 
     def forward(self, grid, vec):
         v = vec[:, :, None, None].expand(-1, -1, *grid.shape[2:])
-        return self.net(torch.cat([grid, v], 1))
+        return self.net(torch.cat([grid[:, :self.grid_ch], v], 1))
 
 
 class Recurrent(nn.Module):
-    def __init__(self, width=32):
+    def __init__(self, width=32, grid_ch=GRID_CH):
         super().__init__()
-        self.encoder = Encoder(width)
+        self.encoder = Encoder(width, grid_ch)
         self.gru = ConvGRU(width, width)
 
 
@@ -116,9 +117,9 @@ def transfer(net, old_ck):
 
 # --------------------------------------------------------------------------- networks
 class PresenceMP(nn.Module):
-    def __init__(self, width=32):
+    def __init__(self, width=32, grid_ch=GRID_CH):
         super().__init__()
-        self.rec = Recurrent(width)
+        self.rec = Recurrent(width, grid_ch)
         self.head = nn.Sequential(nn.Linear(4 * width + VEC_DIM, 96), nn.ReLU(), nn.Dropout(0.2), nn.Linear(96, NJ))
 
     def forward(self, grids, vecs, h=None):
@@ -132,9 +133,9 @@ class PresenceMP(nn.Module):
 
 
 class LocalizationMP(nn.Module):
-    def __init__(self, width=32):
+    def __init__(self, width=32, grid_ch=GRID_CH):
         super().__init__()
-        self.rec = Recurrent(width)
+        self.rec = Recurrent(width, grid_ch)
         self.dec = nn.Sequential(_conv(width, width, 2), _conv(width, width), nn.Conv2d(width, 6, 1))
         with torch.no_grad():
             self.dec[2].bias[0] = -4.0                 # CenterNet prior: almost every cell is empty
@@ -270,7 +271,12 @@ def localization_loss(center, off, vis, disp, cells, offs, stat, dsp, dvalid):
     target = g.amax(2)                                                       # [B, T, H, W]
     p = torch.sigmoid(center).clamp(1e-4, 1 - 1e-4)
     pos = target > 0.999
-    pos_loss = -((1 - p) ** 2 * torch.log(p))[pos].sum()
+    hw = float(__import__("os").environ.get("KIROSHI_HIDDEN_W", "1"))       # 10 Dec: weight of hidden people's cells
+    pw = torch.ones_like(target)
+    if hw != 1:
+        hidden_peak = (g * (stat == 2).view(b, -1, MAXP, 1, 1)).amax(2) > 0.999
+        pw = torch.where(hidden_peak, hw, 1.0)
+    pos_loss = -((1 - p) ** 2 * torch.log(p) * pw)[pos].sum()
     neg_loss = -(((1 - target) ** 4) * p ** 2 * torch.log(1 - p))[~pos].sum()
     focal = (pos_loss + neg_loss) / pos.sum().clamp(min=1)
     if not present.any():
@@ -353,7 +359,14 @@ def train_net(kind, args):
     net = (PresenceMP if kind == "presence" else LocalizationMP)(args.width)
     if getattr(args, "resume", None):                     # fine-tune a multi-person network of the same kind
         init = Path(args.resume)
-        net.load_state_dict(torch.load(init, map_location="cpu", weights_only=True)["weights"])
+        old = torch.load(init, map_location="cpu", weights_only=True)
+        w = dict(old["weights"])
+        k, og = "rec.encoder.net.0.0.weight", int(old.get("grid_ch", 11))
+        if og < GRID_CH:                                  # new map layers start at zero: same outputs at first
+            t = torch.zeros(w[k].shape[0], GRID_CH + VEC_DIM, *w[k].shape[2:])
+            t[:, :og], t[:, GRID_CH:] = w[k][:, :og], w[k][:, og:]
+            w[k] = t
+        net.load_state_dict(w)
         print(f"start from {init} (fine-tuning)", flush=True)
     else:
         init = INIT_FROM / ("human_presence_net.pt" if kind == "presence" else "human_localization_net.pt")
@@ -379,10 +392,13 @@ def train_net(kind, args):
         if step % args.eval_every == 0 or step == args.steps - 1:
             net.eval()
             q = quick_validate(kind, net, val, device)
+            ck = dict(kind=f"{kind}_mp_v1", width=args.width, grid_ch=GRID_CH, weights=net.state_dict(), step=step,
+                      validation={k: float(x) for k, x in q.items()}, init=str(init))
+            if getattr(args, "keep_all", False):            # every checkpoint, to choose by another measure later
+                torch.save(ck, out.with_name(f"{out.stem}_step{step}.pt"))
             if best is None or q["score"] > best[0]:
                 best = (q["score"], step)
-                torch.save(dict(kind=f"{kind}_mp_v1", width=args.width, weights=net.state_dict(), step=step,
-                                validation={k: float(x) for k, x in q.items()}, init=str(init)), out)
+                torch.save(ck, out)
             print(f"  step {step:5d} loss {loss.item():.4f} {json.dumps({k: round(float(x), 3) for k, x in parts.items()})} "
                   f"validation {json.dumps({k: round(float(x), 4) for k, x in q.items()})} ({time.time() - t0:.0f} s)", flush=True)
     print(f"saved {out} (best step {best[1]}, score {best[0]:.4f}) ({time.time() - t0:.0f} s)", flush=True)
@@ -391,7 +407,7 @@ def train_net(kind, args):
 def load_net(kind, ck=None):
     ck = Path(ck or (PRES_CK if kind == "presence" else LOC_CK))
     cfg = torch.load(ck, map_location="cpu", weights_only=True)
-    net = (PresenceMP if kind == "presence" else LocalizationMP)(cfg["width"])
+    net = (PresenceMP if kind == "presence" else LocalizationMP)(cfg["width"], int(cfg.get("grid_ch", 11)))
     net.load_state_dict(cfg["weights"])
     return net.eval()
 
@@ -524,6 +540,7 @@ if __name__ == "__main__":
     ap.add_argument("--val-missions", type=int, default=8)
     ap.add_argument("--max-false", type=float, default=0.10)
     ap.add_argument("--fusion-missions", type=int, default=50)
+    ap.add_argument("--keep-all", action="store_true", help="presence / localization: also save every checkpoint")
     ap.add_argument("--fusion-length", type=int, default=200, help="fusion: scans per training sequence")
     ap.add_argument("--feature-cache", help="fusion: file with the presence / localization outputs (made if missing; "
                                             "only valid for the same presence, localization and build folder)")

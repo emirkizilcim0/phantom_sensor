@@ -1,0 +1,23 @@
+{
+  "captured_istanbul": "2026-12-15T11:49:03+03:00",
+  "files": [
+    {
+      "source": "slam_out/v6/e2_0/REAL_ESP32_PILOT_GUIDE.md",
+      "copy": "e2_0/REAL_ESP32_PILOT_GUIDE.md",
+      "sha256": "b9d1a31417359b47c9ca610d65c0601726de23373c459fcb442bb9abd673a4bb",
+      "bytes": 9520
+    },
+    {
+      "source": "slam_out/v6/e2_0/REAL_ESP32_FULL_VALIDATION.md",
+      "copy": "e2_0/REAL_ESP32_FULL_VALIDATION.md",
+      "sha256": "c392fb54d2e5e39c208d7f0d5c428f2fd1817686d36be40a5bb451a3064b271b",
+      "bytes": 6699
+    },
+    {
+      "source": "slam_out/v6/e2_pilots/qc_regression_tests.json",
+      "copy": "e2_pilots/qc_regression_tests.json",
+      "sha256": "817d37fb888e821bc91c9481fde63b794867f129a93a00d8955db1ead78bddf0",
+      "bytes": 1772
+    }
+  ]
+}

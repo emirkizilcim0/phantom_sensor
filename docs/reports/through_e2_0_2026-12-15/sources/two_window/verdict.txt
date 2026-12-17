@@ -1,0 +1,9 @@
+Two-window network (13 Dec 2026) - verdict under rule.txt (written before training). REJECTED; v5e single-window stays.
+Simulated test, one decision per stop, at matched 5% false alarms, vs v5e averaged over the same <=10 s:
+ (1) hidden still people, full: 42.9% vs 48.1% (needed +5)        FAIL
+ (2) all people, full:          51.7% vs 58.0% (allowed -1)       FAIL
+ (3) early 4 s:                 50.5% vs 48.3% (allowed -2)       pass
+ (4) 3DO day 3: F1 1.000 vs 0.997, still people 100% vs 100%      pass
+Best epoch 3 of 16. CAVEAT (found 13 Dec): the training sampler gave >= 9 s of history to only 0.18% of examples, so the
+10 s branch was barely trained on what it is evaluated on; a stratified, strict retest is prepared
+(models/two_window_strict.py, slam_out/strict/plan.md) and not launched.

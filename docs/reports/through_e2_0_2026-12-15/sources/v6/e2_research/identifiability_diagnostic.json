@@ -1,0 +1,21 @@
+{
+ "note": "Diagnostic only (physics allowed for diagnostics). Single-scatter proxies; not an inference method.",
+ "pairs": 252,
+ "geometric_log_sensitivity_gap_between_members": {
+  "median_abs": 0.5851617753505707,
+  "p90_abs": 0.8739778280258179
+ },
+ "observed_noiseless_energy_log_ratio_gap_median_abs": 1.048650892998464,
+ "observed_direction_agreement_with_proximity": 0.49603174603174605,
+ "detour_difference_between_members_at_s1_m": {
+  "median": 1.3929483890533447,
+  "p10": 0.3803319931030274
+ },
+ "person_to_nearest_vs_farthest_end_stop_distance_ratio": {
+  "median": 1.3394447565078735,
+  "p90": 1.5490765571594238
+ },
+ "range_resolution_20MHz_m": 15.0,
+ "wavelength_m": 0.1219,
+ "carrier_GHz": 2.462
+}

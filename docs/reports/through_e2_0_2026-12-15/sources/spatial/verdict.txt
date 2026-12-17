@@ -1,0 +1,12 @@
+Controlled three-stop spatial feasibility (Task 1) - FINAL verdict, 13 Dec 2026 14:34, under rule.txt (written before rendering).
+Sealed test rooms (Areas 3 and 6), scored once. Matched left/right, 12 rooms, 144 scenarios (1 dropped: LiDAR saw person).
+  A map 50.0% | B shuffled 56.9% [50.7, 63.2] | C one stop 45.1% [36.8, 53.5] | D 3x same stop 46.5% [38.2, 54.9]
+  E three stops 50.7% [43.8, 57.6] | G Wi-Fi only 3 stops 50.0% | F TRUE detours 3 stops (diagnostic) 76.4% [68.8, 83.3]
+  E-A +0.7 [-6.3, +7.6]; E-B -6.3 [-14.6, +2.1]; E-D +4.2 [-3.5, +12.5]; E beats D in 5/12 rooms.
+VERDICT: FAIL (E's interval upper bound 57.6% < 70%). Realistic placements (47 samples) agree (E 38.5%).
+Scope of this verdict (corrected 13 Dec, at the user's request): it closes AMPLITUDE-based multi-stop left/right
+localization in this controlled setting only. The overall Wi-Fi localization decision stays OPEN until the complex-CSI
+(simulated) and multi-frequency experiments finish (slam_out/complex_csi/, slam_out/multifrequency/).
+Presence (separate pre-registered rule slam_out/spatial/presence_rule.txt): on the sealed test rooms, three stops vs the
+same 30 s in one place: AUC 0.699 vs 0.623 (+0.077, room CI +0.019..+0.133), people found at 5% FA 44.5% vs 33.5% -> PASS
+(slam_out/spatial/presence_multistop_test.json). Development rooms: 0.721 vs 0.627.

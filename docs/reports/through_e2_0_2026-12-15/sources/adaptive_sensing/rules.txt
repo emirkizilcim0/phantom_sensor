@@ -1,0 +1,35 @@
+Context-conditioned networks for v6 (13 Dec 2026) - rules written BEFORE any new result. Existing rules unchanged.
+
+Data for all feasibility tests: DEVELOPMENT rooms only (D:/kiroshi_cache/spatial/features.pkl role "dev"; 240 scenarios,
+9 room-overlap groups; frozen v4 Wi-Fi P + 8-value embedding, detour value dropped). EXPLORATORY: the v4 embedding has
+inherited detour supervision; any success must be repeated with a strict encoder before a compliance claim.
+Protocol: leave-one-room-group-out, 3 seeds (0, 1, 2), identical optimiser budget (Adam, same epochs), same folds,
+same inputs unless the variant removes one; group-bootstrap 95% intervals (2000 resamples over the 9 groups).
+
+PRESENCE (hidden person vs empty, decision after the third stop):
+P1 Reproduction: the existing gated GRU (A2) must reproduce F1 within +-0.02 AUC (0.7319) before anything else is read.
+P2 FiLM benefit: A5 or A6 counts as better than conventional conditioning only if its AUC exceeds the BEST of A3
+   (concatenated context) and A4 (parameter-matched wider GRU) by >= 0.03 with the paired group-bootstrap interval above
+   0, AND exceeds C5 (same model, shuffled context) by >= 0.03. Otherwise: "no measurable FiLM benefit" (ties -> keep the
+   simpler GRU, as the research memo also recommends).
+P3 Shortcuts: C1 (context only) and C9 (time / trajectory only) must stay <= 0.60 AUC; above that the context leaks the
+   label and the run is reported as compromised.
+
+LOCALIZATION (person scenarios, matched + realistic; heatmap over route-frame candidate cells, 0.5 m):
+S1 Map prior: report C2 (online map only). In matched pairs the map is identical, so its side accuracy is 50% by design.
+S2 Spatial information from Wi-Fi: a Wi-Fi variant (L2, L3 or L4) shows position-dependent Wi-Fi information only if
+   (a) matched side accuracy >= C4 (same model, Wi-Fi shuffled within room / Tx / route groups, sequences kept whole)
+       + 10 points with the group interval above 0, AND
+   (b) in C10 (Wi-Fi swapped between the two members of each matched left/right pair) its predicted side flips in
+       >= 60% of pairs (a model that ignores the swap cannot claim directional evidence).
+S3 FiLM for space: L3/L4 count as better than L2 only under the same margin as P2 (>= 0.03 side accuracy or >= 5 points
+   within-2 m, interval above 0).
+S4 Final E3 (slam_out/active/rules.txt) is NOT decided here: it needs never-seen confirmation missions.
+Sample size: 144 matched person scenarios in 9 groups -> a side-accuracy interval of roughly +-8-10 points; differences
+below ~10 points are reported as INCONCLUSIVE, not as ties or wins.
+
+OBSERVABILITY (diagnostic only, never a model input): occupied observations are classified from the clean complex
+renders (development rooms) as static / identical-to-empty / zero / weak / strong; all results are reported on ALL
+scenarios first (no exclusion), then per category as a sensitivity analysis.
+FUSION / MoE: no fusion or expert model is trained unless a complementarity test shows that one representation is right
+where the other is wrong on >= 10% of development scenarios beyond chance agreement.

@@ -1,0 +1,15 @@
+Controlled observability sweep v2 (13 Dec 2026) - rule written BEFORE the v2 results (v1 results, run before the
+user's detailed brief arrived, are kept in results.jsonl / summary.json and are reported, not used to choose).
+Frozen: 12 development links (slam_out/observability_sweep/links.json: 6 weak-at-baseline incl. one exactly-zero effect,
+6 strong), identical person / partner / robot positions and breathing seed in every configuration. One change at a time.
+A configuration is RECOMMENDED for regenerating data only if ALL hold:
+ (1) physically justified (published human-tissue properties; body segmentation; ray counts / depth as numerical settings);
+ (2) numerically converged: going from its ray count to 2x / the next sweep value changes the share of presence-
+     unobservable links by <= 1 of 12, and a different ray seed changes the person effect by less than the person effect
+     itself on >= 10 of 12 links (the result is a physical effect, not a sampling accident);
+ (3) presence observability: presence-unobservable weak links <= 2 of 6, no strong link becomes unobservable;
+ (4) affordable: render time <= 3x baseline.
+POSITION observability is reported separately and NOT used to choose: left/right clean difference vs same-position
+other-seed variability, and left/right d' after the measured ESP32 impairments.
+If no configuration meets (1)-(4), the report says the simulator cannot be made to observe these hidden people credibly
+with the available settings; no dataset is regenerated either way without the user's review.

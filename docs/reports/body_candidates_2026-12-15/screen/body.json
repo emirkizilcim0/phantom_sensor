@@ -1,0 +1,21 @@
+{
+  "kind": "screen",
+  "yaw_deg": 0.0,
+  "dimensions": "metres",
+  "parts": [
+    {
+      "name": "screen",
+      "centre_m": [
+        0.0,
+        0.0,
+        0.86
+      ],
+      "slab_m": 0.24,
+      "triangles": 10
+    }
+  ],
+  "rest_envelope_radius_m": 0.234,
+  "validated_rf": false,
+  "relative_permittivity": 52.0,
+  "conductivity_S_m": 1.8
+}

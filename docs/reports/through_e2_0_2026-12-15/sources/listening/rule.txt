@@ -1,0 +1,15 @@
+Where to listen (Task 5, 13 Dec 2026) - rule written BEFORE any closed-loop result.
+Setting: simulation/robot_testing/listening_policy.py closed-loop. The robot starts at s1 of a planned spatial room
+(slam_out/spatial/plan.json) knowing only what its LiDAR sees. 60 s per mission; 10 s per listen; 0.4 m/s
+driving. Every listen is rendered with Sionna at the chosen position and judged by the frozen Wi-Fi network.
+Per room: a hidden person with the Tx on the robot's side, a hidden person at a random position with the Tx on the
+person's side, and an empty room.
+Policies: stay, patrol, random reachable stop, binary-zone IG (the old assumption), measured IG (the new teacher).
+The travel cost is tuned on development rooms only. Scored once on the test rooms.
+Adopt "measured IG" as the teacher for a trained stop policy only if, on the test rooms:
+  (1) hidden people detected (P(someone) >= 0.8 at the end) >= max(stay, patrol) + 10 points;
+  (2) empty rooms falsely reported (P(someone) >= 0.8) <= the better of stay / patrol + 5 points;
+  (3) it beats binary-zone IG on (1) by >= 5 points, or matches it with fewer false reports.
+Otherwise: the simplest policy that is not significantly worse stays (patrol with listening pauses), and the
+learned stop policy is not trained. Room-level bootstrap intervals are reported; with 12 test rooms (24 person
+missions) a 10-point difference may not be significant, in which case the result is reported as inconclusive.

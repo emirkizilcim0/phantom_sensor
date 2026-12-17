@@ -1,0 +1,4066 @@
+[
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -55.84,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -55.84,
+   "phase_rad": -1.7221,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -55.84,
+    "phase_rad": -1.7221,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -58.39,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -58.39,
+   "phase_rad": 2.3603,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -58.39,
+    "phase_rad": 2.3603,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 2.55
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 1,
+  "total_power_db": -58.39,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -58.39,
+   "phase_rad": 2.3603,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -58.39,
+    "phase_rad": 2.3603,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 2.55
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 9,
+  "total_power_db": -60.84,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -60.94,
+   "phase_rad": 0.1596,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -60.94,
+    "phase_rad": 0.1596,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4213,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1872,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4215,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -81.1,
+    "phase_rad": 1.3839,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -105.43,
+    "phase_rad": -0.4781,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.52,
+    "phase_rad": -1.2878,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -105.42,
+    "phase_rad": -0.4781,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -101.26,
+    "phase_rad": 2.6081,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 5.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 11,
+  "total_power_db": -60.83,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -60.94,
+   "phase_rad": 0.1596,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -60.94,
+    "phase_rad": 0.1596,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4213,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1872,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1872,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4215,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -81.1,
+    "phase_rad": 1.3839,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -105.43,
+    "phase_rad": -0.4781,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.52,
+    "phase_rad": -1.2878,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.52,
+    "phase_rad": -1.2878,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -105.42,
+    "phase_rad": -0.4781,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -101.26,
+    "phase_rad": 2.6081,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 4.99
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 10,
+  "total_power_db": -60.84,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -60.94,
+   "phase_rad": 0.1596,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -60.94,
+    "phase_rad": 0.1596,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4216,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1873,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4216,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -81.38,
+    "phase_rad": -2.6529,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.1,
+    "phase_rad": 2.7005,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.25,
+    "phase_rad": -2.8784,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.25,
+    "phase_rad": -2.8784,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.1,
+    "phase_rad": 2.7005,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -101.79,
+    "phase_rad": 0.8178,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 5.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 11,
+  "total_power_db": -60.84,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -60.94,
+   "phase_rad": 0.1596,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -60.94,
+    "phase_rad": 0.1596,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4216,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1873,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -102.84,
+    "phase_rad": -0.1873,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.32,
+    "phase_rad": 1.4216,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -81.38,
+    "phase_rad": -2.6529,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.1,
+    "phase_rad": 2.7005,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.25,
+    "phase_rad": -2.8784,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.25,
+    "phase_rad": -2.8784,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.1,
+    "phase_rad": 2.7005,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -101.79,
+    "phase_rad": 0.8178,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 5.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -60.92,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -60.94,
+   "phase_rad": 0.1596,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -60.94,
+    "phase_rad": 0.1596,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -85.26,
+    "phase_rad": 0.0837,
+    "delay_ns": 33.3564
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -108.06,
+    "phase_rad": 0.0079,
+    "delay_ns": 46.699
+   }
+  ],
+  "attenuation_db_vs_no_wall": 5.08
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -65.94,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -66.04,
+   "phase_rad": 2.0413,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -66.04,
+    "phase_rad": 2.0413,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -86.2,
+    "phase_rad": -3.0176,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -86.2,
+    "phase_rad": -3.0176,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.18,
+    "phase_rad": -0.281,
+    "delay_ns": 32.6893
+   }
+  ],
+  "attenuation_db_vs_no_wall": 10.1
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 0,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -63.4,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -63.49,
+   "phase_rad": -2.0411,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -63.49,
+    "phase_rad": -2.0411,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -83.51,
+    "phase_rad": -1.9401,
+    "delay_ns": 20.3474
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -83.51,
+    "phase_rad": -1.9401,
+    "delay_ns": 20.3474
+   }
+  ],
+  "attenuation_db_vs_no_wall": 7.56
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -57.09,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -57.09,
+   "phase_rad": 0.6483,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -57.09,
+    "phase_rad": 0.6483,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -60.27,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -60.27,
+   "phase_rad": -1.1591,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -60.27,
+    "phase_rad": -1.1591,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 3.18
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -63.24,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.46,
+   "phase_rad": -2.9666,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.46,
+    "phase_rad": -2.9666,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.08,
+    "phase_rad": -0.7494,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.08,
+    "phase_rad": -0.7494,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -78.2,
+    "phase_rad": 0.1098,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -101.91,
+    "phase_rad": -2.9672,
+    "delay_ns": 70.7942
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -101.91,
+    "phase_rad": -2.9671,
+    "delay_ns": 70.7942
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -93.34,
+    "phase_rad": 3.0665,
+    "delay_ns": 24.2747
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.15
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 8,
+  "total_power_db": -63.25,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.46,
+   "phase_rad": -2.9666,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.46,
+    "phase_rad": -2.9666,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.08,
+    "phase_rad": -0.7493,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.08,
+    "phase_rad": -0.7493,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -78.54,
+    "phase_rad": -2.7113,
+    "delay_ns": 24.2747
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -102.26,
+    "phase_rad": 0.2492,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -107.69,
+    "phase_rad": 2.6157,
+    "delay_ns": 146.5439
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -102.26,
+    "phase_rad": 0.2492,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -94.38,
+    "phase_rad": -2.8007,
+    "delay_ns": 25.456
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.16
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -63.42,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.46,
+   "phase_rad": -2.9665,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.46,
+    "phase_rad": -2.9665,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -83.56,
+    "phase_rad": 1.996,
+    "delay_ns": 35.3011
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -105.54,
+    "phase_rad": -2.4905,
+    "delay_ns": 48.1073
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.33
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -69.49,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -69.83,
+   "phase_rad": -0.2983,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -69.83,
+    "phase_rad": -0.2983,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -84.5,
+    "phase_rad": 2.7405,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -84.5,
+    "phase_rad": 2.7406,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -88.95,
+    "phase_rad": 1.4255,
+    "delay_ns": 34.6714
+   }
+  ],
+  "attenuation_db_vs_no_wall": 12.4
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 30,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -66.35,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -66.65,
+   "phase_rad": 1.5088,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -66.65,
+    "phase_rad": 1.5088,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -81.19,
+    "phase_rad": 2.8203,
+    "delay_ns": 23.3995
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -81.19,
+    "phase_rad": 2.8203,
+    "delay_ns": 23.3995
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.26
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -61.86,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -61.86,
+   "phase_rad": 2.8389,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -61.86,
+    "phase_rad": 2.8389,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -66.94,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -66.94,
+   "phase_rad": 1.7609,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -66.94,
+    "phase_rad": 1.7609,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 5.08
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -71.31,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -72.02,
+   "phase_rad": 0.6827,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -72.02,
+    "phase_rad": 0.6827,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -90.36,
+    "phase_rad": 1.0421,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -90.36,
+    "phase_rad": 1.0422,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -80.94,
+    "phase_rad": 2.2415,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -98.37,
+    "phase_rad": -1.052,
+    "delay_ns": 77.9741
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -98.37,
+    "phase_rad": -1.0519,
+    "delay_ns": 77.9741
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -90.06,
+    "phase_rad": -2.6434,
+    "delay_ns": 40.7112
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.45
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -71.32,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -72.02,
+   "phase_rad": 0.6828,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -72.02,
+    "phase_rad": 0.6828,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -90.36,
+    "phase_rad": 1.0422,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -90.36,
+    "phase_rad": 1.0423,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -80.98,
+    "phase_rad": 3.1244,
+    "delay_ns": 40.7112
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -98.34,
+    "phase_rad": 2.457,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -98.34,
+    "phase_rad": 2.4569,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -90.36,
+    "phase_rad": -1.2814,
+    "delay_ns": 41.4265
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.46
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -71.63,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -72.02,
+   "phase_rad": 0.6829,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -72.02,
+    "phase_rad": 0.6829,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -82.44,
+    "phase_rad": 0.8627,
+    "delay_ns": 48.1073
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -97.66,
+    "phase_rad": 1.3989,
+    "delay_ns": 58.1589
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.77
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -80.69,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -82.19,
+   "phase_rad": -1.4734,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -82.19,
+    "phase_rad": -1.4734,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.96,
+    "phase_rad": 0.052,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.96,
+    "phase_rad": 0.0521,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.53,
+    "phase_rad": -1.0269,
+    "delay_ns": 47.6471
+   }
+  ],
+  "attenuation_db_vs_no_wall": 18.83
+ },
+ {
+  "material": "plasterboard",
+  "incidence_deg": 60,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -76.1,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -77.1,
+   "phase_rad": -0.3959,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -77.1,
+    "phase_rad": -0.3959,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -85.97,
+    "phase_rad": -2.4759,
+    "delay_ns": 40.1955
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -85.97,
+    "phase_rad": -2.4759,
+    "delay_ns": 40.1955
+   }
+  ],
+  "attenuation_db_vs_no_wall": 14.24
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -55.84,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -55.84,
+   "phase_rad": -1.7221,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -55.84,
+    "phase_rad": -1.7221,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -59.15,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -59.15,
+   "phase_rad": 0.5825,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -59.15,
+    "phase_rad": 0.5825,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 3.31
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 1,
+  "total_power_db": -59.15,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -59.15,
+   "phase_rad": 0.5825,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -59.15,
+    "phase_rad": 0.5825,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 3.31
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 8,
+  "total_power_db": -62.29,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -62.47,
+   "phase_rad": 2.8872,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -62.47,
+    "phase_rad": 2.8872,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4959,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.96,
+    "phase_rad": -1.734,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4957,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -79.62,
+    "phase_rad": -0.2729,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -113.37,
+    "phase_rad": 0.7194,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -108.28,
+    "phase_rad": 2.6119,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -96.77,
+    "phase_rad": 2.8502,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.45
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 11,
+  "total_power_db": -62.29,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -62.47,
+   "phase_rad": 2.8872,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -62.47,
+    "phase_rad": 2.8872,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4959,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.96,
+    "phase_rad": -1.734,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.96,
+    "phase_rad": -1.734,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4957,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -79.62,
+    "phase_rad": -0.2729,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -113.37,
+    "phase_rad": 0.7194,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -108.28,
+    "phase_rad": 2.6119,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -108.28,
+    "phase_rad": 2.6119,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -113.37,
+    "phase_rad": 0.7195,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -96.77,
+    "phase_rad": 2.8502,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.45
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 11,
+  "total_power_db": -62.3,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -62.47,
+   "phase_rad": 2.8872,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -62.47,
+    "phase_rad": 2.8872,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4956,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.97,
+    "phase_rad": -1.7337,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.97,
+    "phase_rad": -1.7337,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4955,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -79.9,
+    "phase_rad": 1.9735,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -114.81,
+    "phase_rad": -2.3966,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -107.93,
+    "phase_rad": 0.9824,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -107.93,
+    "phase_rad": 0.9824,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -114.8,
+    "phase_rad": -2.3966,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -97.3,
+    "phase_rad": 1.0599,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.46
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 11,
+  "total_power_db": -62.3,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -62.47,
+   "phase_rad": 2.8872,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -62.47,
+    "phase_rad": 2.8872,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4956,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.97,
+    "phase_rad": -1.7337,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -105.97,
+    "phase_rad": -1.7337,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -82.09,
+    "phase_rad": -1.4955,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -79.9,
+    "phase_rad": 1.9735,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -114.81,
+    "phase_rad": -2.3966,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -107.93,
+    "phase_rad": 0.9824,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -107.93,
+    "phase_rad": 0.9824,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -114.8,
+    "phase_rad": -2.3966,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -97.3,
+    "phase_rad": 1.0599,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.46
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -62.44,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -62.47,
+   "phase_rad": 2.8872,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -62.47,
+    "phase_rad": 2.8872,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -83.78,
+    "phase_rad": -1.5731,
+    "delay_ns": 33.3564
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -103.57,
+    "phase_rad": 0.2499,
+    "delay_ns": 46.699
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.6
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -68.9,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -69.1,
+   "phase_rad": 1.2134,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -69.1,
+    "phase_rad": 1.2134,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -86.26,
+    "phase_rad": -1.9468,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -86.26,
+    "phase_rad": -1.9468,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.24,
+    "phase_rad": 0.7898,
+    "delay_ns": 32.6893
+   }
+  ],
+  "attenuation_db_vs_no_wall": 13.06
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 0,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -65.62,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -65.79,
+   "phase_rad": -1.0913,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -65.79,
+    "phase_rad": -1.0913,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -82.8,
+    "phase_rad": 0.9085,
+    "delay_ns": 20.3474
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -82.8,
+    "phase_rad": 0.9085,
+    "delay_ns": 20.3474
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.78
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -57.09,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -57.09,
+   "phase_rad": 0.6483,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -57.09,
+    "phase_rad": 0.6483,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -60.37,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -60.37,
+   "phase_rad": -3.0048,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -60.37,
+    "phase_rad": -3.0048,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 3.28
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 6,
+  "total_power_db": -63.54,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.65,
+   "phase_rad": -0.3748,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.65,
+    "phase_rad": -0.3748,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.49,
+    "phase_rad": 2.7031,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.49,
+    "phase_rad": 2.7032,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -83.97,
+    "phase_rad": -2.0612,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.44,
+    "phase_rad": -0.7724,
+    "delay_ns": 70.7942
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -103.86,
+    "phase_rad": 2.4693,
+    "delay_ns": 24.2747
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.45
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 8,
+  "total_power_db": -63.54,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.65,
+   "phase_rad": -0.3748,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.65,
+    "phase_rad": -0.3748,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.49,
+    "phase_rad": 2.7034,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -84.49,
+    "phase_rad": 2.7034,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -83.98,
+    "phase_rad": 1.4315,
+    "delay_ns": 24.2747
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.98,
+    "phase_rad": 2.4362,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -109.6,
+    "phase_rad": 0.2959,
+    "delay_ns": 146.5439
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -106.98,
+    "phase_rad": 2.4361,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -103.54,
+    "phase_rad": 2.9839,
+    "delay_ns": 25.456
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.45
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -63.62,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -63.65,
+   "phase_rad": -0.3747,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -63.65,
+    "phase_rad": -0.3747,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -85.4,
+    "phase_rad": 0.1354,
+    "delay_ns": 35.3011
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -104.95,
+    "phase_rad": -2.4189,
+    "delay_ns": 48.1073
+   }
+  ],
+  "attenuation_db_vs_no_wall": 6.53
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -70.1,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -70.21,
+   "phase_rad": -1.3979,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -70.21,
+    "phase_rad": -1.3979,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.54,
+    "phase_rad": -3.1179,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -90.54,
+    "phase_rad": -3.1179,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -91.91,
+    "phase_rad": 2.2115,
+    "delay_ns": 34.6714
+   }
+  ],
+  "attenuation_db_vs_no_wall": 13.01
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 30,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -66.85,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -66.93,
+   "phase_rad": 2.2549,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -66.93,
+    "phase_rad": 2.2549,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -87.26,
+    "phase_rad": -1.2116,
+    "delay_ns": 23.3995
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -87.26,
+    "phase_rad": -1.2116,
+    "delay_ns": 23.3995
+   }
+  ],
+  "attenuation_db_vs_no_wall": 9.76
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -61.86,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -61.86,
+   "phase_rad": 2.8389,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -61.86,
+    "phase_rad": 2.8389,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -66.21,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -66.21,
+   "phase_rad": 0.0546,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -66.21,
+    "phase_rad": 0.0546,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 4.35
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 6,
+  "total_power_db": -70.46,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -70.57,
+   "phase_rad": -2.7299,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -70.57,
+    "phase_rad": -2.7299,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -94.59,
+    "phase_rad": -1.4937,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -94.59,
+    "phase_rad": -1.4936,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -87.98,
+    "phase_rad": -2.5225,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -103.47,
+    "phase_rad": 1.635,
+    "delay_ns": 77.9741
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -106.93,
+    "phase_rad": -2.3884,
+    "delay_ns": 40.7112
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.6
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -70.46,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -70.57,
+   "phase_rad": -2.7297,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -70.57,
+    "phase_rad": -2.7297,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -94.6,
+    "phase_rad": -1.4934,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -94.6,
+    "phase_rad": -1.4934,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -88.62,
+    "phase_rad": -1.6178,
+    "delay_ns": 40.7112
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -103.51,
+    "phase_rad": -1.1794,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -103.51,
+    "phase_rad": -1.1795,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -109.71,
+    "phase_rad": -0.8568,
+    "delay_ns": 41.4265
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.6
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -70.56,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -70.57,
+   "phase_rad": -2.7295,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -70.57,
+    "phase_rad": -2.7295,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -95.84,
+    "phase_rad": -2.6508,
+    "delay_ns": 48.1073
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -116.98,
+    "phase_rad": -0.0138,
+    "delay_ns": 58.1589
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.7
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -79.1,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -79.28,
+   "phase_rad": -2.0154,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -79.28,
+    "phase_rad": -2.0154,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -96.48,
+    "phase_rad": -1.8634,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -96.47,
+    "phase_rad": -1.8636,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -102.59,
+    "phase_rad": -1.9995,
+    "delay_ns": 47.6471
+   }
+  ],
+  "attenuation_db_vs_no_wall": 17.24
+ },
+ {
+  "material": "brick",
+  "incidence_deg": 60,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -74.75,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -74.92,
+   "phase_rad": 0.7681,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -74.92,
+    "phase_rad": 0.7681,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -91.97,
+    "phase_rad": -2.6767,
+    "delay_ns": 40.1955
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -91.97,
+    "phase_rad": -2.6767,
+    "delay_ns": 40.1955
+   }
+  ],
+  "attenuation_db_vs_no_wall": 12.89
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -55.84,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -55.84,
+   "phase_rad": -1.7221,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -55.84,
+    "phase_rad": -1.7221,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -63.89,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -63.89,
+   "phase_rad": -0.9341,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -63.89,
+    "phase_rad": -0.9341,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.05
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "B one plane",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 1,
+  "total_power_db": -63.89,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -63.89,
+   "phase_rad": -0.9341,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -63.89,
+    "phase_rad": -0.9341,
+    "delay_ns": 20.0138
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.05
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 10,
+  "total_power_db": -71.71,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -71.95,
+   "phase_rad": -0.146,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -71.95,
+    "phase_rad": -0.146,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3312,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.08,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -88.24,
+    "phase_rad": 1.5956,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -120.56,
+    "phase_rad": -2.2098,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.56,
+    "phase_rad": -2.2271,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.56,
+    "phase_rad": -2.2271,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -120.55,
+    "phase_rad": -2.21,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -104.53,
+    "phase_rad": -2.946,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 15.87
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "C one box 0.1 m (current)",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 10,
+  "total_power_db": -71.71,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -71.95,
+   "phase_rad": -0.146,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -71.95,
+    "phase_rad": -0.146,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3313,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.08,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -88.24,
+    "phase_rad": 1.5956,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -120.56,
+    "phase_rad": -2.2098,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.56,
+    "phase_rad": -2.2271,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.56,
+    "phase_rad": -2.2271,
+    "delay_ns": 135.0189
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -120.55,
+    "phase_rad": -2.21,
+    "delay_ns": 69.8448
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -104.53,
+    "phase_rad": -2.946,
+    "delay_ns": 21.3481
+   }
+  ],
+  "attenuation_db_vs_no_wall": 15.87
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 11,
+  "total_power_db": -71.72,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -71.95,
+   "phase_rad": -0.146,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -71.95,
+    "phase_rad": -0.146,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.09,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.09,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -88.52,
+    "phase_rad": -2.4411,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 0.9976,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 2.4486,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 2.4486,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.14,
+    "phase_rad": 0.9975,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -105.06,
+    "phase_rad": 1.5469,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 15.88
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "C2 one box 0.2 m",
+  "rays": 1000000,
+  "seed": 2,
+  "valid_paths": 11,
+  "total_power_db": -71.72,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -71.95,
+   "phase_rad": -0.146,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -71.95,
+    "phase_rad": -0.146,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.09,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -121.09,
+    "phase_rad": -0.6924,
+    "delay_ns": 134.9183
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -89.89,
+    "phase_rad": 0.3314,
+    "delay_ns": 69.6502
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -88.52,
+    "phase_rad": -2.4411,
+    "delay_ns": 21.3481
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 0.9976,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 2.4486,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.15,
+    "phase_rad": 2.4486,
+    "delay_ns": 135.1227
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -122.14,
+    "phase_rad": 0.9975,
+    "delay_ns": 70.0453
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -105.06,
+    "phase_rad": 1.5469,
+    "delay_ns": 22.6824
+   }
+  ],
+  "attenuation_db_vs_no_wall": 15.88
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -71.91,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -71.95,
+   "phase_rad": -0.146,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -71.95,
+    "phase_rad": -0.146,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -92.4,
+    "phase_rad": 0.2955,
+    "delay_ns": 33.3564
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -111.33,
+    "phase_rad": 0.7369,
+    "delay_ns": 46.699
+   }
+  ],
+  "attenuation_db_vs_no_wall": 16.07
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -87.81,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -88.05,
+   "phase_rad": 1.4302,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -88.05,
+    "phase_rad": 1.4302,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -104.35,
+    "phase_rad": -3.1114,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -104.35,
+    "phase_rad": -3.1115,
+    "delay_ns": 20.681
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -108.33,
+    "phase_rad": -0.3749,
+    "delay_ns": 32.6893
+   }
+  ],
+  "attenuation_db_vs_no_wall": 31.97
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 0,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -79.79,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -80.0,
+   "phase_rad": 0.6421,
+   "delay_ns": 20.0138
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -80.0,
+    "phase_rad": 0.6421,
+    "delay_ns": 20.0138
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -96.16,
+    "phase_rad": 1.2604,
+    "delay_ns": 20.3474
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -96.16,
+    "phase_rad": 1.2604,
+    "delay_ns": 20.3474
+   }
+  ],
+  "attenuation_db_vs_no_wall": 23.95
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -57.09,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -57.09,
+   "phase_rad": 0.6483,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -57.09,
+    "phase_rad": 0.6483,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -65.93,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -65.93,
+   "phase_rad": 1.7297,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -65.93,
+    "phase_rad": 1.7297,
+    "delay_ns": 23.11
+   }
+  ],
+  "attenuation_db_vs_no_wall": 8.84
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -74.4,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -74.77,
+   "phase_rad": 2.811,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -74.77,
+    "phase_rad": 2.811,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -92.27,
+    "phase_rad": -1.8177,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -92.27,
+    "phase_rad": -1.8177,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -87.62,
+    "phase_rad": -0.3,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -115.23,
+    "phase_rad": 1.7493,
+    "delay_ns": 70.7942
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -115.23,
+    "phase_rad": 1.7493,
+    "delay_ns": 70.7942
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -100.77,
+    "phase_rad": 2.7912,
+    "delay_ns": 24.2747
+   }
+  ],
+  "attenuation_db_vs_no_wall": 17.31
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -74.41,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -74.77,
+   "phase_rad": 2.811,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -74.77,
+    "phase_rad": 2.811,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -92.27,
+    "phase_rad": -1.8176,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -92.27,
+    "phase_rad": -1.8176,
+    "delay_ns": 70.6022
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -87.9,
+    "phase_rad": -3.0928,
+    "delay_ns": 24.2747
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -115.89,
+    "phase_rad": -1.3201,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -115.88,
+    "phase_rad": -1.3202,
+    "delay_ns": 70.992
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -101.58,
+    "phase_rad": -2.9886,
+    "delay_ns": 25.456
+   }
+  ],
+  "attenuation_db_vs_no_wall": 17.32
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -74.69,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -74.77,
+   "phase_rad": 2.8111,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -74.77,
+    "phase_rad": 2.8111,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -91.97,
+    "phase_rad": 1.922,
+    "delay_ns": 35.3011
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -110.24,
+    "phase_rad": -2.023,
+    "delay_ns": 48.1073
+   }
+  ],
+  "attenuation_db_vs_no_wall": 17.6
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -91.93,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -92.46,
+   "phase_rad": -1.3095,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -92.46,
+    "phase_rad": -1.3095,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -105.22,
+    "phase_rad": 1.8345,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -105.22,
+    "phase_rad": 1.8345,
+    "delay_ns": 23.6901
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -108.52,
+    "phase_rad": 0.9448,
+    "delay_ns": 34.6714
+   }
+  ],
+  "attenuation_db_vs_no_wall": 34.84
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 30,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -83.17,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -83.61,
+   "phase_rad": -2.3911,
+   "delay_ns": 23.11
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -83.61,
+    "phase_rad": -2.3911,
+    "delay_ns": 23.11
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -96.3,
+    "phase_rad": -0.996,
+    "delay_ns": 23.3995
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -96.3,
+    "phase_rad": -0.996,
+    "delay_ns": 23.3995
+   }
+  ],
+  "attenuation_db_vs_no_wall": 26.08
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "A none",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -61.86,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 0,
+   "n_refraction": 0,
+   "n_specular": 0,
+   "power_db": -61.86,
+   "phase_rad": 2.8389,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 0,
+    "n_refraction": 0,
+    "n_specular": 0,
+    "power_db": -61.86,
+    "phase_rad": 2.8389,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 0.0
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "B one plane",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 1,
+  "total_power_db": -73.88,
+  "smallest_depth_with_a_path": 1,
+  "direct_path": {
+   "n_interactions": 1,
+   "n_refraction": 1,
+   "n_specular": 0,
+   "power_db": -73.88,
+   "phase_rad": -1.7953,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 1,
+    "n_refraction": 1,
+    "n_specular": 0,
+    "power_db": -73.88,
+    "phase_rad": -1.7953,
+    "delay_ns": 40.0277
+   }
+  ],
+  "attenuation_db_vs_no_wall": 12.02
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "C one box 0.1 m (current)",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -84.63,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -85.89,
+   "phase_rad": -0.1465,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -85.89,
+    "phase_rad": -0.1465,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -101.41,
+    "phase_rad": 0.0098,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -101.41,
+    "phase_rad": 0.0099,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -92.32,
+    "phase_rad": 0.8249,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -111.44,
+    "phase_rad": -2.5641,
+    "delay_ns": 77.9741
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -111.44,
+    "phase_rad": -2.564,
+    "delay_ns": 77.9741
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -99.1,
+    "phase_rad": 1.656,
+    "delay_ns": 40.7112
+   }
+  ],
+  "attenuation_db_vs_no_wall": 22.77
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "C2 one box 0.2 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 7,
+  "total_power_db": -84.63,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -85.89,
+   "phase_rad": -0.1464,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -85.89,
+    "phase_rad": -0.1464,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -101.42,
+    "phase_rad": 0.0099,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 3,
+    "n_refraction": 2,
+    "n_specular": 1,
+    "power_db": -101.42,
+    "phase_rad": 0.0099,
+    "delay_ns": 77.7998
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -92.28,
+    "phase_rad": 1.724,
+    "delay_ns": 40.7112
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -111.37,
+    "phase_rad": 0.9322,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 2,
+    "n_specular": 3,
+    "power_db": -111.37,
+    "phase_rad": 0.9322,
+    "delay_ns": 78.1537
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -99.37,
+    "phase_rad": 3.074,
+    "delay_ns": 41.4265
+   }
+  ],
+  "attenuation_db_vs_no_wall": 22.77
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "D two planes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -85.08,
+  "smallest_depth_with_a_path": 2,
+  "direct_path": {
+   "n_interactions": 2,
+   "n_refraction": 2,
+   "n_specular": 0,
+   "power_db": -85.89,
+   "phase_rad": -0.1463,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 2,
+    "n_refraction": 2,
+    "n_specular": 0,
+    "power_db": -85.89,
+    "phase_rad": -0.1463,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 4,
+    "n_refraction": 2,
+    "n_specular": 2,
+    "power_db": -92.96,
+    "phase_rad": -0.1848,
+    "delay_ns": 48.1073
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 2,
+    "n_specular": 4,
+    "power_db": -106.13,
+    "phase_rad": 0.5984,
+    "delay_ns": 58.1589
+   }
+  ],
+  "attenuation_db_vs_no_wall": 23.22
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "E two boxes 0.1 m",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 4,
+  "total_power_db": -107.02,
+  "smallest_depth_with_a_path": 4,
+  "direct_path": {
+   "n_interactions": 4,
+   "n_refraction": 4,
+   "n_specular": 0,
+   "power_db": -109.93,
+   "phase_rad": -3.1318,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 4,
+    "n_refraction": 4,
+    "n_specular": 0,
+    "power_db": -109.93,
+    "phase_rad": -3.1318,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -116.07,
+    "phase_rad": -2.1877,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -116.07,
+    "phase_rad": -2.1877,
+    "delay_ns": 40.3654
+   },
+   {
+    "n_interactions": 6,
+    "n_refraction": 4,
+    "n_specular": 2,
+    "power_db": -113.22,
+    "phase_rad": -2.7971,
+    "delay_ns": 47.6471
+   }
+  ],
+  "attenuation_db_vs_no_wall": 45.16
+ },
+ {
+  "material": "concrete",
+  "incidence_deg": 60,
+  "case": "F one wall as two face-sharing 0.05 m boxes",
+  "rays": 200000,
+  "seed": 1,
+  "valid_paths": 3,
+  "total_power_db": -96.27,
+  "smallest_depth_with_a_path": 3,
+  "direct_path": {
+   "n_interactions": 3,
+   "n_refraction": 3,
+   "n_specular": 0,
+   "power_db": -97.91,
+   "phase_rad": 1.502,
+   "delay_ns": 40.0277
+  },
+  "all_paths": [
+   {
+    "n_interactions": 3,
+    "n_refraction": 3,
+    "n_specular": 0,
+    "power_db": -97.91,
+    "phase_rad": 1.502,
+    "delay_ns": 40.0277
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -104.29,
+    "phase_rad": -1.1715,
+    "delay_ns": 40.1955
+   },
+   {
+    "n_interactions": 5,
+    "n_refraction": 3,
+    "n_specular": 2,
+    "power_db": -104.29,
+    "phase_rad": -1.1715,
+    "delay_ns": 40.1955
+   }
+  ],
+  "attenuation_db_vs_no_wall": 34.41
+ }
+]

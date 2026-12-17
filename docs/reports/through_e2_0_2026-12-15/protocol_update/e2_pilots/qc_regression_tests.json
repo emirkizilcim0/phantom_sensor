@@ -1,0 +1,101 @@
+{
+ "all_ok": true,
+ "results": [
+  {
+   "case": "valid occupied",
+   "expected_pass": true,
+   "got_pass": true,
+   "failed_checks": [],
+   "ok": true
+  },
+  {
+   "case": "valid empty",
+   "expected_pass": true,
+   "got_pass": true,
+   "failed_checks": [],
+   "ok": true
+  },
+  {
+   "case": "missing LiDAR",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "lidar_coverage",
+    "never_seen_every_scan"
+   ],
+   "ok": true
+  },
+  {
+   "case": "missing target coordinates",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "target_coordinates"
+   ],
+   "ok": true
+  },
+  {
+   "case": "only two windows",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "events"
+   ],
+   "ok": true
+  },
+  {
+   "case": "aborted trial",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "events"
+   ],
+   "ok": true
+  },
+  {
+   "case": "unfinished trial",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "events"
+   ],
+   "ok": true
+  },
+  {
+   "case": "driving mark inside a window",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "events"
+   ],
+   "ok": true
+  },
+  {
+   "case": "visible human",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "never_seen_every_scan"
+   ],
+   "ok": true
+  },
+  {
+   "case": "0.3 s packet gap",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "packet_coverage"
+   ],
+   "ok": true
+  },
+  {
+   "case": "invalid (legacy) layout",
+   "expected_pass": false,
+   "got_pass": false,
+   "failed_checks": [
+    "csi_layout"
+   ],
+   "ok": true
+  }
+ ]
+}

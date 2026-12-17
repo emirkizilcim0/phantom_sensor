@@ -1,0 +1,25 @@
+Learned active sensing (13 Dec 2026) - rules written BEFORE any result of the corresponding experiment.
+
+F1 (feasibility, development rooms only, saved v4 observations - exploratory, decides only whether to continue):
+   learned EvidenceAccumulator (no map input, Wi-Fi embedding without the detour value) trained leave-one-room-group-out
+   on the 12 rendered development rooms, hidden person vs empty, 30 s:
+   CONTINUE if its three-stop AUC >= the single-observation AUC + 0.03 AND >= the plain-average diagnostic - 0.02
+   (a learned accumulator must at least match averaging; it need not beat it here, the data are tiny);
+   STRONG if it beats the plain-average diagnostic by >= 0.03 with a room-group bootstrap interval above 0.
+   STOP the accumulator line if it is below the single observation.
+
+Planned experiments (NOT launched; run in listening_env_v2 with SionnaProvider or a pre-rendered bank; confirmation
+set = never-seen missions in Area 6 + Proc_49-56, 14 missions / 9 buildings, never used before; units = missions,
+building-level intervals reported alongside):
+E1 learned accumulation (B) vs diagnostic accumulation (A), same observations: adopt B if never-seen hidden recall at a
+   frozen deployment threshold (chosen on development data for 5% false alarms) >= A + 5 points, with the false-alarm rate
+   on confirmation empty missions not above 10%, and AUC not lower.
+E2 learned listening policy (E) vs patrol (D), both with the SAME learned accumulator, equal mission time (setting A)
+   and equal listening time (setting B): adopt if never-seen recall at the frozen threshold >= patrol + 10 points in
+   setting A, with zero collision violations and no increase in unintended LiDAR sightings of never-seen people.
+E3 localization: a policy / memory variant counts as improving localization only if within-2 m for never-seen people
+   improves >= 10 points over the online-map-only network AND over the same system with shuffled Wi-Fi, with
+   mission-level intervals above 0. Otherwise the finest supported resolution (hidden region / room) is reported.
+Sample size: with 14 confirmation missions x 3 scenarios, a 10-point difference in recall has a ~+-15-point interval;
+false alarms are estimated from >= 60 empty episodes (5 seeds x 14 missions + development) - a 5% target cannot be
+verified more finely than about +-5 points; results inside these limits are reported as INCONCLUSIVE.

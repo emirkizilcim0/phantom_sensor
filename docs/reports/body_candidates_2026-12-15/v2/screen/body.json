@@ -1,0 +1,39 @@
+{
+  "version": "body-v2",
+  "kind": "screen",
+  "yaw_deg": 0.0,
+  "dimensions": "metres",
+  "parts": [
+    {
+      "name": "screen",
+      "centre_m": [
+        0.0,
+        0.0,
+        0.862
+      ],
+      "bounds_m": [
+        [
+          -0.234,
+          0.0,
+          0.002
+        ],
+        [
+          0.234,
+          0.0,
+          1.722
+        ]
+      ],
+      "edges": 21,
+      "sha256": "38a27bec1912f12297359bf3be5fb65d6f6a28ef8c575d0bd0329bd6b7758b9c",
+      "slab_m": 0.24,
+      "triangles": 10
+    }
+  ],
+  "mesh_sha256": "24f773e598e0ccf5af2452f73513e9b3028f990ff9368602d71f074491e21d6b",
+  "floor_gap_m": 0.002,
+  "edges": 21,
+  "rest_envelope_radius_m": 0.234,
+  "validated_rf": false,
+  "relative_permittivity": 52.7,
+  "conductivity_S_m": 1.74
+}

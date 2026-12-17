@@ -1,0 +1,542 @@
+[
+ {
+  "rx_offset_m": 0.0,
+  "body": "none",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "none",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": false,
+  "paths": 5,
+  "power_db": -53.23,
+  "refractions_on_strongest": 2,
+  "shadow_db": -2.61
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": true,
+  "paths": 19,
+  "power_db": -52.65,
+  "refractions_on_strongest": 2,
+  "shadow_db": -3.19
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "muscle slab 0.12",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "muscle slab 0.12",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "cross plates muscle 0.24",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "cross plates muscle 0.24",
+  "diffraction": true,
+  "paths": 4,
+  "power_db": -64.62,
+  "refractions_on_strongest": 0,
+  "shadow_db": 8.78
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "cross plates wood 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -59.63,
+  "refractions_on_strongest": 1,
+  "shadow_db": 3.79
+ },
+ {
+  "rx_offset_m": 0.0,
+  "body": "cross plates wood 0.24",
+  "diffraction": true,
+  "paths": 5,
+  "power_db": -58.46,
+  "refractions_on_strongest": 1,
+  "shadow_db": 2.62
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "none",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "none",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": false,
+  "paths": 3,
+  "power_db": -56.62,
+  "refractions_on_strongest": 2,
+  "shadow_db": 0.78
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": true,
+  "paths": 12,
+  "power_db": -55.6,
+  "refractions_on_strongest": 2,
+  "shadow_db": -0.24
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "muscle slab 0.12",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "muscle slab 0.12",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "cross plates muscle 0.24",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "cross plates muscle 0.24",
+  "diffraction": true,
+  "paths": 4,
+  "power_db": -64.61,
+  "refractions_on_strongest": 0,
+  "shadow_db": 8.77
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "cross plates wood 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -59.63,
+  "refractions_on_strongest": 1,
+  "shadow_db": 3.79
+ },
+ {
+  "rx_offset_m": 0.02,
+  "body": "cross plates wood 0.24",
+  "diffraction": true,
+  "paths": 5,
+  "power_db": -58.46,
+  "refractions_on_strongest": 1,
+  "shadow_db": 2.62
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "none",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "none",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -55.84,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": false,
+  "paths": 3,
+  "power_db": -56.62,
+  "refractions_on_strongest": 2,
+  "shadow_db": 0.78
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": true,
+  "paths": 10,
+  "power_db": -55.66,
+  "refractions_on_strongest": 2,
+  "shadow_db": -0.18
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "muscle slab 0.12",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "muscle slab 0.12",
+  "diffraction": true,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "cross plates muscle 0.24",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "cross plates muscle 0.24",
+  "diffraction": true,
+  "paths": 4,
+  "power_db": -64.43,
+  "refractions_on_strongest": 0,
+  "shadow_db": 8.59
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "cross plates wood 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -59.63,
+  "refractions_on_strongest": 1,
+  "shadow_db": 3.79
+ },
+ {
+  "rx_offset_m": 0.1,
+  "body": "cross plates wood 0.24",
+  "diffraction": true,
+  "paths": 5,
+  "power_db": -58.42,
+  "refractions_on_strongest": 1,
+  "shadow_db": 2.58
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "none",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.85,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "none",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -55.85,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": false,
+  "paths": 3,
+  "power_db": -56.64,
+  "refractions_on_strongest": 2,
+  "shadow_db": 0.79
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": true,
+  "paths": 10,
+  "power_db": -55.33,
+  "refractions_on_strongest": 2,
+  "shadow_db": -0.52
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -64.21,
+  "refractions_on_strongest": 0,
+  "shadow_db": 8.36
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "muscle slab 0.12",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "muscle slab 0.12",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -64.21,
+  "refractions_on_strongest": 0,
+  "shadow_db": 8.36
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "cross plates muscle 0.24",
+  "diffraction": false,
+  "paths": 0,
+  "power_db": null,
+  "refractions_on_strongest": null,
+  "shadow_db": null
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "cross plates muscle 0.24",
+  "diffraction": true,
+  "paths": 4,
+  "power_db": -63.02,
+  "refractions_on_strongest": 0,
+  "shadow_db": 7.17
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "cross plates wood 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -59.64,
+  "refractions_on_strongest": 1,
+  "shadow_db": 3.79
+ },
+ {
+  "rx_offset_m": 0.3,
+  "body": "cross plates wood 0.24",
+  "diffraction": true,
+  "paths": 5,
+  "power_db": -58.03,
+  "refractions_on_strongest": 1,
+  "shadow_db": 2.18
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "none",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "none",
+  "diffraction": true,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "wood slab 0.08 (current)",
+  "diffraction": true,
+  "paths": 6,
+  "power_db": -55.12,
+  "refractions_on_strongest": 0,
+  "shadow_db": -0.76
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "muscle slab 0.24 (sweep v2)",
+  "diffraction": true,
+  "paths": 2,
+  "power_db": -55.21,
+  "refractions_on_strongest": 0,
+  "shadow_db": -0.67
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "muscle slab 0.12",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "muscle slab 0.12",
+  "diffraction": true,
+  "paths": 2,
+  "power_db": -55.21,
+  "refractions_on_strongest": 0,
+  "shadow_db": -0.67
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "cross plates muscle 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "cross plates muscle 0.24",
+  "diffraction": true,
+  "paths": 3,
+  "power_db": -55.2,
+  "refractions_on_strongest": 0,
+  "shadow_db": -0.68
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "cross plates wood 0.24",
+  "diffraction": false,
+  "paths": 1,
+  "power_db": -55.88,
+  "refractions_on_strongest": 0,
+  "shadow_db": 0.0
+ },
+ {
+  "rx_offset_m": 0.6,
+  "body": "cross plates wood 0.24",
+  "diffraction": true,
+  "paths": 3,
+  "power_db": -55.19,
+  "refractions_on_strongest": 0,
+  "shadow_db": -0.69
+ }
+]

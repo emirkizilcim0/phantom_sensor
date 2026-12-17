@@ -1,0 +1,713 @@
+{
+  "project": "Kiroshi Optics",
+  "snapshot": "pre_e1_2026-12-14",
+  "captured_istanbul": "2026-12-14T16:52:12+03:00",
+  "scope": "Local default multi-person v4 plus historical candidates. Not a verification of hardware deployment. Rates use 0–1 fractions. Distances are metres.",
+  "local_archive": "slam_out/report_snapshots/pre_e1_2026-12-14",
+  "checkpoints": {
+    "installed/scan_cleaner": {
+      "path": "slam_out/scan_cleaner.pt",
+      "bytes": 202861,
+      "sha256": "c11701d2969ac27d772252f7dcc985113d9f3f9c8b0fbec77d1210b4ee8db63e",
+      "threshold": 0.85
+    },
+    "installed/detector": {
+      "path": "slam_out/det_smoke/lidar_person.pt",
+      "bytes": 359273,
+      "sha256": "d2919f640b9d6169424a900a058feeffd6cf531ee662f7579857b910926c2fc0",
+      "threshold": 0.925,
+      "map_threshold": 0.2
+    },
+    "installed/wifi_v4": {
+      "path": "slam_out/csi_presence_free_v4.pt",
+      "bytes": 1138437,
+      "sha256": "3a9c45074b4dd506f741150a428e166ea30ad4cf5784e62a1799ebab85c1fd8e",
+      "layout": "legacy",
+      "threshold": 0.52,
+      "best_epoch": 14
+    },
+    "installed/presence": {
+      "path": "slam_out/presence_mp.pt",
+      "bytes": 393999,
+      "sha256": "dda5cb6f1ee52d67e99945900898b755d8baedf97677e353c5c086586b643947",
+      "width": 32,
+      "step": 300
+    },
+    "installed/localization": {
+      "path": "slam_out/localization_mp.pt",
+      "bytes": 410645,
+      "sha256": "6237dc356de43aa9a155de96c318af31c74e3cc15a1dbdad960d29a1c6f4897a",
+      "width": 32,
+      "step": 0
+    },
+    "installed/fusion_v4": {
+      "path": "slam_out/fusion_mp.pt",
+      "bytes": 69437,
+      "sha256": "0f2a336c710054eeb57548d4bb3908a0e7364b1f90bbd34d2d7c1f733e2373c2",
+      "nobody_bias": -0.7,
+      "step": 2000,
+      "hidden": 48,
+      "csi": "slam_out/csi_presence_free_v4.pt"
+    },
+    "installed/id_link": {
+      "path": "slam_out/id_link_installed.pt",
+      "bytes": 16013,
+      "sha256": "2f3d3586cc1f55de8a68af3da006d0231c8621f64f89b459de88257c8213978f",
+      "threshold": 0.05
+    },
+    "candidate/fusion_v5": {
+      "path": "slam_out/mp_v5/fusion_mp.pt",
+      "bytes": 69353,
+      "sha256": "7f6270bcbacf9dc8ad2a6f33bd270863cc2f8a8c8a79897caed3003a488d100a",
+      "nobody_bias": -0.3,
+      "step": 2000,
+      "csi": "slam_out/csi_presence_free_v4.pt",
+      "decision": "keep fusion v4"
+    },
+    "candidate/wifi_v5": {
+      "path": "slam_out/step2/csi_presence_free_v5.pt",
+      "bytes": 1138437,
+      "sha256": "6637f5dee301b80c4c6afc70f1b166a290626bb6824bfc211e7f3d7d5e95929d",
+      "layout": "legacy",
+      "threshold": 0.52,
+      "best_epoch": 12
+    },
+    "candidate/wifi_v5e": {
+      "path": "slam_out/csi_fix/csi_presence_free_v5e.pt",
+      "bytes": 1138477,
+      "sha256": "47a792a0b055e6e8323db7419169f51554a09ce7d39401bc6c09ae19c46f6f8f",
+      "layout": "espressif",
+      "threshold": 0.58,
+      "best_epoch": 15,
+      "decision": "research baseline only"
+    },
+    "candidate/two_window": {
+      "path": "slam_out/two_window/csi_two_window.pt",
+      "bytes": 1782093,
+      "sha256": "fbfa5a0bbbbb9aadebbd7eb143a208531f94f77d05d1e19d0b4b3ac578da16f3",
+      "decision": "rejected"
+    },
+    "step2/presence": {
+      "path": "slam_out/step2/presence_mp.pt",
+      "bytes": 395151,
+      "sha256": "1d3b25d014696161bb66cdb91948c78ea5e7f80d20023463df439f065db38afd",
+      "decision": "not installed"
+    },
+    "step2/localization": {
+      "path": "slam_out/step2/localization_mp.pt",
+      "bytes": 411861,
+      "sha256": "ebec1c2be60d0bebeb25e7bb4030b5c4e3decdf67d478468a184ee52a6c23894",
+      "decision": "not installed"
+    },
+    "step2/fusion": {
+      "path": "slam_out/step2/fusion_mp.pt",
+      "bytes": 69289,
+      "sha256": "ecef9a77686e9e7d619f916e290fbffde40329570c8435e359558c43530dfbc0",
+      "decision": "not installed"
+    }
+  },
+  "system": {
+    "conditions": {
+      "all|clear|ok": {
+        "runs": 27,
+        "v4": {
+          "found": 0.7334,
+          "false": 0.1333,
+          "false_settled": 0.0992,
+          "count_exact": 0.5989,
+          "count_exact_multi": 0.2871,
+          "people_found": 0.4616,
+          "seen_found": 0.9398,
+          "hidden_found": 0.276,
+          "precision": 0.6957,
+          "seen_err": 0.061,
+          "hidden_err": 0.963,
+          "hidden_2m": 0.215,
+          "vis_correct": 0.9755,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.6704,
+          "false": 0.0747,
+          "false_settled": 0.0486,
+          "count_exact": 0.5735,
+          "count_exact_multi": 0.2765,
+          "people_found": 0.4361,
+          "seen_found": 0.935,
+          "hidden_found": 0.2424,
+          "precision": 0.7199,
+          "seen_err": 0.06,
+          "hidden_err": 0.94,
+          "hidden_2m": 0.1896,
+          "vis_correct": 0.9766,
+          "scans": 68284
+        }
+      },
+      "all|clear|stress": {
+        "runs": 27,
+        "v4": {
+          "found": 0.7559,
+          "false": 0.2138,
+          "false_settled": 0.2126,
+          "count_exact": 0.6004,
+          "count_exact_multi": 0.3193,
+          "people_found": 0.4724,
+          "seen_found": 0.9424,
+          "hidden_found": 0.29,
+          "precision": 0.6681,
+          "seen_err": 0.061,
+          "hidden_err": 1.002,
+          "hidden_2m": 0.2243,
+          "vis_correct": 0.9752,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.6823,
+          "false": 0.1473,
+          "false_settled": 0.1505,
+          "count_exact": 0.5662,
+          "count_exact_multi": 0.3058,
+          "people_found": 0.4447,
+          "seen_found": 0.938,
+          "hidden_found": 0.2532,
+          "precision": 0.6943,
+          "seen_err": 0.061,
+          "hidden_err": 0.988,
+          "hidden_2m": 0.1965,
+          "vis_correct": 0.9761,
+          "scans": 68284
+        }
+      },
+      "all|fog_light|ok": {
+        "runs": 27,
+        "v4": {
+          "found": 0.6719,
+          "false": 0.1063,
+          "false_settled": 0.0693,
+          "count_exact": 0.5572,
+          "count_exact_multi": 0.2438,
+          "people_found": 0.387,
+          "seen_found": 0.9217,
+          "hidden_found": 0.2234,
+          "precision": 0.6483,
+          "seen_err": 0.076,
+          "hidden_err": 1.226,
+          "hidden_2m": 0.162,
+          "vis_correct": 0.9369,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.6112,
+          "false": 0.0579,
+          "false_settled": 0.031,
+          "count_exact": 0.5302,
+          "count_exact_multi": 0.2345,
+          "people_found": 0.3647,
+          "seen_found": 0.9109,
+          "hidden_found": 0.1976,
+          "precision": 0.6715,
+          "seen_err": 0.075,
+          "hidden_err": 1.213,
+          "hidden_2m": 0.144,
+          "vis_correct": 0.9408,
+          "scans": 68284
+        }
+      },
+      "all|smoke_dense|ok": {
+        "runs": 27,
+        "v4": {
+          "found": 0.6111,
+          "false": 0.2067,
+          "false_settled": 0.1468,
+          "count_exact": 0.4295,
+          "count_exact_multi": 0.0644,
+          "people_found": 0.2097,
+          "seen_found": 0.6437,
+          "hidden_found": 0.1837,
+          "precision": 0.3296,
+          "seen_err": 0.277,
+          "hidden_err": 1.687,
+          "hidden_2m": 0.1126,
+          "vis_correct": 0.7599,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.5062,
+          "false": 0.1081,
+          "false_settled": 0.0698,
+          "count_exact": 0.4029,
+          "count_exact_multi": 0.0552,
+          "people_found": 0.1786,
+          "seen_found": 0.5817,
+          "hidden_found": 0.1543,
+          "precision": 0.3402,
+          "seen_err": 0.272,
+          "hidden_err": 1.686,
+          "hidden_2m": 0.0947,
+          "vis_correct": 0.7623,
+          "scans": 68284
+        }
+      },
+      "all|smoke_medium|ok": {
+        "runs": 27,
+        "v4": {
+          "found": 0.6266,
+          "false": 0.1312,
+          "false_settled": 0.088,
+          "count_exact": 0.5169,
+          "count_exact_multi": 0.1509,
+          "people_found": 0.2815,
+          "seen_found": 0.8091,
+          "hidden_found": 0.1812,
+          "precision": 0.5419,
+          "seen_err": 0.113,
+          "hidden_err": 1.484,
+          "hidden_2m": 0.1217,
+          "vis_correct": 0.8996,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.5453,
+          "false": 0.0674,
+          "false_settled": 0.0391,
+          "count_exact": 0.4833,
+          "count_exact_multi": 0.1384,
+          "people_found": 0.2569,
+          "seen_found": 0.7793,
+          "hidden_found": 0.1575,
+          "precision": 0.5728,
+          "seen_err": 0.112,
+          "hidden_err": 1.472,
+          "hidden_2m": 0.1066,
+          "vis_correct": 0.9029,
+          "scans": 68284
+        }
+      },
+      "all|stress|ok": {
+        "runs": 27,
+        "v4": {
+          "found": 0.659,
+          "false": 0.1326,
+          "false_settled": 0.1013,
+          "count_exact": 0.5371,
+          "count_exact_multi": 0.1652,
+          "people_found": 0.3385,
+          "seen_found": 0.8618,
+          "hidden_found": 0.1899,
+          "precision": 0.6134,
+          "seen_err": 0.122,
+          "hidden_err": 1.322,
+          "hidden_2m": 0.1359,
+          "vis_correct": 0.8931,
+          "scans": 68284
+        },
+        "v5": {
+          "found": 0.5816,
+          "false": 0.0731,
+          "false_settled": 0.0518,
+          "count_exact": 0.5036,
+          "count_exact_multi": 0.1567,
+          "people_found": 0.3132,
+          "seen_found": 0.8429,
+          "hidden_found": 0.1627,
+          "precision": 0.6455,
+          "seen_err": 0.121,
+          "hidden_err": 1.289,
+          "hidden_2m": 0.1174,
+          "vis_correct": 0.8971,
+          "scans": 68284
+        }
+      }
+    },
+    "unweighted_condition_means": {
+      "v4": {
+        "found": 0.6763167,
+        "false": 0.1539833,
+        "count_exact": 0.54,
+        "people_found": 0.35845,
+        "precision": 0.5828333,
+        "seen_found": 0.8530833,
+        "hidden_found": 0.2240333,
+        "hidden_2m": 0.1619167
+      },
+      "v5": {
+        "found": 0.5995,
+        "false": 0.0880833,
+        "count_exact": 0.50995,
+        "people_found": 0.3323667,
+        "precision": 0.6073667,
+        "seen_found": 0.8313,
+        "hidden_found": 0.1946167,
+        "hidden_2m": 0.1414667
+      }
+    },
+    "unit": "27 mission runs per condition; repeated runs across six conditions. Currently hidden includes previously seen people. v4 and v5 here are fusion configurations."
+  },
+  "localization_validation": {
+    "all": {
+      "hidden_moments": 10395,
+      "within_1m": 0.112,
+      "within_2m": 0.1391,
+      "seen < 2 s ago": {
+        "share": 0.106,
+        "within_1m": 0.6927
+      },
+      "2-10 s ago": {
+        "share": 0.236,
+        "within_1m": 0.1456
+      },
+      "10-30 s ago": {
+        "share": 0.213,
+        "within_1m": 0.0095
+      },
+      "> 30 s or never": {
+        "share": 0.445,
+        "within_1m": 0.005
+      }
+    },
+    "small-room-like": {
+      "hidden_moments": 634,
+      "within_1m": 0.388,
+      "within_2m": 0.4479,
+      "seen < 2 s ago": {
+        "share": 0.314,
+        "within_1m": 0.8945
+      },
+      "2-10 s ago": {
+        "share": 0.41,
+        "within_1m": 0.2462
+      },
+      "10-30 s ago": {
+        "share": 0.11,
+        "within_1m": 0.0571
+      },
+      "> 30 s or never": {
+        "share": 0.166,
+        "within_1m": 0.0
+      }
+    },
+    "wrong reports per scan (> 1.5 m from anyone)": 0.0584,
+    "best guess (strongest hidden peak): median error m": {
+      "seen < 2 s ago": {
+        "network": 0.39,
+        "within_1m": 0.723,
+        "guess_middle_of_seen_area": 4.28,
+        "cases": 1100
+      },
+      "2-10 s ago": {
+        "network": 2.16,
+        "within_1m": 0.279,
+        "guess_middle_of_seen_area": 4.66,
+        "cases": 2458
+      },
+      "10-30 s ago": {
+        "network": 4.47,
+        "within_1m": 0.082,
+        "guess_middle_of_seen_area": 5.61,
+        "cases": 2215
+      },
+      "> 30 s or never": {
+        "network": 5.02,
+        "within_1m": 0.072,
+        "guess_middle_of_seen_area": 5.74,
+        "cases": 4622
+      }
+    },
+    "best guess, small-room-like": {
+      "seen < 2 s ago": {
+        "network": 0.24,
+        "within_1m": 0.844,
+        "guess_middle_of_seen_area": 2.83,
+        "cases": 199
+      },
+      "2-10 s ago": {
+        "network": 1.27,
+        "within_1m": 0.431,
+        "guess_middle_of_seen_area": 3.17,
+        "cases": 260
+      },
+      "10-30 s ago": {
+        "network": 2.58,
+        "within_1m": 0.143,
+        "guess_middle_of_seen_area": 2.69,
+        "cases": 70
+      },
+      "> 30 s or never": {
+        "network": 4.37,
+        "within_1m": 0.143,
+        "guess_middle_of_seen_area": 3.2,
+        "cases": 105
+      }
+    }
+  },
+  "wifi_window_tests": {
+    "simulated unseen rooms": {
+      "v4": {
+        "as recorded": {
+          "f1": 0.5964,
+          "person_found": 0.4458,
+          "false_alarm": 0.0417,
+          "person_found_at_5pct_false_alarm": 0.454
+        },
+        "device running": {
+          "f1": 0.5577,
+          "person_found": 0.4016,
+          "false_alarm": 0.0326,
+          "person_found_at_5pct_false_alarm": 0.4214
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.5793,
+          "person_found": 0.4601,
+          "false_alarm": 0.1089,
+          "person_found_at_5pct_false_alarm": 0.4067
+        },
+        "csi_layout": "legacy"
+      },
+      "v5": {
+        "as recorded": {
+          "f1": 0.5851,
+          "person_found": 0.4333,
+          "false_alarm": 0.0404,
+          "person_found_at_5pct_false_alarm": 0.4388
+        },
+        "device running": {
+          "f1": 0.543,
+          "person_found": 0.3871,
+          "false_alarm": 0.0327,
+          "person_found_at_5pct_false_alarm": 0.3994
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.5394,
+          "person_found": 0.3979,
+          "false_alarm": 0.0657,
+          "person_found_at_5pct_false_alarm": 0.3825
+        },
+        "csi_layout": "legacy"
+      },
+      "v5e": {
+        "as recorded": {
+          "f1": 0.5929,
+          "person_found": 0.4375,
+          "false_alarm": 0.0324,
+          "person_found_at_5pct_false_alarm": 0.4524
+        },
+        "device running": {
+          "f1": 0.5653,
+          "person_found": 0.4094,
+          "false_alarm": 0.033,
+          "person_found_at_5pct_false_alarm": 0.4254
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.5562,
+          "person_found": 0.408,
+          "false_alarm": 0.05,
+          "person_found_at_5pct_false_alarm": 0.4081
+        },
+        "csi_layout": "espressif"
+      }
+    },
+    "3DO day 3 (measured)": {
+      "v4": {
+        "as recorded": {
+          "f1": 0.993,
+          "person_found": 0.9951,
+          "false_alarm": 0.0197,
+          "person_found_at_5pct_false_alarm": 0.9982
+        },
+        "device running": {
+          "f1": 0.9748,
+          "person_found": 0.9726,
+          "false_alarm": 0.0495,
+          "person_found_at_5pct_false_alarm": 0.9736
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.987,
+          "person_found": 0.9912,
+          "false_alarm": 0.0377,
+          "person_found_at_5pct_false_alarm": 0.9922
+        },
+        "csi_layout": "legacy"
+      },
+      "v5": {
+        "as recorded": {
+          "f1": 0.9944,
+          "person_found": 0.9959,
+          "false_alarm": 0.0152,
+          "person_found_at_5pct_false_alarm": 0.9982
+        },
+        "device running": {
+          "f1": 0.9763,
+          "person_found": 0.9765,
+          "false_alarm": 0.0518,
+          "person_found_at_5pct_false_alarm": 0.9746
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.9855,
+          "person_found": 0.9868,
+          "false_alarm": 0.0343,
+          "person_found_at_5pct_false_alarm": 0.9907
+        },
+        "csi_layout": "legacy"
+      },
+      "v5e": {
+        "as recorded": {
+          "f1": 0.9952,
+          "person_found": 0.9987,
+          "false_alarm": 0.018,
+          "person_found_at_5pct_false_alarm": 0.9992
+        },
+        "device running": {
+          "f1": 0.9859,
+          "person_found": 0.984,
+          "false_alarm": 0.0265,
+          "person_found_at_5pct_false_alarm": 0.9928
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.9913,
+          "person_found": 0.9969,
+          "false_alarm": 0.0315,
+          "person_found_at_5pct_false_alarm": 0.9982
+        },
+        "csi_layout": "espressif"
+      }
+    },
+    "HALOC file 5 (measured, all person)": {
+      "v4": {
+        "as recorded": {
+          "f1": 1.0,
+          "person_found": 1.0,
+          "false_alarm": null
+        },
+        "device running": {
+          "f1": 0.9817,
+          "person_found": 0.964,
+          "false_alarm": null
+        },
+        "bad Wi-Fi day": {
+          "f1": 1.0,
+          "person_found": 1.0,
+          "false_alarm": null
+        },
+        "csi_layout": "legacy"
+      },
+      "v5": {
+        "as recorded": {
+          "f1": 1.0,
+          "person_found": 1.0,
+          "false_alarm": null
+        },
+        "device running": {
+          "f1": 0.9928,
+          "person_found": 0.9856,
+          "false_alarm": null
+        },
+        "bad Wi-Fi day": {
+          "f1": 0.9928,
+          "person_found": 0.9856,
+          "false_alarm": null
+        },
+        "csi_layout": "legacy"
+      },
+      "v5e": {
+        "as recorded": {
+          "f1": 1.0,
+          "person_found": 1.0,
+          "false_alarm": null
+        },
+        "device running": {
+          "f1": 0.9928,
+          "person_found": 0.9856,
+          "false_alarm": null
+        },
+        "bad Wi-Fi day": {
+          "f1": 1.0,
+          "person_found": 1.0,
+          "false_alarm": null
+        },
+        "csi_layout": "espressif"
+      }
+    }
+  },
+  "history": {
+    "mp_v4/gate.txt": "runs per row [27]\n1. mean score v3 1.0110 -> v4 1.0312: PASS\n2. rows where found, count_exact and people_found all rise: 5 of 6: PASS\n3. one person, medium smoke, false alarms 0.2199 -> 0.1575: PASS\nINSTALL v4\n",
+    "mp_v5/gate.txt": "runs per row [27]\n1. dense smoke false alarms v4 0.2067 -> v5 0.1081 (needs <= 0.1567): PASS\n2. mean false alarms over 6 rows v4 0.1540 -> v5 0.0881: PASS\n3. mean score v4 1.0312 -> v5 1.0107 (needs >= 1.0211): FAIL\n4. rows where v5 beats v3 on found, count_exact and people_found: 1 of 6: FAIL\nKEEP v4\n",
+    "csi_fix/verdict.txt": "Verdict (13 Dec 2026, rule.txt): ACCEPT the Espressif CSI layout as the Wi-Fi base for further training.\nv5e vs v5 (test sets): 3DO day 3 people found at 5% FA 0.999 vs 0.998 (as recorded), 0.993 vs 0.975 (device);\nHALOC file 5 found 1.000 vs 1.000 (device 0.986 vs 0.986); simulated unseen rooms F1 0.593 vs 0.585.\nvs installed v4: simulated F1 0.593 vs 0.596, 3DO day 3 device 0.993 vs 0.974.\nNot installed: presence / localization / fusion read the Wi-Fi features and need retraining on v5e first.\n",
+    "two_window/verdict.txt": "Two-window network (13 Dec 2026) - verdict under rule.txt (written before training). REJECTED; v5e single-window stays.\nSimulated test, one decision per stop, at matched 5% false alarms, vs v5e averaged over the same <=10 s:\n (1) hidden still people, full: 42.9% vs 48.1% (needed +5)        FAIL\n (2) all people, full:          51.7% vs 58.0% (allowed -1)       FAIL\n (3) early 4 s:                 50.5% vs 48.3% (allowed -2)       pass\n (4) 3DO day 3: F1 1.000 vs 0.997, still people 100% vs 100%      pass\nBest epoch 3 of 16. CAVEAT (found 13 Dec): the training sampler gave >= 9 s of history to only 0.18% of examples, so the\n10 s branch was barely trained on what it is evaluated on; a stratified, strict retest is prepared\n(models/two_window_strict.py, slam_out/strict/plan.md) and not launched.\n",
+    "three_state/verdict.txt": "Three-state occupancy (13 Dec 2026) - verdict under rule.txt (written before results). Simulated test stops.\nv5e single-window, P only (thresholds from validation: empty <= 0.40, occupied >= 0.55):\n (1) confident accuracy 66.6% vs two-state 61.5% at the same 5% FA: +5.1 points (needed +3)       pass\n (2) coverage 83.8% (>= 80%); occupied recall 53.4% vs 57.2% (-3.8, allowed -5)                  pass\n (3) hidden people: confident accuracy 58.3% vs 54.0%: +4.3 points (needed +3)                   pass\n     (computed after the main run: slam_out/three_state/rule3_hidden.json - the main script omitted it)\n -> ADOPT the three-state output for v5e (uncertain = listen longer / keep map evidence). Nothing installed.\nReliability head (two-window): 57.4% vs 58.3% without it -> not kept. Calibration error of P is high (v5e 0.27):\n the thresholds are a validation-chosen decision rule on a network output - flagged for professor approval under\n the strict AI-only rule (alternative: a learned 3-class / selective-prediction head).\n",
+    "spatial/verdict.txt": "Controlled three-stop spatial feasibility (Task 1) - FINAL verdict, 13 Dec 2026 14:34, under rule.txt (written before rendering).\nSealed test rooms (Areas 3 and 6), scored once. Matched left/right, 12 rooms, 144 scenarios (1 dropped: LiDAR saw person).\n  A map 50.0% | B shuffled 56.9% [50.7, 63.2] | C one stop 45.1% [36.8, 53.5] | D 3x same stop 46.5% [38.2, 54.9]\n  E three stops 50.7% [43.8, 57.6] | G Wi-Fi only 3 stops 50.0% | F TRUE detours 3 stops (diagnostic) 76.4% [68.8, 83.3]\n  E-A +0.7 [-6.3, +7.6]; E-B -6.3 [-14.6, +2.1]; E-D +4.2 [-3.5, +12.5]; E beats D in 5/12 rooms.\nVERDICT: FAIL (E's interval upper bound 57.6% < 70%). Realistic placements (47 samples) agree (E 38.5%).\nScope of this verdict (corrected 13 Dec, at the user's request): it closes AMPLITUDE-based multi-stop left/right\nlocalization in this controlled setting only. The overall Wi-Fi localization decision stays OPEN until the complex-CSI\n(simulated) and multi-frequency experiments finish (slam_out/complex_csi/, slam_out/multifrequency/).\nPresence (separate pre-registered rule slam_out/spatial/presence_rule.txt): on the sealed test rooms, three stops vs the\nsame 30 s in one place: AUC 0.699 vs 0.623 (+0.077, room CI +0.019..+0.133), people found at 5% FA 44.5% vs 33.5% -> PASS\n(slam_out/spatial/presence_multistop_test.json). Development rooms: 0.721 vs 0.627.\n",
+    "complex_csi/verdict_localization.txt": "Complex CSI localization on real data (13 Dec 2026) - verdict under slam_out/complex_csi/rules.txt (frozen before results).\nInputs: 1 s windows, raw I/Q (Espressif layout). Same-environment data only (Tx/Rx positions unpublished).\n\nHALOC (6 recordings, leave-one-recording-out): median position error / coarse region balanced accuracy\n  median guess 4.72 m / 25%; shuffled CSI 4.79 / 22%; motion only 4.64 / 29%; recording time only 0.35 m / 94% (shortcut)\n  A amplitude 2.36 / 61%; A+ 2.38 / 57%; B raw I/Q 5.76 / 22%; D I/Q + invariance 4.71 / 25%; C subcarrier attention 4.71 / 25%;\n  E amplitude + I/Q fusion 2.45 / 54%.\n  Best complex vs A: E: error -5.9% (CI -14.5% .. +4.4%), region -6.7 pts (CI -11.3 .. -0.5); B/C/D far worse in 6/6 recordings.\n  -> FAIL for complex CSI. CAVEAT: every HALOC recording is one forward walk (R^2 x vs time 0.990-0.998, no real pauses),\n     so even A's 2.36 m may be drift-over-time tracking, not localization; HALOC supports no localization claim.\n3DO (train day 1, test day-1 test + days 2-3, 30 recordings):\n  median guess 1.065 m; shuffled 1.051; A 1.149; A+ 1.191; B 1.220; D 1.031; C 1.052; E 1.183 (region acc 20-35%, chance 25%).\n  No representation, amplitude included, beats the median guess -> the complex-vs-amplitude question is unanswerable here:\n  INCONCLUSIVE (by the rule's wording); practically: 1 s Wi-Fi windows carry no cross-day position information in this room.\nOVERALL LOCALIZATION: not PASS. Complex CSI adds no measurable spatial information on the available real data.\nPRESENCE: INCONCLUSIVE (ceiling on 3DO, per the frozen rule).\n",
+    "multifrequency/verdict.txt": "Multi-frequency verdict (13 Dec 2026), pre-written rule in slam_out/complex_csi/rules.txt: three channels must beat the\nbest single channel AND same-channel repeats by >= 5 points (spatial classification, equal packets / time) with the\n95% interval above 0.\nData: OLD (closed-wall-box) simulator, development rooms, 600 distinct packets per decision, 9 room-overlap groups.\nRESULT: FAIL. All configurations at chance for matched left/right (47.9-53.5%). Best, F (1/6/11 cross-frequency\nattention) 53.5%: vs best single channel (A6, 51.4%) +2.1 points, CI [-3.7, +7.6]; vs same-channel repeats (B, 50.0%)\n+3.9 points, CI [+0.7, +7.9]. HT40 47.9%.\nFrequency x position (frequency_position_dev.json): side accuracy 47.2-53.5% (group folds) and 47.9-52.1% (4 building\nfolds); presence AUC 0.48-0.51 in every cell. No configuration is above chance.\nScope: these are statements about the old simulator, where 6/6 weak development links had no ray path touching the\nperson (v6 Phase 1). They do not establish whether multi-frequency helps on the corrected simulator; per the v6\nresearch report it is not to be retested before a single-frequency learnability experiment (E1) is positive.\n"
+  },
+  "e1": {
+    "status": "Pending. No Stage 1 predictions used.",
+    "units": "One decision per mission after three sequential 10 s stops, one mobile Rx and one known Tx, online map only, no empty reference.",
+    "settings": {
+      "config": "E centreline d10",
+      "geometry": "centreline",
+      "depth": 10,
+      "rays": 1000000,
+      "seg": 10,
+      "ray_seed": 1,
+      "body": "box",
+      "material": "wood",
+      "scatter": 0.0,
+      "diffraction": false
+    },
+    "geometry": "v6-centreline-2",
+    "missions": {
+      "s3dis": 224,
+      "procedural": 460
+    },
+    "occupied": 540,
+    "empty": 144,
+    "lidar_scans": 118436,
+    "folds": 5,
+    "clusters": 63,
+    "primary_clusters": 56,
+    "primary_pairs": 252,
+    "criteria": "Along-route balanced accuracy >= 0.60, >= 0.05 above stronger of map-only and shuffled CSI, paired cluster 95% lower bound > 0. Half-width > 0.10 always inconclusive. Separate spatial checks and 2D errors required. See A3.",
+    "comparison": "Report new results in a separate file. No delta between historical and E1 tests without a matched rerun.",
+    "evaluation_sha256_at_snapshot": "6a3556315d56ea2697b5661f488e5e89fda61baf272baa920c49001dc36db7d4"
+  },
+  "sources_sha256": {
+    "slam_out/installed_system.json": "2af090cddc711ab76f4b6de19f59ab508818aaaabc66b1e54b0c5907f49a331c",
+    "slam_out/mp_v4/gate.txt": "f3b06f0920310867081272c7041858142796f38d06964f1994f580ac0e524e8c",
+    "slam_out/mp_v5/gate.txt": "62ec0e3aa34d9449a2decb7d6721e6f56920319a9996ed6749cba6eedd3f8f66",
+    "slam_out/mp_v5/compare_v4_v5.json": "41def3e7c015849c97becf5f395c3a4a839f3d6f162a3638bf421a9ceff07e5a",
+    "slam_out/mp_v5/apply_gate.py": "30fe2d8a5431a8b18b7d30957c95b602597fe47b483f34b1d00bbf2d7b01d784",
+    "slam_out/eval_hidden.json": "e6a4009cf0087cdafa40178da524b29f372f2238e0a3da327d9fc432632c887e",
+    "slam_out/csi_fix/eval_v4_vs_v5e.json": "5784e20082e76467751407fc187aecb4e66c0266c6d780e009955f64b9e8c8e2",
+    "slam_out/csi_fix/eval_v5_vs_v5e.json": "b6e56ce6079b8b9c1d546a63c126b7638f130443e66a7876f2efcdbae3ece222",
+    "slam_out/csi_fix/verdict.txt": "4191ecaef48ff49fc36b3c637200d4834e6f705a557d99fa5e82c7c0edc7ef90",
+    "slam_out/two_window/verdict.txt": "7cacc51c40410ff6c01d904eb68fa0e030faea2ff58aaf85243c0250f82cba05",
+    "slam_out/three_state/verdict.txt": "ed2e13ce8fee9d5c50c04223457890341d7078cc1867ad66e139f5dcdc43a15c",
+    "slam_out/spatial/verdict.txt": "efdfe908613f4fae933f6fdc1d791f89547ce3d463cb0d2486d126dce39b6a25",
+    "slam_out/complex_csi/verdict_localization.txt": "1a8ab0dc8efbb853a47fbf00db99222a6a4d2424cc23cd4bcf7ae9039de634e4",
+    "slam_out/multifrequency/verdict.txt": "faff5a492b1143e86e18e94e2a5bb25728f247d94a12bdaedb07685ac7cbcc62",
+    "slam_out/v6/phase3_observability/report.md": "a00a5bad30a82a2b539be520128f247e94914e41311b42921e2787449bc3139e",
+    "slam_out/v6/phase3_observability/preflight_report.md": "ccbd5f5352de2b5cb12187a4f4bb0f362c0723fdefb6387c02698b8df7c528dd",
+    "slam_out/v6/DECISION_REPORT.md": "d13e6f8b081d93c34c8ca9f6bf150e62a7a60dc52ae6db941052ca9bec0a9158",
+    "slam_out/v6/e1/E1_design_frozen.md": "be411ee3d2c4cd3d1cadb1443e0edb083461cd5d85aec828cde6b3b6dd0510fd",
+    "slam_out/v6/e1/stage1_lock.json": "4e55eeb96d3b253439513f91f7731bcad67dec0fb8ae4269aff44c241303fa92",
+    "slam_out/v6/e1/folds.json": "52bea245b6ad28918c4be7cfa5fbbef4e9ae063fabcdff39485c77e99e5369bf",
+    "slam_out/v6/e1/manifest.json": "6cd7438c29f2113fa611e2410c7879b56c83612804bff78115fb88281da5ae54",
+    "slam_out/v6/e1/manifest_proc.json": "098765c1e98f83a1b9888cbd5d55211b3185cb328a95f07e9a54e070efcc6ed1",
+    "slam_out/v6/e1/plan_proc.json": "a7225bad99f2962cd688c52dfca5075ff6bffe789ff208fcacc3c708ae8510a6",
+    "slam_out/spatial/plan.json": "8ec8358f0ae6f4a2c6e7286db5f6583ae5577454b89feceb5957f0098835d3e8",
+    "slam_out/v6/e1_perp/design.md": "393a271a42b0fe498325b0db3e89fdde8b730d84a8f18cdb9ee7fc52b68d4085",
+    "slam_out/step2/chain.progress": "62748b0d304ced0cee3dd16d4c259ddbd590e44098374904fe8a7ac43d5a4156",
+    "models/eval_wifi.py": "72e13f6dfa94f0ca213d0ce4f8f52ac2c6b20a4e5df2d6bb56a44dc21f9ba510",
+    "models/eval_hidden.py": "6f3c675bf98f03a76a44144242d1faad987ed60b287474290bd03f5f27d2580c",
+    "models/eval_mp.py": "23488ff3cbd77da2ab83db83dbd07e79bb032a4ec611b25671b07cb48267bb74",
+    "models/compare_mp.py": "0fb4a1214123e69bb68c4367a57d6a1b18d1b2ec0594803b100c88991b31ef43",
+    "models/csi_presence_free.py": "ad89f693b274b739079f84490a297db4b04ad9097bf88df223c623f83049138a",
+    "models/multi_person_nets.py": "aa7671de2da4379fccd91c2a8021290b36a5fb4ccf204cee4a7c402b2128a4f2",
+    "slam/person_fusion_mp.py": "778f2bc5c0a2dcc8b49011bb02164381ff4fc270e9cc90ff4b8e9708aee1705a",
+    "simulation/robot_testing/e1_eval.py": "6a3556315d56ea2697b5661f488e5e89fda61baf272baa920c49001dc36db7d4",
+    "simulation/robot_testing/e1_train.py": "a16e697dbee68ea1c2f7076fcb64f1df99fddc73f44959c46dd5388b493ec4b4",
+    "simulation/robot_testing/e1_data.py": "250478fa53f84a194a5fa56ece8c60b74c58b918fbc72090b358ec1e75b80577",
+    "simulation/robot_testing/e1_render.py": "88db28fce07de79942680aad49e38e29bc0d04d21cc75470d1ae74345ad65962",
+    "simulation/robot_testing/e1_missions.py": "21abaecc0c62ab630f60576391e7eb7a92cacbd20f8b570580a771cc0481fda7",
+    "simulation/robot_testing/v6_geometry_audit.py": "86062d28773e02cb2bfb8a08593fd2be3377c605951cb4ad5d7511786c331df1"
+  }
+}

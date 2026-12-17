@@ -1,0 +1,825 @@
+{
+ "created": "14 Dec 2026, before any E1 rendering",
+ "K": 5,
+ "rule": "test fold k; validation fold (k+1) % 5; training = the rest; shuffled controls draw from another cluster of the same partition",
+ "clusters": [
+  {
+   "source": "s3dis",
+   "cluster": "dev_20",
+   "rooms": [
+    "dev_00",
+    "dev_20"
+   ],
+   "primary_pairs": 8,
+   "stage1_missions": 20,
+   "fold": 2
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_01",
+   "rooms": [
+    "dev_01"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_02",
+   "rooms": [
+    "dev_02"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_03",
+   "rooms": [
+    "dev_03"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_19",
+   "rooms": [
+    "dev_04",
+    "dev_05",
+    "dev_08",
+    "dev_10",
+    "dev_14",
+    "dev_19"
+   ],
+   "primary_pairs": 24,
+   "stage1_missions": 60,
+   "fold": 0
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_15",
+   "rooms": [
+    "dev_06",
+    "dev_15"
+   ],
+   "primary_pairs": 8,
+   "stage1_missions": 20,
+   "fold": 1
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_23",
+   "rooms": [
+    "dev_07",
+    "dev_23"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 12,
+   "fold": 4
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_18",
+   "rooms": [
+    "dev_09",
+    "dev_18"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 16,
+   "fold": 4
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_11",
+   "rooms": [
+    "dev_11"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_12",
+   "rooms": [
+    "dev_12"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 3
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_13",
+   "rooms": [
+    "dev_13"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_16",
+   "rooms": [
+    "dev_16"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_17",
+   "rooms": [
+    "dev_17"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_21",
+   "rooms": [
+    "dev_21"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "s3dis",
+   "cluster": "dev_22",
+   "rooms": [
+    "dev_22"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_01",
+   "rooms": [
+    "proc_01"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_02",
+   "rooms": [
+    "proc_02"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_03",
+   "rooms": [
+    "proc_03"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_04",
+   "rooms": [
+    "proc_04"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_05",
+   "rooms": [
+    "proc_05"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_06",
+   "rooms": [
+    "proc_06"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_07",
+   "rooms": [
+    "proc_07"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_08",
+   "rooms": [
+    "proc_08"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_09",
+   "rooms": [
+    "proc_09"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_10",
+   "rooms": [
+    "proc_10"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_11",
+   "rooms": [
+    "proc_11"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_12",
+   "rooms": [
+    "proc_12"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_13",
+   "rooms": [
+    "proc_13"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_14",
+   "rooms": [
+    "proc_14"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_15",
+   "rooms": [
+    "proc_15"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_16",
+   "rooms": [
+    "proc_16"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_17",
+   "rooms": [
+    "proc_17"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_18",
+   "rooms": [
+    "proc_18"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_19",
+   "rooms": [
+    "proc_19"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_20",
+   "rooms": [
+    "proc_20"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_21",
+   "rooms": [
+    "proc_21"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_22",
+   "rooms": [
+    "proc_22"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_23",
+   "rooms": [
+    "proc_23"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_24",
+   "rooms": [
+    "proc_24"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_25",
+   "rooms": [
+    "proc_25"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_26",
+   "rooms": [
+    "proc_26"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_27",
+   "rooms": [
+    "proc_27"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_28",
+   "rooms": [
+    "proc_28"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_29",
+   "rooms": [
+    "proc_29"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_30",
+   "rooms": [
+    "proc_30"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_31",
+   "rooms": [
+    "proc_31"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_32",
+   "rooms": [
+    "proc_32"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_33",
+   "rooms": [
+    "proc_33"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_34",
+   "rooms": [
+    "proc_34"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_35",
+   "rooms": [
+    "proc_35"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_36",
+   "rooms": [
+    "proc_36"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_37",
+   "rooms": [
+    "proc_37"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_38",
+   "rooms": [
+    "proc_38"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_39",
+   "rooms": [
+    "proc_39"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_40",
+   "rooms": [
+    "proc_40"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_41",
+   "rooms": [
+    "proc_41"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_42",
+   "rooms": [
+    "proc_42"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_43",
+   "rooms": [
+    "proc_43"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_44",
+   "rooms": [
+    "proc_44"
+   ],
+   "primary_pairs": 0,
+   "stage1_missions": 6,
+   "fold": 3
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_45",
+   "rooms": [
+    "proc_45"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 4
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_46",
+   "rooms": [
+    "proc_46"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 0
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_47",
+   "rooms": [
+    "proc_47"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 1
+  },
+  {
+   "source": "procedural",
+   "cluster": "Proc_48",
+   "rooms": [
+    "proc_48"
+   ],
+   "primary_pairs": 4,
+   "stage1_missions": 10,
+   "fold": 2
+  }
+ ],
+ "folds": [
+  {
+   "fold": 0,
+   "clusters": [
+    "dev_19",
+    "Proc_11",
+    "Proc_16",
+    "Proc_22",
+    "Proc_29",
+    "Proc_35",
+    "Proc_40",
+    "Proc_46"
+   ],
+   "primary_pairs": 52,
+   "s3dis_clusters": 1,
+   "procedural_clusters": 7
+  },
+  {
+   "fold": 1,
+   "clusters": [
+    "dev_15",
+    "dev_13",
+    "dev_21",
+    "Proc_03",
+    "Proc_07",
+    "Proc_12",
+    "Proc_18",
+    "Proc_25",
+    "Proc_30",
+    "Proc_36",
+    "Proc_41",
+    "Proc_47"
+   ],
+   "primary_pairs": 52,
+   "s3dis_clusters": 3,
+   "procedural_clusters": 9
+  },
+  {
+   "fold": 2,
+   "clusters": [
+    "dev_20",
+    "dev_16",
+    "dev_22",
+    "Proc_04",
+    "Proc_08",
+    "Proc_13",
+    "Proc_19",
+    "Proc_26",
+    "Proc_32",
+    "Proc_37",
+    "Proc_42",
+    "Proc_48"
+   ],
+   "primary_pairs": 52,
+   "s3dis_clusters": 3,
+   "procedural_clusters": 9
+  },
+  {
+   "fold": 3,
+   "clusters": [
+    "dev_01",
+    "dev_03",
+    "dev_17",
+    "dev_12",
+    "Proc_01",
+    "Proc_05",
+    "Proc_09",
+    "Proc_14",
+    "Proc_20",
+    "Proc_27",
+    "Proc_33",
+    "Proc_38",
+    "Proc_43",
+    "Proc_17",
+    "Proc_24",
+    "Proc_44"
+   ],
+   "primary_pairs": 48,
+   "s3dis_clusters": 4,
+   "procedural_clusters": 12
+  },
+  {
+   "fold": 4,
+   "clusters": [
+    "dev_02",
+    "dev_11",
+    "dev_18",
+    "dev_23",
+    "Proc_02",
+    "Proc_06",
+    "Proc_10",
+    "Proc_15",
+    "Proc_21",
+    "Proc_28",
+    "Proc_34",
+    "Proc_39",
+    "Proc_45",
+    "Proc_23",
+    "Proc_31"
+   ],
+   "primary_pairs": 48,
+   "s3dis_clusters": 4,
+   "procedural_clusters": 11
+  }
+ ],
+ "room_fold": {
+  "dev_00": 2,
+  "dev_20": 2,
+  "dev_01": 3,
+  "dev_02": 4,
+  "dev_03": 3,
+  "dev_04": 0,
+  "dev_05": 0,
+  "dev_08": 0,
+  "dev_10": 0,
+  "dev_14": 0,
+  "dev_19": 0,
+  "dev_06": 1,
+  "dev_15": 1,
+  "dev_07": 4,
+  "dev_23": 4,
+  "dev_09": 4,
+  "dev_18": 4,
+  "dev_11": 4,
+  "dev_12": 3,
+  "dev_13": 1,
+  "dev_16": 2,
+  "dev_17": 3,
+  "dev_21": 1,
+  "dev_22": 2,
+  "proc_01": 3,
+  "proc_02": 4,
+  "proc_03": 1,
+  "proc_04": 2,
+  "proc_05": 3,
+  "proc_06": 4,
+  "proc_07": 1,
+  "proc_08": 2,
+  "proc_09": 3,
+  "proc_10": 4,
+  "proc_11": 0,
+  "proc_12": 1,
+  "proc_13": 2,
+  "proc_14": 3,
+  "proc_15": 4,
+  "proc_16": 0,
+  "proc_17": 3,
+  "proc_18": 1,
+  "proc_19": 2,
+  "proc_20": 3,
+  "proc_21": 4,
+  "proc_22": 0,
+  "proc_23": 4,
+  "proc_24": 3,
+  "proc_25": 1,
+  "proc_26": 2,
+  "proc_27": 3,
+  "proc_28": 4,
+  "proc_29": 0,
+  "proc_30": 1,
+  "proc_31": 4,
+  "proc_32": 2,
+  "proc_33": 3,
+  "proc_34": 4,
+  "proc_35": 0,
+  "proc_36": 1,
+  "proc_37": 2,
+  "proc_38": 3,
+  "proc_39": 4,
+  "proc_40": 0,
+  "proc_41": 1,
+  "proc_42": 2,
+  "proc_43": 3,
+  "proc_44": 3,
+  "proc_45": 4,
+  "proc_46": 0,
+  "proc_47": 1,
+  "proc_48": 2
+ }
+}

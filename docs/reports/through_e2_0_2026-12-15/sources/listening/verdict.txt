@@ -1,0 +1,14 @@
+Where to listen (Task 5) - verdict 13 Dec 2026 under rule.txt (written before any closed-loop result).
+Test rooms (12), 60 s per mission, every listen rendered with Sionna and judged by the frozen v5e network;
+24 hidden-person missions + 12 empty per policy. Travel cost chosen on dev rooms: 0.0.
+  people detected (P(someone) >= 0.8 at the end) / empty falsely reported:
+  stay 12.5% / 0% | patrol 16.7% / 0% | random 16.7% / 0% | binary-zone IG 20.8% / 8.3% | measured IG 16.7% / 0%
+  measured IG - stay +4.2 pts [0.0, +12.5]; - patrol +0.0 [-12.5, +12.5]; - binary-zone IG -4.2 [-16.7, +8.3] (room bootstrap)
+(1) >= max(stay, patrol) + 10 points: +0.0 -> FAIL. (2) false reports 0% -> pass. (3) vs binary-zone IG: 4 points fewer
+detections but 8.3 points fewer false reports -> "matches with fewer false reports" -> pass.
+VERDICT: NOT ADOPTED as a teacher (condition 1). The observed gain is 0 with an interval of +-12.5 points (24 missions):
+underpowered for a 10-point effect, so the result is "no evidence of a gain", not proof of none. Detection rates are low
+for every policy (12-21%): with a 0.8 posterior threshold most hidden people stay below it in 60 s.
+Compliance note: measured IG is a mathematical teacher (Bayesian update + information gain) and could only ever be a
+baseline under the strict AI-only rule. Related positive result: passive three-stop listening improves presence at equal
+time (slam_out/spatial/presence_multistop_test.json, PASS) - supports a LEARNED multi-stop presence / stop policy instead.

@@ -1,0 +1,9 @@
+Freeze before computing results. 24 T6 training and 8 validation buildings. Twelve new test buildings.
+Six hidden walks per station, one 4 s window ending at t=8. Fixed Tx and stationary Rx. Current position means last
+packet at t=7.99. Input is amplitude alone plus a single simulated scan with range noise and registered Tx.
+One shared candidate scorer with region geometry alone or with motion descriptors, three seeds. Rank T4 regions.
+Wi-Fi passes only with >=5 pp within 2 m over the strongest of T4, geometry scorer and all five within-room
+shifts averaged, paired building-bootstrap lower 95% endpoint above zero and no median error regression.
+Separate funnel on T4 first region, T6 density. Pick narrowest cap among 90/105/120/135/150 retaining coverage
+within 5 points of 150 on validation. Test success needs <=5 points coverage loss and >=15% area reduction.
+No promotion if signal convergence or physical credibility is unresolved. This is a conditional search benchmark.

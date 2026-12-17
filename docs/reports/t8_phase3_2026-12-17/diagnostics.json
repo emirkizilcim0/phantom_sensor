@@ -1,0 +1,383 @@
+{
+  "candidate_diagnostics": {
+    "covered": 63,
+    "uncovered": 100,
+    "same_near_far_class_all_three": 40,
+    "near_far_mixed_and_covered": 45,
+    "covered_and_none": 43,
+    "near_valid": 52,
+    "far_valid": 94,
+    "near_covered": 32,
+    "far_covered": 21,
+    "near_hits": 16,
+    "far_hits": 13
+  },
+  "t4_3": {
+    "none_full": {
+      "first_balanced": 0.15333031946956,
+      "hits": 25,
+      "within_1m": 8,
+      "median_m": 4.90825330102212,
+      "p90_m": 7.802708936872985,
+      "none_count": 127,
+      "hits_if_abstentions_count_as_misses": 11
+    },
+    "near_full": {
+      "first_balanced": 0.16561181434599154,
+      "hits": 27,
+      "within_1m": 8,
+      "median_m": 5.297667662074542,
+      "p90_m": 8.138072785601747,
+      "none_count": 135,
+      "hits_if_abstentions_count_as_misses": 10
+    },
+    "bins_full": {
+      "first_balanced": 0.19575045207956598,
+      "hits": 32,
+      "within_1m": 12,
+      "median_m": 4.3309103527121176,
+      "p90_m": 8.057524240221555,
+      "none_count": 130,
+      "hits_if_abstentions_count_as_misses": 12
+    },
+    "reg_full": {
+      "first_balanced": 0.1719409282700422,
+      "hits": 28,
+      "within_1m": 10,
+      "median_m": 4.978877334692902,
+      "p90_m": 8.138072785601747,
+      "none_count": 131,
+      "hits_if_abstentions_count_as_misses": 11
+    },
+    "none_shuffled_csi": {
+      "first_balanced": 0.188667872212176,
+      "hits": 31,
+      "within_1m": 12,
+      "median_m": 4.2283061922390415,
+      "p90_m": 7.363623065754733,
+      "none_count": 154,
+      "hits_if_abstentions_count_as_misses": 3
+    },
+    "near_shuffled_csi": {
+      "first_balanced": 0.18233875828812537,
+      "hits": 30,
+      "within_1m": 12,
+      "median_m": 4.355648289750627,
+      "p90_m": 7.5587806074827855,
+      "none_count": 152,
+      "hits_if_abstentions_count_as_misses": 4
+    },
+    "bins_shuffled_csi": {
+      "first_balanced": 0.188667872212176,
+      "hits": 31,
+      "within_1m": 12,
+      "median_m": 4.291412585928641,
+      "p90_m": 7.374731440957569,
+      "none_count": 158,
+      "hits_if_abstentions_count_as_misses": 2
+    },
+    "reg_shuffled_csi": {
+      "first_balanced": 0.188667872212176,
+      "hits": 31,
+      "within_1m": 12,
+      "median_m": 4.355648289750627,
+      "p90_m": 7.5587806074827855,
+      "none_count": 151,
+      "hits_if_abstentions_count_as_misses": 5
+    },
+    "none_map_only": {
+      "first_balanced": 0.1953737191078963,
+      "hits": 32,
+      "within_1m": 12,
+      "median_m": 4.30978221027688,
+      "p90_m": 7.5587806074827855,
+      "none_count": 154,
+      "hits_if_abstentions_count_as_misses": 3
+    },
+    "bins_no_person": {
+      "first_balanced": 0.1953737191078963,
+      "hits": 32,
+      "within_1m": 12,
+      "median_m": 4.30978221027688,
+      "p90_m": 7.5587806074827855,
+      "none_count": 154,
+      "hits_if_abstentions_count_as_misses": 3
+    },
+    "prior_order": {
+      "first_balanced": 0.1961271850512357,
+      "hits": 32,
+      "within_1m": 11,
+      "median_m": 4.1015361796987015,
+      "p90_m": 7.25740016346707,
+      "none_count": null,
+      "hits_if_abstentions_count_as_misses": 32
+    },
+    "exploratory": {
+      "near_full vs prior_order": {
+        "gain": -0.030515370705244155,
+        "interval": [
+          -0.09368293915271378,
+          0.03223917210750075
+        ],
+        "wins": 7,
+        "losses": 12
+      },
+      "near_full vs none_map_only": {
+        "gain": -0.029761904761904767,
+        "interval": [
+          -0.09993622675686493,
+          0.03645231359109133
+        ],
+        "wins": 10,
+        "losses": 15
+      },
+      "near_full vs near_shuffled_csi": {
+        "gain": -0.016726943942133837,
+        "interval": [
+          -0.08093200958327283,
+          0.04287703822243295
+        ],
+        "wins": 10,
+        "losses": 13
+      },
+      "bins_full vs prior_order": {
+        "gain": -0.00037673297166970765,
+        "interval": [
+          -0.05422258464427139,
+          0.058293195465378055
+        ],
+        "wins": 8,
+        "losses": 8
+      },
+      "bins_full vs none_map_only": {
+        "gain": 0.0003767329716696799,
+        "interval": [
+          -0.06499533939129977,
+          0.06973981898042819
+        ],
+        "wins": 10,
+        "losses": 10
+      },
+      "bins_full vs bins_shuffled_csi": {
+        "gain": 0.007082579867389971,
+        "interval": [
+          -0.04856598153577444,
+          0.06392236662106701
+        ],
+        "wins": 10,
+        "losses": 9
+      },
+      "reg_full vs prior_order": {
+        "gain": -0.024186256781193488,
+        "interval": [
+          -0.09446363717431132,
+          0.0449639200326242
+        ],
+        "wins": 8,
+        "losses": 12
+      },
+      "reg_full vs none_map_only": {
+        "gain": -0.0234327908378541,
+        "interval": [
+          -0.09911853670197117,
+          0.05039131910063923
+        ],
+        "wins": 8,
+        "losses": 12
+      },
+      "reg_full vs reg_shuffled_csi": {
+        "gain": -0.01672694394213381,
+        "interval": [
+          -0.09045612421738172,
+          0.053711526711727166
+        ],
+        "wins": 9,
+        "losses": 12
+      }
+    }
+  },
+  "dense": {
+    "none_full": {
+      "first_balanced": 0.1853526220614828,
+      "hits": 30,
+      "within_1m": 14,
+      "median_m": 4.753189064721927,
+      "p90_m": 9.947851859212498,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 30
+    },
+    "near_full": {
+      "first_balanced": 0.2166214587100663,
+      "hits": 35,
+      "within_1m": 16,
+      "median_m": 4.4096216056739355,
+      "p90_m": 9.929136362328467,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 35
+    },
+    "bins_full": {
+      "first_balanced": 0.2043399638336347,
+      "hits": 33,
+      "within_1m": 14,
+      "median_m": 4.314735465338458,
+      "p90_m": 9.746862622441268,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 33
+    },
+    "reg_full": {
+      "first_balanced": 0.21586799276672697,
+      "hits": 35,
+      "within_1m": 17,
+      "median_m": 4.4254654206096875,
+      "p90_m": 9.93380768002483,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 35
+    },
+    "none_shuffled_csi": {
+      "first_balanced": 0.13321277878239904,
+      "hits": 22,
+      "within_1m": 9,
+      "median_m": 5.73446362133554,
+      "p90_m": 9.045957914247294,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 22
+    },
+    "near_shuffled_csi": {
+      "first_balanced": 0.12130801687763712,
+      "hits": 20,
+      "within_1m": 7,
+      "median_m": 5.7443723711065315,
+      "p90_m": 9.230382168747711,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 20
+    },
+    "bins_shuffled_csi": {
+      "first_balanced": 0.13358951175406872,
+      "hits": 22,
+      "within_1m": 9,
+      "median_m": 5.474911051905342,
+      "p90_m": 9.295103052047581,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 22
+    },
+    "reg_shuffled_csi": {
+      "first_balanced": 0.12763713080168776,
+      "hits": 21,
+      "within_1m": 9,
+      "median_m": 5.73446362133554,
+      "p90_m": 9.351308619013398,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 21
+    },
+    "none_map_only": {
+      "first_balanced": 0.13321277878239904,
+      "hits": 22,
+      "within_1m": 9,
+      "median_m": 6.013920515836156,
+      "p90_m": 9.22486986249704,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 22
+    },
+    "bins_no_person": {
+      "first_balanced": 0.13283604581072936,
+      "hits": 22,
+      "within_1m": 7,
+      "median_m": 5.812403237787396,
+      "p90_m": 9.210038256793853,
+      "none_count": 0,
+      "hits_if_abstentions_count_as_misses": 22
+    },
+    "prior_order": {
+      "first_balanced": 0.13547317661241712,
+      "hits": 22,
+      "within_1m": 11,
+      "median_m": 4.7607685596674,
+      "p90_m": 7.5332624107295905,
+      "none_count": null,
+      "hits_if_abstentions_count_as_misses": 22
+    },
+    "exploratory": {
+      "near_full vs prior_order": {
+        "gain": 0.08114828209764918,
+        "interval": [
+          -0.010720697188449852,
+          0.17135718887007553
+        ],
+        "wins": 26,
+        "losses": 13
+      },
+      "near_full vs none_map_only": {
+        "gain": 0.08340867992766726,
+        "interval": [
+          -0.005065657925878776,
+          0.16691453820543517
+        ],
+        "wins": 25,
+        "losses": 12
+      },
+      "near_full vs near_shuffled_csi": {
+        "gain": 0.09531344183242918,
+        "interval": [
+          0.004961993781379822,
+          0.18809311702925732
+        ],
+        "wins": 26,
+        "losses": 11
+      },
+      "bins_full vs prior_order": {
+        "gain": 0.06886678722121758,
+        "interval": [
+          -0.022473852291421077,
+          0.15971135411093274
+        ],
+        "wins": 24,
+        "losses": 13
+      },
+      "bins_full vs none_map_only": {
+        "gain": 0.07112718505123566,
+        "interval": [
+          -0.013354021576918286,
+          0.15432904411764706
+        ],
+        "wins": 24,
+        "losses": 13
+      },
+      "bins_full vs bins_shuffled_csi": {
+        "gain": 0.07075045207956598,
+        "interval": [
+          -0.013702107613929792,
+          0.15467514822134384
+        ],
+        "wins": 23,
+        "losses": 12
+      },
+      "reg_full vs prior_order": {
+        "gain": 0.08039481615430985,
+        "interval": [
+          -0.013112051928581172,
+          0.1729224722667735
+        ],
+        "wins": 26,
+        "losses": 13
+      },
+      "reg_full vs none_map_only": {
+        "gain": 0.08265521398432793,
+        "interval": [
+          -0.003029147474137284,
+          0.16581429471905454
+        ],
+        "wins": 25,
+        "losses": 12
+      },
+      "reg_full vs reg_shuffled_csi": {
+        "gain": 0.08823086196503921,
+        "interval": [
+          0.005881350592817458,
+          0.16602741641804136
+        ],
+        "wins": 24,
+        "losses": 10
+      }
+    }
+  }
+}

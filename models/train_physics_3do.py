@@ -6,17 +6,19 @@ from pathlib import Path
 
 import numpy as np
 
-from models.csi_datasets import _read_csv_columns, find_sequences, official_split, parse_csi_strings
+from models.csi_datasets import _read_csv_columns, complex_cache_name, find_sequences, official_split, parse_csi_strings
 
 
 def read_sequence(sequence):
     directory = Path(sequence.path)
-    cache = directory / "csiposreg_complex.npy"
+    cache = directory / complex_cache_name()            # per CSI byte layout (models/csi_datasets.py)
     columns = ["class", "x", "y"]
     if not cache.exists():
         columns.append("data")
     table = _read_csv_columns(directory / "csiposreg.csv", columns)
     csi = np.load(cache) if cache.exists() else parse_csi_strings(table["data"])
+    if not cache.exists() and "data" in table:          # save the parsed sequence for next time
+        np.save(cache, csi)
     if cache.exists() and len(csi) != len(table["class"]):
         # A stale cache can shift the labels for every packet after a dropped row.
         table = _read_csv_columns(directory / "csiposreg.csv", ["class", "x", "y", "data"])

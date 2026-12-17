@@ -1,0 +1,19 @@
+# V6 transfer experiment 01 · 16 December 2026
+
+Written after the geometry and cache checks and before fitting. Primary comparison is the validation-selected learned fusion vs the validation-selected geometry, causal map or joint context network. The matched frozen context and the zero-coordinate and training-mean priors are additional comparisons. Score the position conditional on presence. No changes to installed models or sealed confirmation sets.
+
+## Data
+
+The split file fixes 14 training, eight validation, eight fresh procedural test rooms and six previously benchmarked test rooms. No building or area crosses a partition. The fresh rooms previously had planned coordinates and LiDAR maps but no GPU-B radio paths. They are new to these weights. Earlier unrelated studies may have used the same development layouts. Repeat rooms include Area 4 and are reported separately. Model selection uses validation only. Do not use test errors to refit or choose the model.
+
+Three straight stops with 10 s each. Robot heading is first to third stop, origin at stop two, positive y is left. Reproject maps, transmitter, poses and targets together. Apply the 32 cm swept-body check, 6 cm displacement cap and simulated 5.5 Hz LiDAR audit. No location on an excluded site is used. Uniform yaw, assumed 15–30 dB SNR, equal numbers of breathing, sway and limited shift trials. Independent draws per position, 24 training and 9 elsewhere. No empty-room reference, position candidates, prior floor plan or room label in the predictor. The geometry models assume known transmitter coordinates. Use unaltered H4-PO for all scoring and unaugmented training, with gain randomized within ±6 dB before receiver simulation for the augmented training condition only.
+
+## Learning
+
+Train from scratch. Learn spatial logits over 24 × 24 cells at 0.6 m. Loss combines coordinate error with cell supervision. Compare to a standalone V6 CSI regressor. Augment spatial learning with matching reflections of all inputs and labels, reversing the three listens on longitudinal reflection. Transverse mirroring in pairs gives 50% left and right during training. The standalone regressor gets a balanced sampler and no contradictory mirror labels. Inference averages the network's distributions over the four equivalent coordinate views. Train radio corrections to the selected context model, froze its weights before fitting radio. Use a within-room ranking loss comparing two positions. Compare V6 and a network sharing temporal filters across subcarriers. Compare with and without response augmentation under matched steps, batches and initialization. Select checkpoints on side-balanced validation median and use the mean of two fixed seeds' outputs per configuration. Select configurations by side-balanced validation median. Save predictions before scoring the fresh and repeated benchmarks. Do not change the primary outcome based on secondary results.
+
+## Outcome
+
+Primary metric is the median distance with half total weight on each transverse side, equal weight per trial inside a side. Also report unweighted median, within 1 and 2 m, P90, axis errors and direction, motion groups, individual buildings, and the effect of a matched within-room donor at least 1 m away. Preserve yaw, motion and receiver draws in swaps. Run the trained model without the person as a control. Bootstrap paired building groups 4,000 times. Count invalid single-side replicates separately. Data represent a small number of source groups and intervals omit retraining variation.
+
+For a clear success require a fresh-room median gain of at least 0.30 m vs the selected non-CSI network, lower paired interval above zero, at least 60% swaps approaching the donor, and lower median than the same model evaluated on no-person observations. Hold the repeat test separate. No fine-tuning on test rooms. Single local ledger, 1,200 GPU seconds ceiling for this study including extraction.

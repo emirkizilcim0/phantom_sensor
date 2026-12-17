@@ -1,0 +1,56 @@
+{
+ "E centreline d10": {
+  "variants": {
+   "stationary": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.08560162782669067,
+    "median_temporal_variation": 1.6692524127392971e-06,
+    "static_amplitude": "11/12"
+   },
+   "breathing": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.09146875143051147,
+    "median_temporal_variation": 0.018033508211374283,
+    "static_amplitude": "1/12"
+   },
+   "breathing+shifts": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.09343802556395531,
+    "median_temporal_variation": 0.02682055439800024,
+    "static_amplitude": "1/12"
+   },
+   "original (+lean)": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.10474725440144539,
+    "median_temporal_variation": 0.028012534137815237,
+    "static_amplitude": "0/12"
+   },
+   "doubled lean": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.1309969499707222,
+    "median_temporal_variation": 0.048366524279117584,
+    "static_amplitude": "0/12"
+   },
+   "walking 0.5 m/s": {
+    "links": 12,
+    "unobservable": "0/12",
+    "median_person_effect": 0.22350528836250305,
+    "median_temporal_variation": 0.059498002752661705,
+    "static_amplitude": "0/12"
+   }
+  },
+  "segmentation_median": {
+   "coarse_boundary_jump": 0.04623544216156006,
+   "coarse_within_step": 0.001816353586036712,
+   "fine10_vs_coarse50_max_rel_diff": 0.09941896423697472,
+   "fine_boundary_jump": 0.007880604825913906,
+   "fine_within_step": 0.0014877343783155084,
+   "coarse_boundary_over_within": 44.386323522641895
+  }
+ }
+}

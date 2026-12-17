@@ -1,0 +1,12 @@
+Multi-frequency verdict (13 Dec 2026), pre-written rule in slam_out/complex_csi/rules.txt: three channels must beat the
+best single channel AND same-channel repeats by >= 5 points (spatial classification, equal packets / time) with the
+95% interval above 0.
+Data: OLD (closed-wall-box) simulator, development rooms, 600 distinct packets per decision, 9 room-overlap groups.
+RESULT: FAIL. All configurations at chance for matched left/right (47.9-53.5%). Best, F (1/6/11 cross-frequency
+attention) 53.5%: vs best single channel (A6, 51.4%) +2.1 points, CI [-3.7, +7.6]; vs same-channel repeats (B, 50.0%)
++3.9 points, CI [+0.7, +7.9]. HT40 47.9%.
+Frequency x position (frequency_position_dev.json): side accuracy 47.2-53.5% (group folds) and 47.9-52.1% (4 building
+folds); presence AUC 0.48-0.51 in every cell. No configuration is above chance.
+Scope: these are statements about the old simulator, where 6/6 weak development links had no ray path touching the
+person (v6 Phase 1). They do not establish whether multi-frequency helps on the corrected simulator; per the v6
+research report it is not to be retested before a single-frequency learnability experiment (E1) is positive.

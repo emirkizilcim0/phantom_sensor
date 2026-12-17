@@ -273,8 +273,8 @@ class SerialCsiSource:
     (L-LTF first); verify this with your own firmware before trusting the output. Needs `pip install pyserial`.
     """
 
-    def __init__(self, port: str, baud: int = 921600):
-        self.port, self.baud = port, baud
+    def __init__(self, port: str, baud: int = 921600, layout=None):
+        self.port, self.baud, self.layout = port, baud, layout    # layout: see csi_datasets.csi_layout
         self.current = f"serial {port}"
         self.exhausted = False
         self._stop = threading.Event()
@@ -299,7 +299,7 @@ class SerialCsiSource:
                     continue
                 vals = np.array([v for v in m.group(1).replace(" ", "").split(",") if v], dtype=np.float32)
                 if len(vals) >= 118:                             # the 52 L-LTF subcarriers need indices up to 2*58
-                    on_packet(np.abs(parse_csi_row(vals)), -1, time.time())
+                    on_packet(np.abs(parse_csi_row(vals, self.layout)), -1, time.time())
         self.exhausted = True
 
 

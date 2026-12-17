@@ -1,0 +1,10 @@
+{
+ "note": "E1.5 debug (CPU): is the planted positive-control cue detectable after ESP32 impairment by a fixed matched filter?\nIf yes, the cross-room failure of P is a learning/optimization problem (shortcut: scene memorization), not missing signal.\nMatched filter = projection of log-amplitude onto the known subcarrier pattern, Fourier component at 0.25 Hz.\nThis is a diagnostic of the SYNTHETIC cue only (not a localization method).",
+ "balanced_accuracy": {
+  "depth0.0_fs100": 0.4623015873015873,
+  "depth0.0_fs25": 0.4603174603174603,
+  "depth0.01_fs100": 0.9801587301587301,
+  "depth0.01_fs25": 0.9861111111111112
+ },
+ "pairs": 252
+}

@@ -1,0 +1,25 @@
+{
+ "thresholds": {
+  "t_lo": 0.4,
+  "t_hi": 0.55,
+  "r": 0.0
+ },
+ "hidden_people_three_state": {
+  "occupied_recall": 0.409,
+  "empty_false_alarm": 0.0,
+  "uncertain_rate": 0.1988,
+  "coverage": 0.8012,
+  "confident_accuracy": 0.5833,
+  "confident_false_alarm": 0.0
+ },
+ "hidden_people_two_state_same_fa": {
+  "occupied_recall": 0.454,
+  "empty_false_alarm": 0.045,
+  "uncertain_rate": 0.0,
+  "coverage": 1.0,
+  "confident_accuracy": 0.5404,
+  "confident_false_alarm": 0.045
+ },
+ "rule3_gain_points": 4.3,
+ "rule3_pass": true
+}

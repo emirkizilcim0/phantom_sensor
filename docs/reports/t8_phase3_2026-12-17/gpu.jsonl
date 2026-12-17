@@ -1,0 +1,6 @@
+{"kind": "start", "id": "1797518258942", "tag": "T8p3 phase2 small (cuda)", "t": 1797518258.9423225, "est_s": 900, "used_before_s": 0, "time": "2026-12-17 17:37:38"}
+{"kind": "end", "id": "1797518258942", "tag": "T8p3 phase2 small (cuda)", "seconds": 1795.3, "how": "watchdog termination", "time": "2026-12-17 18:07:34"}
+{"kind": "start", "id": "1797522900847", "tag": "T8p3 aux Tx-distance study (GPU, user-authorised extension)", "t": 1797522900.8478117, "est_s": 2400, "used_before_s": 1795.3, "time": "2026-12-17 18:55:00"}
+{"kind": "crash_charge", "id": "1797522900847", "tag": "T8p3 aux Tx-distance study (GPU, user-authorised extension) (stopped by user: PC shutdown)", "seconds": 226.1, "time": "2026-12-17 18:58:41"}
+{"kind": "start", "id": "1797529520753", "tag": "T8p3 aux Tx-distance study (GPU, user-authorised extension)", "t": 1797529520.753827, "est_s": 2400, "used_before_s": 2021.4, "time": "2026-12-17 20:45:20"}
+{"kind": "end", "id": "1797529520753", "tag": "T8p3 aux Tx-distance study (GPU, user-authorised extension)", "seconds": 770.4, "how": "ok", "time": "2026-12-17 20:58:11"}

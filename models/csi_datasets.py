@@ -41,10 +41,28 @@ KIND_TO_CLASS = {"b": 0, "w": 1, "s": 2, "l": 3}
 
 
 # ------------------------------------------------------------------ parsing
-def parse_csi_row(sample: Sequence[float]) -> np.ndarray:
-    """One raw ESP32 packet (list of ints) -> complex64 [52], exactly like the dataset's own loader."""
+def csi_layout(layout=None):
+    """Byte layout of a raw ESP32 CSI buffer (12 Dec 2026):
+    'espressif'  each subcarrier k = (imaginary s[2k], real s[2k+1]): Espressif's documented layout. Verified on 3DO
+                 and HALOC: the always-zero bytes are 0-11, 64-65 and 118-127, i.e. whole (2k, 2k+1) pairs of the
+                 null subcarriers 0-5, 32 and 59-63.
+    'legacy'     (real s[2k], imaginary s[2k-1]): one byte off, as in the 3DO authors' loader; what every model before
+                 12 Dec was trained on. Subcarriers 6 and 33 then read an always-zero byte.
+    Default: KIROSHI_CSI_LAYOUT, else 'legacy' (so installed models keep their input until retrained)."""
+    return layout or os.environ.get("KIROSHI_CSI_LAYOUT", "legacy")
+
+
+def complex_cache_name(layout=None):
+    """3DO per-sequence cache file for this layout (the legacy cache keeps its old name)."""
+    return "csiposreg_complex.npy" if csi_layout(layout) == "legacy" else "csiposreg_complex_espressif.npy"
+
+
+def parse_csi_row(sample: Sequence[float], layout=None) -> np.ndarray:
+    """One raw ESP32 packet (list of ints) -> complex64 [52] (see csi_layout)."""
     s = np.asarray(sample, dtype=np.float32)
     k = np.asarray(SUBCARRIERS)
+    if csi_layout(layout) == "espressif":
+        return (s[2 * k + 1] + 1j * s[2 * k]).astype(np.complex64)
     return (s[2 * k] + 1j * s[2 * k - 1]).astype(np.complex64)
 
 
@@ -104,7 +122,7 @@ def find_sequences(root: str) -> List[Sequence3DO]:
 
 def load_sequence(seq: Sequence3DO) -> Sequence3DO:
     d = Path(seq.path)
-    npy, csv = d / "csiposreg_complex.npy", d / "csiposreg.csv"
+    npy, csv = d / complex_cache_name(), d / "csiposreg.csv"
     cols = ["class"] if npy.exists() else ["class", "data"]
     table = _read_csv_columns(csv, cols) if csv.exists() else {}
     if npy.exists():

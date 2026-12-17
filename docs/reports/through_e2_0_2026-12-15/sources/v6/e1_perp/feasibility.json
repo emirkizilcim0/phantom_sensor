@@ -1,0 +1,1915 @@
+{
+ "summary": {
+  "S3DIS": {
+   "rooms": 24,
+   "existing_route_feasible": 6,
+   "fresh_route_feasible": 9,
+   "either": 11
+  },
+  "procedural": {
+   "rooms": 48,
+   "existing_route_feasible": 13,
+   "fresh_route_feasible": 33,
+   "either": 37
+  }
+ },
+ "rooms": [
+  {
+   "room": "dev_00",
+   "area": "Area_2",
+   "existing_route_pairs": [
+    [
+     1.15,
+     3.49
+    ],
+    [
+     1.26,
+     3.43
+    ],
+    [
+     1.45,
+     3.84
+    ]
+   ],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       15.662,
+       6.357
+      ],
+      [
+       14.399,
+       6.455
+      ],
+      [
+       13.137,
+       6.552
+      ]
+     ],
+     "pairs": [
+      [
+       1.39,
+       3.43
+      ],
+      [
+       0.87,
+       3.61
+      ],
+      [
+       1.7,
+       2.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_01",
+   "area": "Area_1",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 46,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_02",
+   "area": "Area_5",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 20,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_03",
+   "area": "Area_1",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 25,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_04",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 3,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_05",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 21,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_06",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 3,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       7.597,
+       7.09
+      ],
+      [
+       8.761,
+       7.011
+      ],
+      [
+       9.925,
+       6.931
+      ]
+     ],
+     "pairs": [
+      [
+       1.59,
+       1.98
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_07",
+   "area": "Area_1",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 10,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_08",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       -11.346,
+       7.54
+      ],
+      [
+       -12.539,
+       7.111
+      ],
+      [
+       -13.732,
+       6.681
+      ]
+     ],
+     "pairs": [
+      [
+       -0.94,
+       2.42
+      ],
+      [
+       -1.11,
+       2.58
+      ],
+      [
+       -1.0,
+       2.39
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_09",
+   "area": "Area_5",
+   "existing_route_pairs": [
+    [
+     0.72,
+     2.02
+    ],
+    [
+     0.92,
+     2.31
+    ],
+    [
+     0.81,
+     2.03
+    ]
+   ],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       -7.952,
+       -15.328
+      ],
+      [
+       -6.337,
+       -15.918
+      ],
+      [
+       -4.722,
+       -16.508
+      ]
+     ],
+     "pairs": [
+      [
+       0.53,
+       1.92
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_10",
+   "area": "Area_4",
+   "existing_route_pairs": [
+    [
+     1.84,
+     3.47
+    ],
+    [
+     1.97,
+     3.42
+    ],
+    [
+     1.76,
+     3.71
+    ]
+   ],
+   "fresh_routes_tried": 14,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       -5.093,
+       7.078
+      ],
+      [
+       -3.789,
+       7.111
+      ],
+      [
+       -2.485,
+       7.143
+      ]
+     ],
+     "pairs": [
+      [
+       -1.97,
+       3.74
+      ],
+      [
+       -1.88,
+       2.72
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_11",
+   "area": "Area_5",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 20,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_12",
+   "area": "Area_1",
+   "existing_route_pairs": [
+    [
+     1.46,
+     3.19
+    ],
+    [
+     1.61,
+     3.13
+    ],
+    [
+     1.7,
+     2.96
+    ]
+   ],
+   "fresh_routes_tried": 11,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_13",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 35,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_14",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 11,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_15",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 14,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.503,
+       0.595
+      ],
+      [
+       7.711,
+       0.561
+      ],
+      [
+       8.919,
+       0.526
+      ]
+     ],
+     "pairs": [
+      [
+       1.54,
+       2.67
+      ],
+      [
+       1.4,
+       2.66
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_16",
+   "area": "Area_2",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 17,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_17",
+   "area": "Area_5",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 14,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       18.336,
+       7.484
+      ],
+      [
+       18.563,
+       6.332
+      ],
+      [
+       18.79,
+       5.18
+      ]
+     ],
+     "pairs": [
+      [
+       -0.61,
+       1.75
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_18",
+   "area": "Area_5",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 20,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_19",
+   "area": "Area_4",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       -15.695,
+       11.654
+      ],
+      [
+       -15.639,
+       9.861
+      ],
+      [
+       -15.583,
+       8.067
+      ]
+     ],
+     "pairs": [
+      [
+       -0.77,
+       2.46
+      ],
+      [
+       -0.79,
+       2.41
+      ],
+      [
+       -0.97,
+       2.44
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_20",
+   "area": "Area_2",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 38,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_21",
+   "area": "Area_1",
+   "existing_route_pairs": [
+    [
+     -1.11,
+     2.49
+    ],
+    [
+     -0.94,
+     2.55
+    ],
+    [
+     -0.94,
+     2.68
+    ]
+   ],
+   "fresh_routes_tried": 8,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       -14.444,
+       38.666
+      ],
+      [
+       -14.504,
+       36.965
+      ],
+      [
+       -14.564,
+       35.264
+      ]
+     ],
+     "pairs": [
+      [
+       -1.16,
+       2.09
+      ],
+      [
+       -1.07,
+       2.03
+      ],
+      [
+       -0.63,
+       2.92
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "dev_22",
+   "area": "Area_5",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 44,
+   "fresh_route_found": []
+  },
+  {
+   "room": "dev_23",
+   "area": "Area_1",
+   "existing_route_pairs": [
+    [
+     1.2,
+     2.23
+    ],
+    [
+     1.34,
+     2.25
+    ],
+    [
+     1.36,
+     2.31
+    ]
+   ],
+   "fresh_routes_tried": 10,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_01",
+   "area": "Proc_01",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.187,
+       6.535
+      ],
+      [
+       7.4,
+       7.8
+      ],
+      [
+       6.613,
+       9.065
+      ]
+     ],
+     "pairs": [
+      [
+       0.24,
+       2.43
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_02",
+   "area": "Proc_02",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       4.691,
+       2.41
+      ],
+      [
+       5.3,
+       3.65
+      ],
+      [
+       5.909,
+       4.89
+      ]
+     ],
+     "pairs": [
+      [
+       -1.9,
+       2.05
+      ],
+      [
+       -1.52,
+       3.11
+      ],
+      [
+       -1.4,
+       3.38
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_03",
+   "area": "Proc_03",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       4.388,
+       5.149
+      ],
+      [
+       2.8,
+       5.25
+      ],
+      [
+       1.212,
+       5.351
+      ]
+     ],
+     "pairs": [
+      [
+       1.08,
+       2.86
+      ],
+      [
+       1.74,
+       2.77
+      ],
+      [
+       1.35,
+       3.03
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_04",
+   "area": "Proc_04",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       5.564,
+       4.576
+      ],
+      [
+       5.8,
+       3.15
+      ],
+      [
+       6.036,
+       1.724
+      ]
+     ],
+     "pairs": [
+      [
+       -1.91,
+       2.33
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_05",
+   "area": "Proc_05",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       7.675,
+       8.472
+      ],
+      [
+       7.6,
+       10.1
+      ],
+      [
+       7.525,
+       11.728
+      ]
+     ],
+     "pairs": [
+      [
+       -1.59,
+       2.73
+      ],
+      [
+       -1.71,
+       2.48
+      ],
+      [
+       -1.27,
+       2.33
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_06",
+   "area": "Proc_06",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.535,
+       6.005
+      ],
+      [
+       5.2,
+       5.6
+      ],
+      [
+       3.865,
+       5.195
+      ]
+     ],
+     "pairs": [
+      [
+       -1.11,
+       3.36
+      ],
+      [
+       -0.75,
+       3.24
+      ],
+      [
+       -1.27,
+       3.88
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_07",
+   "area": "Proc_07",
+   "existing_route_pairs": [
+    [
+     1.69,
+     2.04
+    ],
+    [
+     1.61,
+     2.24
+    ],
+    [
+     1.46,
+     2.72
+    ]
+   ],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       9.436,
+       12.009
+      ],
+      [
+       8.6,
+       10.75
+      ],
+      [
+       7.764,
+       9.491
+      ]
+     ],
+     "pairs": [
+      [
+       1.91,
+       2.99
+      ],
+      [
+       1.87,
+       3.0
+      ],
+      [
+       1.98,
+       2.73
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_08",
+   "area": "Proc_08",
+   "existing_route_pairs": [
+    [
+     0.15,
+     2.27
+    ]
+   ],
+   "fresh_routes_tried": 6,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.079,
+       2.896
+      ],
+      [
+       8.3,
+       3.9
+      ],
+      [
+       8.521,
+       4.904
+      ]
+     ],
+     "pairs": [
+      [
+       -1.34,
+       2.28
+      ],
+      [
+       -1.57,
+       2.18
+      ],
+      [
+       -1.73,
+       2.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_09",
+   "area": "Proc_09",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 11,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       7.428,
+       11.389
+      ],
+      [
+       7.4,
+       10.15
+      ],
+      [
+       7.372,
+       8.911
+      ]
+     ],
+     "pairs": [
+      [
+       -0.42,
+       2.51
+      ],
+      [
+       0.42,
+       3.14
+      ],
+      [
+       -0.43,
+       3.49
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_10",
+   "area": "Proc_10",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 5,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.614,
+       1.921
+      ],
+      [
+       8.0,
+       3.05
+      ],
+      [
+       7.386,
+       4.179
+      ]
+     ],
+     "pairs": [
+      [
+       1.74,
+       3.34
+      ],
+      [
+       1.77,
+       3.45
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_11",
+   "area": "Proc_11",
+   "existing_route_pairs": [
+    [
+     0.81,
+     1.68
+    ],
+    [
+     1.94,
+     2.48
+    ],
+    [
+     0.71,
+     1.86
+    ]
+   ],
+   "fresh_routes_tried": 10,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       5.649,
+       8.381
+      ],
+      [
+       7.2,
+       8.1
+      ],
+      [
+       8.751,
+       7.819
+      ]
+     ],
+     "pairs": [
+      [
+       1.09,
+       3.71
+      ],
+      [
+       1.42,
+       3.67
+      ],
+      [
+       1.97,
+       3.63
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_12",
+   "area": "Proc_12",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 9,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.507,
+       3.493
+      ],
+      [
+       6.5,
+       4.9
+      ],
+      [
+       6.493,
+       6.307
+      ]
+     ],
+     "pairs": [
+      [
+       -1.77,
+       1.98
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_13",
+   "area": "Proc_13",
+   "existing_route_pairs": [
+    [
+     -1.75,
+     2.8
+    ],
+    [
+     -0.84,
+     2.92
+    ],
+    [
+     0.46,
+     3.95
+    ]
+   ],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       12.055,
+       4.314
+      ],
+      [
+       11.25,
+       3.65
+      ],
+      [
+       10.445,
+       2.986
+      ]
+     ],
+     "pairs": [
+      [
+       -0.97,
+       2.12
+      ],
+      [
+       -1.37,
+       1.79
+      ],
+      [
+       -1.91,
+       1.54
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_14",
+   "area": "Proc_14",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 12,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       11.964,
+       6.384
+      ],
+      [
+       11.1,
+       5.55
+      ],
+      [
+       10.236,
+       4.716
+      ]
+     ],
+     "pairs": [
+      [
+       0.72,
+       2.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_15",
+   "area": "Proc_15",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.885,
+       6.336
+      ],
+      [
+       7.45,
+       5.2
+      ],
+      [
+       8.015,
+       4.064
+      ]
+     ],
+     "pairs": [
+      [
+       -1.74,
+       3.54
+      ],
+      [
+       -1.94,
+       3.07
+      ],
+      [
+       -1.88,
+       3.55
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_16",
+   "area": "Proc_16",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 3,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       3.574,
+       4.827
+      ],
+      [
+       2.6,
+       5.35
+      ],
+      [
+       1.626,
+       5.873
+      ]
+     ],
+     "pairs": [
+      [
+       0.16,
+       3.09
+      ],
+      [
+       -0.03,
+       3.02
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_17",
+   "area": "Proc_17",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 36,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_18",
+   "area": "Proc_18",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 4,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.259,
+       6.649
+      ],
+      [
+       8.15,
+       5.6
+      ],
+      [
+       8.041,
+       4.551
+      ]
+     ],
+     "pairs": [
+      [
+       -1.6,
+       3.64
+      ],
+      [
+       -0.64,
+       3.69
+      ],
+      [
+       -0.56,
+       3.63
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_19",
+   "area": "Proc_19",
+   "existing_route_pairs": [
+    [
+     1.68,
+     2.58
+    ],
+    [
+     1.74,
+     2.44
+    ],
+    [
+     1.04,
+     2.86
+    ]
+   ],
+   "fresh_routes_tried": 17,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.346,
+       9.145
+      ],
+      [
+       7.5,
+       7.95
+      ],
+      [
+       6.654,
+       6.755
+      ]
+     ],
+     "pairs": [
+      [
+       -0.63,
+       2.68
+      ],
+      [
+       -1.04,
+       2.62
+      ],
+      [
+       -0.83,
+       3.06
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_20",
+   "area": "Proc_20",
+   "existing_route_pairs": [
+    [
+     -1.2,
+     2.76
+    ],
+    [
+     -0.54,
+     2.53
+    ],
+    [
+     -0.64,
+     2.56
+    ]
+   ],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       5.166,
+       9.263
+      ],
+      [
+       5.7,
+       8.0
+      ],
+      [
+       6.234,
+       6.737
+      ]
+     ],
+     "pairs": [
+      [
+       1.63,
+       2.9
+      ],
+      [
+       1.85,
+       2.97
+      ],
+      [
+       1.76,
+       2.93
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_21",
+   "area": "Proc_21",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 13,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       9.12,
+       5.834
+      ],
+      [
+       10.2,
+       6.0
+      ],
+      [
+       11.28,
+       6.166
+      ]
+     ],
+     "pairs": [
+      [
+       -1.93,
+       2.88
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_22",
+   "area": "Proc_22",
+   "existing_route_pairs": [
+    [
+     -1.57,
+     2.92
+    ],
+    [
+     -1.87,
+     3.04
+    ],
+    [
+     -1.97,
+     2.59
+    ]
+   ],
+   "fresh_routes_tried": 15,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       5.516,
+       7.433
+      ],
+      [
+       4.75,
+       6.75
+      ],
+      [
+       3.984,
+       6.067
+      ]
+     ],
+     "pairs": [
+      [
+       1.44,
+       3.66
+      ],
+      [
+       1.1,
+       3.55
+      ],
+      [
+       0.9,
+       3.46
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_23",
+   "area": "Proc_23",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 3,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       5.489,
+       4.294
+      ],
+      [
+       5.0,
+       5.3
+      ],
+      [
+       4.511,
+       6.306
+      ]
+     ],
+     "pairs": [
+      [
+       -2.0,
+       2.73
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_24",
+   "area": "Proc_24",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       3.624,
+       4.182
+      ],
+      [
+       2.45,
+       4.9
+      ],
+      [
+       1.276,
+       5.618
+      ]
+     ],
+     "pairs": [
+      [
+       -0.27,
+       3.14
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_25",
+   "area": "Proc_25",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 10,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       10.355,
+       8.876
+      ],
+      [
+       9.3,
+       8.4
+      ],
+      [
+       8.245,
+       7.924
+      ]
+     ],
+     "pairs": [
+      [
+       1.9,
+       3.1
+      ],
+      [
+       1.9,
+       3.05
+      ],
+      [
+       1.88,
+       2.97
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_26",
+   "area": "Proc_26",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 25,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_27",
+   "area": "Proc_27",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 2,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_28",
+   "area": "Proc_28",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 9,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.863,
+       7.551
+      ],
+      [
+       8.05,
+       8.2
+      ],
+      [
+       7.237,
+       8.849
+      ]
+     ],
+     "pairs": [
+      [
+       0.02,
+       3.77
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_29",
+   "area": "Proc_29",
+   "existing_route_pairs": [
+    [
+     1.06,
+     3.96
+    ],
+    [
+     0.92,
+     3.87
+    ],
+    [
+     0.24,
+     3.59
+    ]
+   ],
+   "fresh_routes_tried": 11,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_30",
+   "area": "Proc_30",
+   "existing_route_pairs": [
+    [
+     -1.74,
+     2.78
+    ],
+    [
+     -1.72,
+     2.83
+    ],
+    [
+     -1.72,
+     2.84
+    ]
+   ],
+   "fresh_routes_tried": 3,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_31",
+   "area": "Proc_31",
+   "existing_route_pairs": [
+    [
+     1.73,
+     2.48
+    ],
+    [
+     1.63,
+     3.97
+    ],
+    [
+     -0.89,
+     3.49
+    ]
+   ],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       7.821,
+       11.008
+      ],
+      [
+       8.15,
+       9.6
+      ],
+      [
+       8.479,
+       8.192
+      ]
+     ],
+     "pairs": [
+      [
+       -0.83,
+       2.45
+      ],
+      [
+       -0.75,
+       2.73
+      ],
+      [
+       1.31,
+       3.23
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_32",
+   "area": "Proc_32",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 14,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_33",
+   "area": "Proc_33",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 32,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_34",
+   "area": "Proc_34",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 19,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_35",
+   "area": "Proc_35",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 6,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_36",
+   "area": "Proc_36",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       3.579,
+       7.026
+      ],
+      [
+       4.5,
+       6.5
+      ],
+      [
+       5.421,
+       5.974
+      ]
+     ],
+     "pairs": [
+      [
+       1.28,
+       3.16
+      ],
+      [
+       1.81,
+       3.39
+      ],
+      [
+       1.19,
+       2.84
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_37",
+   "area": "Proc_37",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.11,
+       4.184
+      ],
+      [
+       5.1,
+       4.1
+      ],
+      [
+       4.09,
+       4.016
+      ]
+     ],
+     "pairs": [
+      [
+       1.61,
+       3.24
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_38",
+   "area": "Proc_38",
+   "existing_route_pairs": [
+    [
+     -0.16,
+     2.84
+    ],
+    [
+     -0.11,
+     2.58
+    ],
+    [
+     -0.71,
+     2.45
+    ]
+   ],
+   "fresh_routes_tried": 5,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_39",
+   "area": "Proc_39",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 6,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_40",
+   "area": "Proc_40",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 12,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_41",
+   "area": "Proc_41",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 6,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.917,
+       3.976
+      ],
+      [
+       9.15,
+       2.8
+      ],
+      [
+       9.383,
+       1.624
+      ]
+     ],
+     "pairs": [
+      [
+       -1.95,
+       2.06
+      ],
+      [
+       -1.63,
+       2.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_42",
+   "area": "Proc_42",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 4,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       8.647,
+       8.977
+      ],
+      [
+       8.35,
+       10.2
+      ],
+      [
+       8.053,
+       11.423
+      ]
+     ],
+     "pairs": [
+      [
+       -1.95,
+       2.61
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_43",
+   "area": "Proc_43",
+   "existing_route_pairs": [
+    [
+     1.06,
+     2.91
+    ],
+    [
+     0.77,
+     3.91
+    ],
+    [
+     1.15,
+     3.09
+    ]
+   ],
+   "fresh_routes_tried": 8,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_44",
+   "area": "Proc_44",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 7,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       6.042,
+       7.614
+      ],
+      [
+       6.6,
+       8.5
+      ],
+      [
+       7.158,
+       9.386
+      ]
+     ],
+     "pairs": [
+      [
+       -0.68,
+       3.41
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_45",
+   "area": "Proc_45",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 7,
+   "fresh_route_found": []
+  },
+  {
+   "room": "proc_46",
+   "area": "Proc_46",
+   "existing_route_pairs": [
+    [
+     0.65,
+     2.34
+    ],
+    [
+     1.5,
+     2.92
+    ],
+    [
+     1.61,
+     2.4
+    ]
+   ],
+   "fresh_routes_tried": 1,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       1.323,
+       9.648
+      ],
+      [
+       2.8,
+       10.05
+      ],
+      [
+       4.277,
+       10.452
+      ]
+     ],
+     "pairs": [
+      [
+       1.73,
+       2.23
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_47",
+   "area": "Proc_47",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 4,
+   "fresh_route_found": [
+    {
+     "stops": [
+      [
+       3.39,
+       8.334
+      ],
+      [
+       4.5,
+       8.25
+      ],
+      [
+       5.61,
+       8.166
+      ]
+     ],
+     "pairs": [
+      [
+       -1.54,
+       3.77
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "room": "proc_48",
+   "area": "Proc_48",
+   "existing_route_pairs": [],
+   "fresh_routes_tried": 23,
+   "fresh_route_found": []
+  }
+ ]
+}

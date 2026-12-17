@@ -1,0 +1,7 @@
+# Additional diagnostic before test inference
+
+Declared while the primary fit was running, after inspecting first-seed validation. The first three radio fits peaked at the first saved checkpoint. A separate experiment tests whether sharing the same very small estimator at each stop stops this overfitting. This addition cannot change the primary test verdict or the list of primary candidates.
+
+A straight-line route has an intrinsic ambiguity. Reversing the transverse direction changes the sign of the y coordinate and the map, but the same sequence of CSI is consistent with the reflection. We restrict the new branch to estimating an adjustment along the direction of travel. The frozen learned context head supplies y. A small learned temporal and subcarrier encoder is shared across all three observations. The same learned head sees the stops in forward and reversed order with opposite x labels. No position, motion label, true signal strength or orientation enters this branch. No reference CSI is available.
+
+Fit on 14 buildings/rooms used in the main training set with identical simulated draws and the same two seeds. Train on both gain conditions in a random mix. Use a paired displacement and coordinate loss. Choose on validation by mean absolute x error. Report on both test partitions with identical swaps and body-off diagnostics. Compare x error, direction along x, 2-D error and swap response to the exact matched context. This is exploratory, no new acceptance criteria. Use the shared GPU ledger.

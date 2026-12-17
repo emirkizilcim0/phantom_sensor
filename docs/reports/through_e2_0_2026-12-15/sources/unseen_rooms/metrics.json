@@ -1,0 +1,5547 @@
+{
+  "tests": [
+    "datasets\\robot_test\\new_room\\test_seed_251.npz",
+    "datasets\\robot_test\\room_c\\test_seed_317.npz",
+    "datasets\\robot_test\\room_c\\test_seed_331.npz",
+    "datasets\\robot_test\\heldout_rooms\\layout_101_seed_5101.npz",
+    "datasets\\robot_test\\heldout_rooms\\layout_102_seed_5102.npz",
+    "datasets\\robot_test\\heldout_rooms\\layout_103_seed_5103.npz",
+    "datasets\\robot_test\\heldout_rooms\\layout_104_seed_5104.npz"
+  ],
+  "links": "all",
+  "calibration": "recording prefix",
+  "calibration_status": {
+    "new_room/test_seed_251": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.8673843038195308,
+      "ok": true
+    },
+    "room_c/test_seed_317": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.8840448901557325,
+      "ok": true
+    },
+    "room_c/test_seed_331": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.9323365089772112,
+      "ok": true
+    },
+    "heldout_rooms/layout_101_seed_5101": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.882927686721662,
+      "ok": true
+    },
+    "heldout_rooms/layout_102_seed_5102": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.894854280744462,
+      "ok": true
+    },
+    "heldout_rooms/layout_103_seed_5103": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.9390643053969012,
+      "ok": true
+    },
+    "heldout_rooms/layout_104_seed_5104": {
+      "source": "live: first 8 s of this recording",
+      "motion_ratio": 0.8730716134203309,
+      "ok": true
+    }
+  },
+  "pooled": {
+    "room_a_frozen": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.8088531187122736,
+      "precision": 0.7436208991494532,
+      "recall": 0.892128279883382,
+      "f1": 0.8111332007952287,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 0.9160997732426304,
+        "robot": 0.6151603498542274,
+        "human_and_robot": 0.8489795918367347
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.41774891774891776,
+        "human": 0.9183673469387755,
+        "robot": 0.760932944606414,
+        "human_and_robot": 0.8530612244897959
+      },
+      "false_alarm_episodes_per_negative_minute": 4.492610837438424,
+      "median_entry_delay_s": 0.625,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 18.579779999981838,
+      "grid_top1_accuracy": 0.06705539358600583,
+      "grid_top3_accuracy": 0.15451895043731778,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.05830903790087463
+    },
+    "erm": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9671361502347418,
+      "precision": 0.9333333333333333,
+      "recall": 1.0,
+      "f1": 0.9655172413793104,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.14285714285714285,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 0.9977324263038548,
+        "robot": 0.1282798833819242,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.729064039408867,
+      "median_entry_delay_s": 1.125,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 69.35842000002594,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "erm_tta": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9738430583501007,
+      "precision": 0.9462068965517242,
+      "recall": 1.0,
+      "f1": 0.9723600283486888,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.11370262390670553,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 0.9977324263038548,
+        "robot": 0.12536443148688048,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.729064039408867,
+      "median_entry_delay_s": 1.125,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 86.91650000009756,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "adversarial": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9570757880617036,
+      "precision": 0.9146666666666666,
+      "recall": 1.0,
+      "f1": 0.9554317548746518,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.18658892128279883,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.17784256559766765,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.25615763546798,
+      "median_entry_delay_s": 1.0,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 79.29902000023503,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "adversarial_tta": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9577464788732394,
+      "precision": 0.9158878504672897,
+      "recall": 1.0,
+      "f1": 0.9560975609756097,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.1836734693877551,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.1661807580174927,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.25615763546798,
+      "median_entry_delay_s": 1.0,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 82.71090000007462,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "adversarial_datta": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9610999329309189,
+      "precision": 0.9220430107526881,
+      "recall": 1.0,
+      "f1": 0.9594405594405594,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.16909620991253643,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.16326530612244897,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.492610837438424,
+      "median_entry_delay_s": 1.0,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 83.54314000007432,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "pose_erm": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9778672032193159,
+      "precision": 0.9541029207232267,
+      "recall": 1.0,
+      "f1": 0.9765124555160143,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.09620991253644315,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.10495626822157435,
+        "human_and_robot": 0.9836734693877551
+      },
+      "false_alarm_episodes_per_negative_minute": 3.7832512315270934,
+      "median_entry_delay_s": 0.75,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 71.36771999994379,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "pose_erm_tta": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9792085848423877,
+      "precision": 0.9567642956764296,
+      "recall": 1.0,
+      "f1": 0.977904490377762,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.09037900874635568,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.10495626822157435,
+        "human_and_robot": 0.9836734693877551
+      },
+      "false_alarm_episodes_per_negative_minute": 3.7832512315270934,
+      "median_entry_delay_s": 0.875,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 81.44496000031722,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "pose_adversarial": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9832327297116029,
+      "precision": 0.9648382559774965,
+      "recall": 1.0,
+      "f1": 0.9821045096635648,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.0728862973760933,
+        "human_and_robot": 1.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.10495626822157435,
+        "human_and_robot": 1.0
+      },
+      "false_alarm_episodes_per_negative_minute": 4.0197044334975365,
+      "median_entry_delay_s": 0.75,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 69.19704000010825,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    },
+    "pose_erm_survey": {
+      "recordings": 7,
+      "windows": 1491,
+      "accuracy": 0.9892689470154259,
+      "precision": 0.9841040462427746,
+      "recall": 0.9927113702623906,
+      "f1": 0.988388969521045,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.03206997084548105,
+        "human_and_robot": 0.9795918367346939
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.04664723032069971,
+        "human_and_robot": 0.9755102040816327
+      },
+      "false_alarm_episodes_per_negative_minute": 3.7832512315270934,
+      "median_entry_delay_s": 0.75,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 70.14154000025883,
+      "grid_top1_accuracy": 0.10641399416909621,
+      "grid_top3_accuracy": 0.2521865889212828,
+      "grid_chance_top1": 0.015721815177020985,
+      "grid_chance_top3": 0.047165445531062965,
+      "grid_detection_and_correct_cell": 0.10641399416909621
+    }
+  },
+  "per_room": {
+    "new_room/test_seed_251": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 47,
+          "tn": 115,
+          "fp": 0,
+          "fn": 51
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 0.5306122448979592,
+          "robot": 0.0,
+          "human_and_robot": 0.42857142857142855
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.7605633802816901,
+        "recall": 0.47959183673469385,
+        "precision": 1.0,
+        "f1": 0.6482758620689655,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.6959706959706959,
+          "f1": 0.6437768240343348,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.25
+          ],
+          "replay_step_p95_ms": 18.25909999997748
+        },
+        "detector_before_fusion": {
+          "f1": 0.6225165562913907,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 0.5306122448979592,
+            "robot": 0.12244897959183673,
+            "human_and_robot": 0.42857142857142855
+          }
+        },
+        "xy_human": {
+          "median_m": 2.229701239155717,
+          "p90_m": 2.8885001855472603,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.500018753777956,
+          "p90_m": 3.2786047183573386,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.0,
+          "top3_accuracy": 0.08163265306122448,
+          "mean_true_cell_mass": 0.013106317425536472,
+          "detection_and_correct_cell": 0.0
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8634686346863468,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.75,
+            1.5
+          ],
+          "replay_step_p95_ms": 62.62367999997874
+        },
+        "detector_before_fusion": {
+          "f1": 0.9948717948717949,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 0.9795918367346939,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.1372096171203805,
+          "p90_m": 1.449648317418635,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061791912319519,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8634686346863468,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.75,
+            1.5
+          ],
+          "replay_step_p95_ms": 86.91650000009756
+        },
+        "detector_before_fusion": {
+          "f1": 0.9948717948717949,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 0.9795918367346939,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.1372096171203805,
+          "p90_m": 1.449648317418635,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061791912319519,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8613138686131386,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.75,
+            1.25
+          ],
+          "replay_step_p95_ms": 79.29902000023503
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.1372096171203805,
+          "p90_m": 1.449648317418635,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513981856473,
+          "p90_m": 3.105748538728042,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.0706660316605901,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8613138686131386,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.75,
+            1.25
+          ],
+          "replay_step_p95_ms": 82.71090000007462
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.1372096171203805,
+          "p90_m": 1.449648317418635,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513981856473,
+          "p90_m": 3.105748538728042,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.0706660316605901,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8602941176470589,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.75,
+            1.5
+          ],
+          "replay_step_p95_ms": 83.54314000007432
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.1372096171203805,
+          "p90_m": 1.449648317418635,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061791912319519,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8808664259927798,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.5
+          ],
+          "replay_step_p95_ms": 71.36771999994379
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.1372094765053145,
+          "p90_m": 1.4496483174189205,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061721845355493,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8808664259927798,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.5
+          ],
+          "replay_step_p95_ms": 81.44496000031722
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.1372094765053145,
+          "p90_m": 1.4496483174189205,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061721845355493,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8745519713261649,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.5
+          ],
+          "replay_step_p95_ms": 69.19704000010825
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.1372094765053145,
+          "p90_m": 1.4496483174189205,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061721845355493,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8808664259927798,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.5
+          ],
+          "replay_step_p95_ms": 70.14154000025883
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.1372094765053145,
+          "p90_m": 1.4496483174189205,
+          "average_position_guess_median_m": 2.532024662719441
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.261513983246655,
+          "p90_m": 3.105753359362475,
+          "average_position_guess_median_m": 1.4861209996930282
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            7,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.015873015873015872,
+          "chance_top3": 0.047619047619047616,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.07061721845355493,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      }
+    },
+    "room_c/test_seed_317": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 66,
+          "fp": 49,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.7699530516431925,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "f1": 0.8,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7032967032967034,
+          "f1": 0.7567567567567568,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.25
+          ],
+          "replay_step_p95_ms": 18.579779999981838
+        },
+        "detector_before_fusion": {
+          "f1": 0.7050359712230215,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 0.5,
+            "human": 1.0,
+            "robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 2.353041308156949,
+          "p90_m": 3.4791701139559645,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.05102040816326531,
+          "top3_accuracy": 0.061224489795918366,
+          "mean_true_cell_mass": 0.03718785771398142,
+          "detection_and_correct_cell": 0.05102040816326531
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 100,
+          "fp": 15,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.30612244897959184
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9295774647887324,
+        "recall": 1.0,
+        "precision": 0.8672566371681416,
+        "f1": 0.9289099526066351,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8278388278388278,
+          "f1": 0.8406779661016949,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.5
+          ],
+          "replay_step_p95_ms": 69.35842000002594
+        },
+        "detector_before_fusion": {
+          "f1": 0.937799043062201,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2653061224489796
+          }
+        },
+        "xy_human": {
+          "median_m": 1.374267390141082,
+          "p90_m": 2.469614986489308,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587599318907379,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 105,
+          "fp": 10,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.20408163265306123
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9530516431924883,
+        "recall": 1.0,
+        "precision": 0.9074074074074074,
+        "f1": 0.9514563106796117,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.8581314878892734,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.5
+          ],
+          "replay_step_p95_ms": 70.44753999989551
+        },
+        "detector_before_fusion": {
+          "f1": 0.9423076923076923,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.24489795918367346
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.374267390141082,
+          "p90_m": 2.469636565219955,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587634296608332,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 100,
+          "fp": 15,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.30612244897959184
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9295774647887324,
+        "recall": 1.0,
+        "precision": 0.8672566371681416,
+        "f1": 0.9289099526066351,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8241758241758241,
+          "f1": 0.8367346938775511,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 52.467300000171235
+        },
+        "detector_before_fusion": {
+          "f1": 0.92018779342723,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.3469387755102041
+          }
+        },
+        "xy_human": {
+          "median_m": 1.374267393745269,
+          "p90_m": 2.469614986489303,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587774916576732,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 100,
+          "fp": 15,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.30612244897959184
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9295774647887324,
+        "recall": 1.0,
+        "precision": 0.8672566371681416,
+        "f1": 0.9289099526066351,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8278388278388278,
+          "f1": 0.8395904436860068,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 58.827719999862886
+        },
+        "detector_before_fusion": {
+          "f1": 0.9245283018867925,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.32653061224489793
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.374267393745269,
+          "p90_m": 2.469614986489303,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587774916576732,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 102,
+          "fp": 13,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.2653061224489796
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9389671361502347,
+        "recall": 1.0,
+        "precision": 0.8828828828828829,
+        "f1": 0.937799043062201,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8351648351648352,
+          "f1": 0.845360824742268,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 55.75832000013178
+        },
+        "detector_before_fusion": {
+          "f1": 0.9289099526066351,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.30612244897959184
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.374267393745269,
+          "p90_m": 2.4696149858714675,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587774915512459,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 100,
+          "fp": 15,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.30612244897959184
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9295774647887324,
+        "recall": 1.0,
+        "precision": 0.8672566371681416,
+        "f1": 0.9289099526066351,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8205128205128205,
+          "f1": 0.835016835016835,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.5
+          ],
+          "replay_step_p95_ms": 54.28456000017831
+        },
+        "detector_before_fusion": {
+          "f1": 0.9158878504672897,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.3673469387755102
+          }
+        },
+        "xy_human": {
+          "median_m": 1.374267390141082,
+          "p90_m": 2.469614986489308,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587599318907379,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 100,
+          "fp": 15,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.30612244897959184
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9295774647887324,
+        "recall": 1.0,
+        "precision": 0.8672566371681416,
+        "f1": 0.9289099526066351,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8205128205128205,
+          "f1": 0.835016835016835,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.5
+          ],
+          "replay_step_p95_ms": 60.48045999996248
+        },
+        "detector_before_fusion": {
+          "f1": 0.9158878504672897,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.3673469387755102
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.374267390141082,
+          "p90_m": 2.469614986489308,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587599318907379,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 108,
+          "fp": 7,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.14285714285714285
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9671361502347418,
+        "recall": 1.0,
+        "precision": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.8581314878892734,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.5
+          ],
+          "replay_step_p95_ms": 55.395280000084306
+        },
+        "detector_before_fusion": {
+          "f1": 0.9333333333333333,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2857142857142857
+          }
+        },
+        "xy_human": {
+          "median_m": 1.374267390141082,
+          "p90_m": 2.469636565219955,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587634296608332,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 104,
+          "fp": 11,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.22448979591836735
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9483568075117371,
+        "recall": 1.0,
+        "precision": 0.8990825688073395,
+        "f1": 0.9468599033816425,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8503401360544217,
+          "false_alarm_episodes": 4,
+          "false_alarm_episodes_per_negative_minute": 6.620689655172415,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 51.26679999993939
+        },
+        "detector_before_fusion": {
+          "f1": 0.937799043062201,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2653061224489796
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3742673854340202,
+          "p90_m": 2.4696149858714795,
+          "average_position_guess_median_m": 2.014617546868853
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.19387755102040816,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.10587370139792582,
+          "detection_and_correct_cell": 0.19387755102040816
+        }
+      }
+    },
+    "room_c/test_seed_331": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 68,
+          "fp": 47,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.9591836734693877
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.7793427230046949,
+        "recall": 1.0,
+        "precision": 0.6758620689655173,
+        "f1": 0.8065843621399177,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7106227106227107,
+          "f1": 0.7613293051359517,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.25
+          ],
+          "replay_step_p95_ms": 15.534939999906777
+        },
+        "detector_before_fusion": {
+          "f1": 0.717948717948718,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 0.42424242424242425,
+            "human": 1.0,
+            "robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.9629580148617995,
+          "p90_m": 2.6687618646676636,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.09183673469387756,
+          "top3_accuracy": 0.19387755102040816,
+          "mean_true_cell_mass": 0.076639904883625,
+          "detection_and_correct_cell": 0.09183673469387756
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 108,
+          "fp": 7,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.14285714285714285
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9671361502347418,
+        "recall": 1.0,
+        "precision": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8534798534798534,
+          "f1": 0.8620689655172413,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 49.50146000001041
+        },
+        "detector_before_fusion": {
+          "f1": 0.9560975609756097,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.1836734693877551
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 109,
+          "fp": 6,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.12244897959183673
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.971830985915493,
+        "recall": 1.0,
+        "precision": 0.9423076923076923,
+        "f1": 0.9702970297029703,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8680555555555556,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 59.201500000017404
+        },
+        "detector_before_fusion": {
+          "f1": 0.9560975609756097,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.1836734693877551
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 105,
+          "fp": 10,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.20408163265306123
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9530516431924883,
+        "recall": 1.0,
+        "precision": 0.9074074074074074,
+        "f1": 0.9514563106796117,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8424908424908425,
+          "f1": 0.8532423208191127,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 48.76479999984439
+        },
+        "detector_before_fusion": {
+          "f1": 0.9514563106796117,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.20408163265306123
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 105,
+          "fp": 10,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.20408163265306123
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9530516431924883,
+        "recall": 1.0,
+        "precision": 0.9074074074074074,
+        "f1": 0.9514563106796117,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8461538461538461,
+          "f1": 0.8561643835616438,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 56.28334000011818
+        },
+        "detector_before_fusion": {
+          "f1": 0.9514563106796117,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.20408163265306123
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 106,
+          "fp": 9,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.1836734693877551
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 0.9577464788732394,
+        "recall": 1.0,
+        "precision": 0.9158878504672897,
+        "f1": 0.9560975609756097,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.8591065292096219,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 57.35085999986039
+        },
+        "detector_before_fusion": {
+          "f1": 0.9514563106796117,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.20408163265306123
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8833922261484098,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 52.24048000000039
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8754578754578755,
+          "f1": 0.8794326241134752,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.75
+          ],
+          "replay_step_p95_ms": 59.54213999975764
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.4509555601241706,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545886098375314,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8833922261484098,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 47.7997600002709
+        },
+        "detector_before_fusion": {
+          "f1": 0.9949238578680203,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.02040816326530612
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.450955560124229,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545878810466654,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8754578754578755,
+          "f1": 0.8794326241134752,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.75
+          ],
+          "replay_step_p95_ms": 50.5055200001152
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2979911932127721,
+          "p90_m": 2.4509555601241706,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09545886098375314,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      }
+    },
+    "heldout_rooms/layout_101_seed_5101": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 96,
+          "tn": 99,
+          "fp": 16,
+          "fn": 2
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 0.9591836734693877,
+          "robot": 0.32653061224489793,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9154929577464789,
+        "recall": 0.9795918367346939,
+        "precision": 0.8571428571428571,
+        "f1": 0.9142857142857143,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7912087912087912,
+          "f1": 0.8027681660899654,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            2.0,
+            1.0
+          ],
+          "replay_step_p95_ms": 14.546420000078795
+        },
+        "detector_before_fusion": {
+          "f1": 0.8687782805429864,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 0.9591836734693877,
+            "robot": 0.5510204081632653,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.9483223094196978,
+          "p90_m": 2.7119673106806497,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 3.9767030428115437,
+          "p90_m": 4.7247708387866325,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.04081632653061224,
+          "top3_accuracy": 0.12244897959183673,
+          "mean_true_cell_mass": 0.04386233890634241,
+          "detection_and_correct_cell": 0.04081632653061224
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8571428571428571,
+          "f1": 0.8505747126436781,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            3.5,
+            1.25
+          ],
+          "replay_step_p95_ms": 48.23338000005605
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.398311099013457,
+          "p90_m": 1.8237166399156297,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642168657877026,
+          "p90_m": 2.010901816088897,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07004562928566957,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8571428571428571,
+          "f1": 0.8505747126436781,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            3.5,
+            1.25
+          ],
+          "replay_step_p95_ms": 57.91690000060043
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.398311099013457,
+          "p90_m": 1.8237166399156297,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642168657877026,
+          "p90_m": 2.010901816088897,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07004562928566957,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 114,
+          "fp": 1,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.02040816326530612,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9953051643192489,
+        "recall": 1.0,
+        "precision": 0.98989898989899,
+        "f1": 0.9949238578680203,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.846441947565543,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            3.25,
+            1.0
+          ],
+          "replay_step_p95_ms": 51.7772199995306
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3889716353454211,
+          "p90_m": 1.823716639826985,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642166323409094,
+          "p90_m": 2.010901486899891,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07006979987817892,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 114,
+          "fp": 1,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.02040816326530612,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9953051643192489,
+        "recall": 1.0,
+        "precision": 0.98989898989899,
+        "f1": 0.9949238578680203,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.846441947565543,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            3.25,
+            1.0
+          ],
+          "replay_step_p95_ms": 60.0120799997967
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3889716353454211,
+          "p90_m": 1.823716639826985,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642166323409094,
+          "p90_m": 2.010901486899891,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07006979987817892,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 114,
+          "fp": 1,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.02040816326530612,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9953051643192489,
+        "recall": 1.0,
+        "precision": 0.98989898989899,
+        "f1": 0.9949238578680203,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8498168498168498,
+          "f1": 0.846441947565543,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            3.25,
+            1.0
+          ],
+          "replay_step_p95_ms": 55.87837999992188
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3889716353454211,
+          "p90_m": 1.823716639826985,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642166323409094,
+          "p90_m": 2.010901486899891,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07006979987817892,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 113,
+          "fp": 2,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.04081632653061224,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9906103286384976,
+        "recall": 1.0,
+        "precision": 0.98,
+        "f1": 0.98989898989899,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8351648351648352,
+          "f1": 0.8351648351648352,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.0,
+            2.0
+          ],
+          "replay_step_p95_ms": 53.883400000449896
+        },
+        "detector_before_fusion": {
+          "f1": 0.9949238578680203,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.02040816326530612,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.385414111071274,
+          "p90_m": 1.8237166396658182,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642136884162665,
+          "p90_m": 2.010897374074432,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07008045148865795,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 113,
+          "fp": 2,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.04081632653061224,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9906103286384976,
+        "recall": 1.0,
+        "precision": 0.98,
+        "f1": 0.98989898989899,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8351648351648352,
+          "f1": 0.8351648351648352,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.0,
+            2.0
+          ],
+          "replay_step_p95_ms": 63.680760000352166
+        },
+        "detector_before_fusion": {
+          "f1": 0.9949238578680203,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.02040816326530612,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.385414111071274,
+          "p90_m": 1.8237166396658182,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642136884162665,
+          "p90_m": 2.010897374074432,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07008045148865795,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 113,
+          "fp": 2,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.04081632653061224,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9906103286384976,
+        "recall": 1.0,
+        "precision": 0.98,
+        "f1": 0.98989898989899,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8394160583941606,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.0,
+            1.75
+          ],
+          "replay_step_p95_ms": 50.451319999774555
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.385414111071274,
+          "p90_m": 1.8237166396658182,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642153424540818,
+          "p90_m": 2.010899687308242,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.0700755111494328,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8424908424908425,
+          "f1": 0.8389513108614233,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.0,
+            2.5
+          ],
+          "replay_step_p95_ms": 60.61397999965265
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.385414111071274,
+          "p90_m": 1.8237166396658182,
+          "average_position_guess_median_m": 1.7682755133006947
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7642190723323214,
+          "p90_m": 2.0109048934866127,
+          "average_position_guess_median_m": 1.484908363003218
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            6
+          ],
+          "windows": 98,
+          "chance_top1": 0.020833333333333332,
+          "chance_top3": 0.0625,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.11224489795918367,
+          "top3_accuracy": 0.24489795918367346,
+          "mean_true_cell_mass": 0.07006655839287426,
+          "detection_and_correct_cell": 0.11224489795918367
+        }
+      }
+    },
+    "heldout_rooms/layout_102_seed_5102": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 93,
+          "fp": 22,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.4489795918367347,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.8967136150234741,
+        "recall": 1.0,
+        "precision": 0.8166666666666667,
+        "f1": 0.8990825688073395,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8058608058608059,
+          "f1": 0.8273615635179153,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 15.322539999760918
+        },
+        "detector_before_fusion": {
+          "f1": 0.6302250803858521,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 1.0,
+            "human": 1.0,
+            "robot": 1.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 2.2047877056589846,
+          "p90_m": 2.8057445713624087,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.8169544148352355,
+          "p90_m": 3.6029160534054148,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.061224489795918366,
+          "top3_accuracy": 0.16326530612244897,
+          "mean_true_cell_mass": 0.04949903787697142,
+          "detection_and_correct_cell": 0.061224489795918366
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 108,
+          "fp": 7,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.14285714285714285,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9671361502347418,
+        "recall": 1.0,
+        "precision": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8428571428571429,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            2.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 52.61982000010901
+        },
+        "detector_before_fusion": {
+          "f1": 0.9655172413793104,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.14285714285714285,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.5942353084854652,
+          "p90_m": 2.0430220127250514,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433264,
+          "p90_m": 1.7112726955209756,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013602853512484,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 110,
+          "fp": 5,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.10204081632653061,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9765258215962441,
+        "recall": 1.0,
+        "precision": 0.9514563106796117,
+        "f1": 0.9751243781094527,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8461538461538461,
+          "f1": 0.8489208633093526,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            2.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 56.519759999901
+        },
+        "detector_before_fusion": {
+          "f1": 0.9655172413793104,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.14285714285714285,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.5942353084854652,
+          "p90_m": 2.0430220127250514,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433264,
+          "p90_m": 1.7112726955209756,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013602853512484,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 103,
+          "fp": 12,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.24489795918367346,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9436619718309859,
+        "recall": 1.0,
+        "precision": 0.8909090909090909,
+        "f1": 0.9423076923076923,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8482758620689655,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 49.559260000023635
+        },
+        "detector_before_fusion": {
+          "f1": 0.937799043062201,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2653061224489796,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.5942354379466397,
+          "p90_m": 2.043025098236967,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433264,
+          "p90_m": 1.7112726955209756,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013626566913806,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 103,
+          "fp": 12,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.24489795918367346,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9436619718309859,
+        "recall": 1.0,
+        "precision": 0.8909090909090909,
+        "f1": 0.9423076923076923,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8482758620689655,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 56.97066000011546
+        },
+        "detector_before_fusion": {
+          "f1": 0.9423076923076923,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.24489795918367346,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.5942354379466397,
+          "p90_m": 2.043025098236967,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433264,
+          "p90_m": 1.7112726955209756,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013626566913806,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 104,
+          "fp": 11,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.22448979591836735,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9483568075117371,
+        "recall": 1.0,
+        "precision": 0.8990825688073395,
+        "f1": 0.9468599033816425,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8424908424908425,
+          "f1": 0.8512110726643599,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.5
+          ],
+          "replay_step_p95_ms": 61.55220000000552
+        },
+        "detector_before_fusion": {
+          "f1": 0.9423076923076923,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.24489795918367346,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.5942354379466397,
+          "p90_m": 2.043025098236967,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433264,
+          "p90_m": 1.7112726955209756,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013626566913806,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 101,
+          "fp": 14,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.2857142857142857,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9342723004694836,
+        "recall": 1.0,
+        "precision": 0.875,
+        "f1": 0.9333333333333333,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8315018315018315,
+          "f1": 0.8435374149659864,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.0
+          ],
+          "replay_step_p95_ms": 53.930260000015544
+        },
+        "detector_before_fusion": {
+          "f1": 0.9170731707317074,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2653061224489796,
+            "human_and_robot": 0.9183673469387755
+          }
+        },
+        "xy_human": {
+          "median_m": 1.5942354377956856,
+          "p90_m": 2.0430250944419472,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433059,
+          "p90_m": 1.7112726955317759,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013708140126707,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 103,
+          "fp": 12,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.24489795918367346,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9436619718309859,
+        "recall": 1.0,
+        "precision": 0.8909090909090909,
+        "f1": 0.9423076923076923,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8493150684931506,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.0
+          ],
+          "replay_step_p95_ms": 60.94287999967491
+        },
+        "detector_before_fusion": {
+          "f1": 0.9170731707317074,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.2653061224489796,
+            "human_and_robot": 0.9183673469387755
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.5942354377956856,
+          "p90_m": 2.0430250944419472,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433059,
+          "p90_m": 1.7112726955317759,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013708140126707,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 102,
+          "fp": 13,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.2653061224489796,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9389671361502347,
+        "recall": 1.0,
+        "precision": 0.8828828828828829,
+        "f1": 0.937799043062201,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8388278388278388,
+          "f1": 0.8503401360544217,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            0.75
+          ],
+          "replay_step_p95_ms": 51.21324000047022
+        },
+        "detector_before_fusion": {
+          "f1": 0.9289099526066351,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.30612244897959184,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.5942354377956856,
+          "p90_m": 2.0430250944419472,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.9300379762433206,
+          "p90_m": 1.7112726955238375,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013647601685276,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 93,
+          "tn": 115,
+          "fp": 0,
+          "fn": 5
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 0.8979591836734694
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9765258215962441,
+        "recall": 0.9489795918367347,
+        "precision": 1.0,
+        "f1": 0.9738219895287958,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8613138686131386,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.5,
+            1.25
+          ],
+          "replay_step_p95_ms": 51.264900000023765
+        },
+        "detector_before_fusion": {
+          "f1": 0.9533678756476683,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.061224489795918366,
+            "human_and_robot": 0.8775510204081632
+          }
+        },
+        "xy_human": {
+          "median_m": 1.5942354377956856,
+          "p90_m": 2.0430250944419472,
+          "average_position_guess_median_m": 1.8179428474296206
+        },
+        "xy_human_and_robot": {
+          "median_m": 0.930037976243291,
+          "p90_m": 1.7112726955395599,
+          "average_position_guess_median_m": 1.8534019275378921
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            9
+          ],
+          "windows": 98,
+          "chance_top1": 0.0125,
+          "chance_top3": 0.0375,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.14285714285714285,
+          "top3_accuracy": 0.42857142857142855,
+          "mean_true_cell_mass": 0.12013771615639776,
+          "detection_and_correct_cell": 0.14285714285714285
+        }
+      }
+    },
+    "heldout_rooms/layout_103_seed_5103": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 66,
+          "fp": 49,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 1.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.7699530516431925,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "f1": 0.8,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7032967032967034,
+          "f1": 0.7567567567567568,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.25
+          ],
+          "replay_step_p95_ms": 15.786400000069987
+        },
+        "detector_before_fusion": {
+          "f1": 0.6302250803858521,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 1.0,
+            "human": 1.0,
+            "robot": 1.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 2.0068362604336443,
+          "p90_m": 2.438440242288768,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.0898476158309038,
+          "p90_m": 2.1172847296728476,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.15306122448979592,
+          "top3_accuracy": 0.2857142857142857,
+          "mean_true_cell_mass": 0.12254278703275824,
+          "detection_and_correct_cell": 0.15306122448979592
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 95,
+          "fp": 20,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.40816326530612246,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9061032863849765,
+        "recall": 1.0,
+        "precision": 0.8305084745762712,
+        "f1": 0.9074074074074074,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8095238095238095,
+          "f1": 0.8266666666666667,
+          "false_alarm_episodes": 5,
+          "false_alarm_episodes_per_negative_minute": 8.275862068965518,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.25
+          ],
+          "replay_step_p95_ms": 54.75824000022836
+        },
+        "detector_before_fusion": {
+          "f1": 0.9289099526066351,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.30612244897959184,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3584975970679414,
+          "p90_m": 3.0299393904904357,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283885749724,
+          "p90_m": 2.333117981783617,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.0723477628248625,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 97,
+          "fp": 18,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.3673469387755102,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9154929577464789,
+        "recall": 1.0,
+        "precision": 0.8448275862068966,
+        "f1": 0.9158878504672897,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8168498168498168,
+          "f1": 0.8322147651006712,
+          "false_alarm_episodes": 5,
+          "false_alarm_episodes_per_negative_minute": 8.275862068965518,
+          "human_entry_to_first_positive_s": [
+            1.25,
+            0.25
+          ],
+          "replay_step_p95_ms": 57.72048000035282
+        },
+        "detector_before_fusion": {
+          "f1": 0.9289099526066351,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.30612244897959184,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3584975970679414,
+          "p90_m": 3.0299393904904357,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283885749724,
+          "p90_m": 2.333117981783617,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.0723477628248625,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 89,
+          "fp": 26,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.5306122448979592,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.8779342723004695,
+        "recall": 1.0,
+        "precision": 0.7903225806451613,
+        "f1": 0.8828828828828829,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7912087912087912,
+          "f1": 0.8143322475570033,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.25
+          ],
+          "replay_step_p95_ms": 49.534480000329495
+        },
+        "detector_before_fusion": {
+          "f1": 0.9032258064516129,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.42857142857142855,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3584975967475703,
+          "p90_m": 3.029939121927008,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283885748252,
+          "p90_m": 2.333117981783617,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.072350004809005,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 90,
+          "fp": 25,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.5102040816326531,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.8826291079812206,
+        "recall": 1.0,
+        "precision": 0.7967479674796748,
+        "f1": 0.8868778280542986,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7948717948717948,
+          "f1": 0.8169934640522876,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.25
+          ],
+          "replay_step_p95_ms": 57.48689999927591
+        },
+        "detector_before_fusion": {
+          "f1": 0.9116279069767442,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.3877551020408163,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3584975967475703,
+          "p90_m": 3.029939121927008,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283885748252,
+          "p90_m": 2.333117981783617,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.072350004809005,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 91,
+          "fp": 24,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.4897959183673469,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.8873239436619719,
+        "recall": 1.0,
+        "precision": 0.8032786885245902,
+        "f1": 0.8909090909090909,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.7985347985347986,
+          "f1": 0.819672131147541,
+          "false_alarm_episodes": 4,
+          "false_alarm_episodes_per_negative_minute": 6.620689655172415,
+          "human_entry_to_first_positive_s": [
+            1.0,
+            0.25
+          ],
+          "replay_step_p95_ms": 57.083279999824285
+        },
+        "detector_before_fusion": {
+          "f1": 0.9116279069767442,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.3877551020408163,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3584975967475703,
+          "p90_m": 3.029939121927008,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283885748252,
+          "p90_m": 2.333117981783617,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.072350004809005,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 113,
+          "fp": 2,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.04081632653061224,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9906103286384976,
+        "recall": 1.0,
+        "precision": 0.98,
+        "f1": 0.98989898989899,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8681318681318682,
+          "f1": 0.8732394366197183,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.75
+          ],
+          "replay_step_p95_ms": 53.95152000037342
+        },
+        "detector_before_fusion": {
+          "f1": 0.98,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.08163265306122448,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3584975964743855,
+          "p90_m": 3.0299389078372996,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.7249283883194313,
+          "p90_m": 2.333117981785014,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.07235101163960544,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 113,
+          "fp": 2,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.04081632653061224,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9906103286384976,
+        "recall": 1.0,
+        "precision": 0.98,
+        "f1": 0.98989898989899,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8692579505300353,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            1.0
+          ],
+          "replay_step_p95_ms": 60.71865999983856
+        },
+        "detector_before_fusion": {
+          "f1": 0.98,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.08163265306122448,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.3584975964743855,
+          "p90_m": 3.0299389078372996,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.724928388260586,
+          "p90_m": 2.3331179817853815,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.07235058665201367,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 112,
+          "fp": 3,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.061224489795918366,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.9859154929577465,
+        "recall": 1.0,
+        "precision": 0.9702970297029703,
+        "f1": 0.9849246231155779,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8608058608058609,
+          "f1": 0.8661971830985915,
+          "false_alarm_episodes": 3,
+          "false_alarm_episodes_per_negative_minute": 4.9655172413793105,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            1.0
+          ],
+          "replay_step_p95_ms": 50.321900000017195
+        },
+        "detector_before_fusion": {
+          "f1": 0.9702970297029703,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.12244897959183673,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3584975964743855,
+          "p90_m": 3.0299389078372996,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.724928388260586,
+          "p90_m": 2.3331179817853815,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.07235058665201367,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8754448398576512,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            1.0
+          ],
+          "replay_step_p95_ms": 60.15298000002075
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.3584975964743855,
+          "p90_m": 3.0299389078372996,
+          "average_position_guess_median_m": 1.7830968971817351
+        },
+        "xy_human_and_robot": {
+          "median_m": 1.724928388260586,
+          "p90_m": 2.3331179817853815,
+          "average_position_guess_median_m": 1.3951463196632674
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            8,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.017857142857142856,
+          "chance_top3": 0.05357142857142857,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.12244897959183673,
+          "top3_accuracy": 0.25510204081632654,
+          "mean_true_cell_mass": 0.07235058665201367,
+          "detection_and_correct_cell": 0.12244897959183673
+        }
+      }
+    },
+    "heldout_rooms/layout_104_seed_5104": {
+      "room_a_frozen": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 77,
+          "tn": 87,
+          "fp": 28,
+          "fn": 21
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 0.7551020408163265,
+          "robot": 0.5714285714285714,
+          "human_and_robot": 0.8163265306122449
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 0.7699530516431925,
+        "recall": 0.7857142857142857,
+        "precision": 0.7333333333333333,
+        "f1": 0.7586206896551724,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.6923076923076923,
+          "f1": 0.7,
+          "false_alarm_episodes": 4,
+          "false_alarm_episodes_per_negative_minute": 6.620689655172415,
+          "human_entry_to_first_positive_s": [
+            2.25,
+            0.25
+          ],
+          "replay_step_p95_ms": 16.677359999812317
+        },
+        "detector_before_fusion": {
+          "f1": 0.7559808612440191,
+          "threshold": 0.13735722751679505,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 0.7755102040816326,
+            "robot": 0.6530612244897959,
+            "human_and_robot": 0.8367346938775511
+          }
+        },
+        "xy_human": {
+          "median_m": 3.055367868631047,
+          "p90_m": 3.575764429904816,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.858434276567813,
+          "p90_m": 4.6402939112358,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.07142857142857142,
+          "top3_accuracy": 0.17346938775510204,
+          "mean_true_cell_mass": 0.04576305004828898,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8764044943820225,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 60.82609999994019
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.7714660638977882,
+          "p90_m": 3.9627144187085386,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.0187732869143814,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8791208791208791,
+          "f1": 0.8764044943820225,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 60.830480000186064
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8707209825515747,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.7714660638977882,
+          "p90_m": 3.9627144187085386,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.0187732869143814,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8634686346863468,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 53.41339999977205
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.7714660638977882,
+          "p90_m": 3.9627144187085386,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.0187732869143814,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "adversarial_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8634686346863468,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 64.03543999986141
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.7714660638977882,
+          "p90_m": 3.9627144187085386,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.0187732869143814,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "adversarial_datta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8644688644688645,
+          "f1": 0.8634686346863468,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            2.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 55.65105999958177
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.8195104598999023,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.7714660638977882,
+          "p90_m": 3.9627144187085386,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.0187732869143814,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "pose_erm": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8745519713261649,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 50.95870000022841
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.771455282910054,
+          "p90_m": 3.962346995082448,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.01889208170235315,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "pose_erm_tta": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8745519713261649,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 59.526200000073
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          },
+          "adaptation_updates": 63
+        },
+        "xy_human": {
+          "median_m": 1.771455282910054,
+          "p90_m": 3.962346995082448,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.01889208170235315,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "pose_adversarial": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8745519713261649,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 54.912220000005604
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7819003462791443,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.771455282910054,
+          "p90_m": 3.962346995082448,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.01889208170235315,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 213,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 115,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0,
+          "human_and_robot": 1.0
+        },
+        "windows_by_state": {
+          "empty": 66,
+          "human": 49,
+          "robot": 49,
+          "human_and_robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 273,
+          "accuracy": 0.8717948717948718,
+          "f1": 0.8745519713261649,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 3.3103448275862073,
+          "human_entry_to_first_positive_s": [
+            1.5,
+            0.5
+          ],
+          "replay_step_p95_ms": 54.48997999974381
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0,
+            "human_and_robot": 1.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.771455282910054,
+          "p90_m": 3.962346995082448,
+          "average_position_guess_median_m": 2.8282576436984876
+        },
+        "xy_human_and_robot": {
+          "median_m": 2.584507992019473,
+          "p90_m": 3.6948761240776173,
+          "average_position_guess_median_m": 1.5779946035111905
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            11,
+            10
+          ],
+          "windows": 98,
+          "chance_top1": 0.00909090909090909,
+          "chance_top3": 0.02727272727272727,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.01020408163265306,
+          "top3_accuracy": 0.05102040816326531,
+          "mean_true_cell_mass": 0.01889208170235315,
+          "detection_and_correct_cell": 0.01020408163265306
+        }
+      }
+    }
+  },
+  "note": "Window metrics use 4 s single-state windows after calibration; grid metrics use human windows."
+}

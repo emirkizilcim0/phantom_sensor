@@ -1,0 +1,655 @@
+{
+ "slam_out/localization_mp.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.112,
+   "within_2m": 0.1391,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.6927
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.1456
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.0095
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.005
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.388,
+   "within_2m": 0.4479,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.8945
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.2462
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0571
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.0
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.0584,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.39,
+    "within_1m": 0.723,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 2.16,
+    "within_1m": 0.279,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.47,
+    "within_1m": 0.082,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.02,
+    "within_1m": 0.072,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.24,
+    "within_1m": 0.844,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.27,
+    "within_1m": 0.431,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 2.58,
+    "within_1m": 0.143,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 4.37,
+    "within_1m": 0.143,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step300.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.0971,
+   "within_2m": 0.1283,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.6664
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.0785
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.023
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0069
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.3722,
+   "within_2m": 0.4243,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.8844
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.2115
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0714
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.0
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.1045,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.53,
+    "within_1m": 0.617,
+    "guess_middle_of_seen_area": 4.28,
+    "has_a_guess": 1.0
+   },
+   "2-10 s ago": {
+    "network": 2.72,
+    "within_1m": 0.193,
+    "guess_middle_of_seen_area": 4.66,
+    "has_a_guess": 1.0
+   },
+   "10-30 s ago": {
+    "network": 5.13,
+    "within_1m": 0.079,
+    "guess_middle_of_seen_area": 5.61,
+    "has_a_guess": 1.0
+   },
+   "> 30 s or never": {
+    "network": 5.26,
+    "within_1m": 0.078,
+    "guess_middle_of_seen_area": 5.74,
+    "has_a_guess": 1.0
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step600.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.1506,
+   "within_2m": 0.2114,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.7427
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.2189
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.0609
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0164
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.4826,
+   "within_2m": 0.5852,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.9146
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.4115
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.1429
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.0667
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.2766,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.44,
+    "within_1m": 0.698,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 2.2,
+    "within_1m": 0.234,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.79,
+    "within_1m": 0.085,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.42,
+    "within_1m": 0.068,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.3,
+    "within_1m": 0.834,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.2,
+    "within_1m": 0.427,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 2.73,
+    "within_1m": 0.1,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 1.34,
+    "within_1m": 0.276,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step900.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.125,
+   "within_2m": 0.1704,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.6873
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.166
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.0194
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0199
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.4479,
+   "within_2m": 0.5126,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.9095
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.3346
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0714
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.1048
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.1825,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.44,
+    "within_1m": 0.664,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 2.19,
+    "within_1m": 0.248,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.67,
+    "within_1m": 0.077,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.15,
+    "within_1m": 0.068,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.3,
+    "within_1m": 0.788,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.09,
+    "within_1m": 0.473,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 3.19,
+    "within_1m": 0.071,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 1.56,
+    "within_1m": 0.286,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step1200.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.1634,
+   "within_2m": 0.2189,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.7627
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.2433
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.0664
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0249
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.4842,
+   "within_2m": 0.5584,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.9146
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.4231
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0857
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.0857
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.3097,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.38,
+    "within_1m": 0.72,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 2.29,
+    "within_1m": 0.266,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.65,
+    "within_1m": 0.093,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.63,
+    "within_1m": 0.07,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.22,
+    "within_1m": 0.859,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.26,
+    "within_1m": 0.446,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 3.24,
+    "within_1m": 0.043,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 4.39,
+    "within_1m": 0.124,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step1500.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.1453,
+   "within_2m": 0.1896,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.7382
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.2238
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.0361
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0147
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.4653,
+   "within_2m": 0.5331,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.9146
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.4038
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0857
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.019
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.1548,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.38,
+    "within_1m": 0.707,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 1.95,
+    "within_1m": 0.302,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.32,
+    "within_1m": 0.098,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.32,
+    "within_1m": 0.072,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.23,
+    "within_1m": 0.854,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.12,
+    "within_1m": 0.481,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 2.56,
+    "within_1m": 0.057,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 3.64,
+    "within_1m": 0.114,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ },
+ "slam_out/mp_ring/localization_mp_step1799.pt": {
+  "all": {
+   "hidden_moments": 10395,
+   "within_1m": 0.1468,
+   "within_2m": 0.1924,
+   "seen < 2 s ago": {
+    "share": 0.106,
+    "within_1m": 0.7355
+   },
+   "2-10 s ago": {
+    "share": 0.236,
+    "within_1m": 0.2282
+   },
+   "10-30 s ago": {
+    "share": 0.213,
+    "within_1m": 0.042
+   },
+   "> 30 s or never": {
+    "share": 0.445,
+    "within_1m": 0.0136
+   }
+  },
+  "small-room-like": {
+   "hidden_moments": 634,
+   "within_1m": 0.459,
+   "within_2m": 0.5252,
+   "seen < 2 s ago": {
+    "share": 0.314,
+    "within_1m": 0.9095
+   },
+   "2-10 s ago": {
+    "share": 0.41,
+    "within_1m": 0.3923
+   },
+   "10-30 s ago": {
+    "share": 0.11,
+    "within_1m": 0.0857
+   },
+   "> 30 s or never": {
+    "share": 0.166,
+    "within_1m": 0.019
+   }
+  },
+  "wrong reports per scan (> 1.5 m from anyone)": 0.1701,
+  "best guess (strongest hidden peak): median error m": {
+   "seen < 2 s ago": {
+    "network": 0.38,
+    "within_1m": 0.702,
+    "guess_middle_of_seen_area": 4.28,
+    "cases": 1100
+   },
+   "2-10 s ago": {
+    "network": 1.96,
+    "within_1m": 0.299,
+    "guess_middle_of_seen_area": 4.66,
+    "cases": 2458
+   },
+   "10-30 s ago": {
+    "network": 4.32,
+    "within_1m": 0.091,
+    "guess_middle_of_seen_area": 5.61,
+    "cases": 2215
+   },
+   "> 30 s or never": {
+    "network": 5.34,
+    "within_1m": 0.066,
+    "guess_middle_of_seen_area": 5.74,
+    "cases": 4622
+   }
+  },
+  "best guess, small-room-like": {
+   "seen < 2 s ago": {
+    "network": 0.22,
+    "within_1m": 0.854,
+    "guess_middle_of_seen_area": 2.83,
+    "cases": 199
+   },
+   "2-10 s ago": {
+    "network": 1.24,
+    "within_1m": 0.454,
+    "guess_middle_of_seen_area": 3.17,
+    "cases": 260
+   },
+   "10-30 s ago": {
+    "network": 2.81,
+    "within_1m": 0.057,
+    "guess_middle_of_seen_area": 2.69,
+    "cases": 70
+   },
+   "> 30 s or never": {
+    "network": 3.75,
+    "within_1m": 0.086,
+    "guess_middle_of_seen_area": 3.2,
+    "cases": 105
+   }
+  }
+ }
+}

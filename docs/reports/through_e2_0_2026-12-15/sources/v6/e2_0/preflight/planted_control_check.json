@@ -1,0 +1,51 @@
+{
+ "missions_checked": 504,
+ "cue_at_s3_fraction": 0.4781746031746032,
+ "shortcut_cue_stop_only": {
+  "per_fold": {
+   "0": {
+    "pairs": 52,
+    "cue_stop_only_raw_bal_acc": 0.3076923076923077,
+    "cue_stop_only_g_balanced": 0.5,
+    "rule": "s3->ahead"
+   },
+   "1": {
+    "pairs": 52,
+    "cue_stop_only_raw_bal_acc": 0.5384615384615384,
+    "cue_stop_only_g_balanced": 0.5,
+    "rule": "s1->ahead"
+   },
+   "2": {
+    "pairs": 52,
+    "cue_stop_only_raw_bal_acc": 0.46153846153846156,
+    "cue_stop_only_g_balanced": 0.5,
+    "rule": "s1->ahead"
+   },
+   "3": {
+    "pairs": 48,
+    "cue_stop_only_raw_bal_acc": 0.5416666666666666,
+    "cue_stop_only_g_balanced": 0.5,
+    "rule": "s1->ahead"
+   },
+   "4": {
+    "pairs": 48,
+    "cue_stop_only_raw_bal_acc": 0.4583333333333333,
+    "cue_stop_only_g_balanced": 0.5,
+    "rule": "s1->ahead"
+   }
+  },
+  "pooled_raw_balanced_accuracy": 0.4603174603174603,
+  "pooled_g_balanced": 0.5,
+  "note": "g-balanced metric makes any CSI-only rule exactly 0.5"
+ },
+ "shortcut_geometry_only": "0.5 exactly: both members of every pair share stops, Tx and maps (verified)",
+ "oracle_cue_stop_plus_geometry": 1.0,
+ "donor_partition_or_cluster_violations": 0,
+ "cue_placement_exact_check": {
+  "occupied_correct": 1.0,
+  "occupied": 540,
+  "empty_untouched": 1.0
+ },
+ "matched_filter_detectability_clean": 0.8988095238095238,
+ "note_matched_filter": "fixed linear detector on CLEAN CSI: natural ~0.25 Hz breathing competes with the 1% cue; exact placement verified separately"
+}

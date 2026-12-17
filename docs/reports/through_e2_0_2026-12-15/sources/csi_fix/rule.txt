@@ -1,0 +1,10 @@
+CSI parsing fix (13 Dec 2026) - rule written BEFORE training.
+Candidate: slam_out/csi_fix/csi_presence_free_v5e.pt = the v5 recipe (same data, same settings) with the measured
+3DO/HALOC CSI parsed in the Espressif layout (KIROSHI_CSI_LAYOUT=espressif). Baseline: slam_out/step2/csi_presence_free_v5.pt
+(legacy parsing) and the installed v4. Test sets never trained on: 3DO day 3, HALOC file 5, simulated unseen rooms.
+ACCEPT the fixed parsing as the Wi-Fi base for all further training if, vs v5:
+  (1) 3DO day 3 people found at the same 5% false-alarm rate: not lower by more than 0.5 points (as recorded AND device running);
+  (2) HALOC file 5 people found: not lower by more than 1 point;
+  (3) simulated unseen rooms F1: not lower by more than 1 point.
+Otherwise keep legacy parsing and report why. Either way nothing is installed into the running system here
+(the presence/localization/fusion nets read the Wi-Fi features and would need retraining first).

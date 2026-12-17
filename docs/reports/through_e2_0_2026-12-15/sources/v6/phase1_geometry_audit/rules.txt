@@ -1,0 +1,23 @@
+Phase 1 - radio geometry audit (13 Dec 2026) - rules written BEFORE any Phase 1 measurement.
+Hypothesis (independent reviewer): our closed wall BOXES make a ray cross two (or more) surfaces per physical wall, each
+applying Sionna's full slab model (thickness d), so attenuation is double-counted and interaction depth is consumed twice.
+Facts from the audit before measuring: Sionna RT 2.2.0 documents walls as single flat surfaces with a slab thickness;
+our rooms use 41-58 closed wall boxes (0.1-0.4 m geometric thickness, material slab thickness 0.1 m for all) with 42-68
+face-sharing box pairs per room; floor / furniture / human / robot are closed boxes too.
+
+Isolated experiment (no floor, no other objects; Tx and Rx fixed; incidence 0 / 30 / 60 deg; ITU plasterboard, brick,
+concrete as used by our rooms; slab thickness 0.1 m): A no wall | B one plane | C one closed box (current) | C2 one box of
+0.2 m geometric thickness | D two planes | E two boxes | F one wall made of two face-sharing boxes (raster artefact).
+Measured: valid paths, transmission interactions on the through-wall path, received power and attenuation vs A, phase,
+delay, the smallest max_depth at which the through-wall path exists, sensitivity to rays (200k / 1M) and seed (1 / 2).
+Reference: B is Sionna's documented single-slab behaviour.
+
+VERDICT (per the brief):
+CONFIRMED if, for one physical wall, C attenuates >= 3 dB more than B at normal incidence for every material (or uses >= 2
+transmission interactions where B uses 1), AND in the representative room comparison (12 frozen links, depth 5) converting
+boxes to single surfaces changes the number of valid through-wall paths touching the person or the person effect by more
+than the box-vs-box seed variability on >= 4 of 12 links.
+PARTIAL if the isolated discrepancy holds but the room-level impact stays within seed variability on most links.
+REJECTED if C and B agree within 1 dB and the same interaction count.
+INCONCLUSIVE otherwise.
+Phase 2/3 proceed only on CONFIRMED (or PARTIAL with a stated reason). GPU budget for all new work: 75 min total.

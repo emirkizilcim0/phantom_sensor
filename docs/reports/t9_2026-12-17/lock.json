@@ -1,0 +1,57 @@
+{
+  "files": {
+    "t9_data.py": "2a7c5e61cff17c029e16437ec8655faff0bc197882445f50ac85299ae579fe2e",
+    "t9_eval.py": "8623da00fd7dcec6447d60121a2971df86ff2110d2e02d03c2e800de5e244510",
+    "t9_fusion.py": "b6353eaaa34e3c95699583d5405572736a1374a200e3c50d93c40beac2d2e83e",
+    "t9_search.py": "5857f5589bcb3523710e56ec6988a04c7fd4b852bcc882cec55a3a0b252a2297",
+    "map.json": "8d58189e67bf1135b28e12f3634c49d639fd181b7ed47af251976f98905b8893",
+    "PLAN.md": "c3925176679e787a682c9d28b2abcb299f94e7bc057eb44c50adafb6ce1cb878",
+    "proposal_109.pt": "ecaeb4361dc20e383cfcc801d041c420499246fa983d8db7cd01ffa90cb3caad",
+    "proposal_2203.pt": "9e62b34c3750ce075925aba38ca8f2d292fb45deeb0a7b8d59caf4cbea33035b",
+    "proposal_709.pt": "34e0596d2fce0c3310fab5a5195dc4c72f52506ccf4b00e3efc23bb26baa73b6",
+    "radio_context_1207_250.pt": "075984c3df1ca6821c1cd7d9aba358c7aae98c4d1426ca330b1f2eb953c2f3f7",
+    "radio_context_1207_450.pt": "c9420b1424180b7caa4d9c54fa746026f5ca0504dff3f7ccdcd4f9cf026d648a",
+    "radio_context_1207_700.pt": "974b64a42d1893b1af01de3de068e0d0cbde0c5cdeb452cca8c8f2969f3f84b0",
+    "radio_context_805_250.pt": "207a55182196201fe60271e1a9a618374b42d6261ad0b7d0b85ab129331cd0cc",
+    "radio_context_805_450.pt": "b1c1a708c5c4eed8842eb755908d910f011feb355b1a8187955896d255c16463",
+    "radio_context_805_700.pt": "2fb3988339eb3da9795804ddcaba257558f681be2c2522cd8d4727e68cbd3df2",
+    "radio_context_909_250.pt": "1b837149b6508c9f2fdc654c09077bf9d74015af7c469bd3763f01efae6cefa2",
+    "radio_context_909_450.pt": "3aaed581a900301aef5974a858faad9a81f2fa71a4ef2608a9147dcc7c7bfbc0",
+    "radio_context_909_700.pt": "adaca78349ba365da8215496ba95718df643eab8008423f1050d22eb2317f363",
+    "radio_near_1207_250.pt": "b4228eec622bc966730adae743708e43a18b089686533f4946dace9851266eca",
+    "radio_near_1207_450.pt": "520cc6f3a0318f84cd5823a135e8a9f467e9d7f9be45e788f915d0bc6ce290f3",
+    "radio_near_1207_700.pt": "999fba53711a008574604e8757874a1ce64d1b705b10543be663349d247eb8da",
+    "radio_near_805_250.pt": "82f0417ce29db174d5048032e128985a8bd6fcf4a6c79f32642883cbb96c1a76",
+    "radio_near_805_450.pt": "872cf064e151f7a80d12024dd9f857f2adf0bbe4b95745e86f86b4186cd3254c",
+    "radio_near_805_700.pt": "313681ad2f2ce8eb2e0df10fae2e55fddb6b22a154c6be16cba107511c4732de",
+    "radio_near_909_250.pt": "36d6589debc312295d5cfdab33d7f9f336e254e5f9036b31ec11b213b843d9c7",
+    "radio_near_909_450.pt": "7e2f9bdad7c598c6c179d6b51061e7cc0927084d7dfb1464676572756a2b24a4",
+    "radio_near_909_700.pt": "d0838589d5245665d11c2e1cd093921ceb1f2338caaa8e1e46f7e62d44d77ec3",
+    "radio_plain_1207_250.pt": "366505276244da7110479c4693d955e471eba5d1d949009871e473ce457ca3ff",
+    "radio_plain_1207_450.pt": "52324341a45c70c05101e782433dd8df46254d379077bb542badf7e4e336f9c7",
+    "radio_plain_1207_700.pt": "d3e3a9fd94aa4c6d466d264af4fd51ab5d78709998b41b800c5ad364eaed598b",
+    "radio_plain_805_250.pt": "1105309350f0e25c0be358925aec7c9809b960fe51ddf958a247d226442f6f7c",
+    "radio_plain_805_450.pt": "c831b05e4868eb5f197bc35b9b910ec7fdc109d86b9c838a8504d24e25412c71",
+    "radio_plain_805_700.pt": "8977c5abcbcca0a6012123c5461c7bdabf3deef5e4962320324d389f9c845ac6",
+    "radio_plain_909_250.pt": "2cfe39561f42d8f5558d08f9ade265d8c70fc2b81bca425d881f4f1292a501c8",
+    "radio_plain_909_450.pt": "04d1ffc83bbd98ad7412ab99787509958b0cfa8474a92d25d2a929c85fa31e72",
+    "radio_plain_909_700.pt": "e9b344d0c80dd79d0506a54af663d4b709a5793f84951dc01c94a0d63bf716d7",
+    "train.json": "e8d6fcf5a6d7be36be5882b5438e2d27627e3effcfb4fe0bb51cc02cf5d5c04c",
+    "val.json": "0df1cc82f896ffa9085404830fa4ced36ba752b190f5c1744402ed8b61e48a71"
+  },
+  "settings": {
+    "near": {
+      "step": 450,
+      "gain": 1.0
+    },
+    "threshold": -1.323113536834712,
+    "plain": {
+      "step": 700,
+      "gain": 1.0
+    },
+    "context": {
+      "step": 250,
+      "gain": 2.0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Funnel v2 (13 Dec 2026) - rule written BEFORE any v2 result existed.
+Change: while the Wi-Fi streams, each unseen cell's heatmap weight is multiplied by the Wi-Fi network's MEASURED
+behaviour for a person at that cell's distance from the Tx-robot link (slam_out/active_sensing_study.json curve,
+v4 network): catch rate if the network says "someone", (1 - catch rate) if it says "nobody". Plus the funnel's
+own settings (share of weight covered, minimum width, far-edge quantile) are re-chosen.
+Data: the 27 small-room missions (clear + light fog), hidden moments. Settings are chosen ONLY on the first 14
+missions (sorted by name); the result is read on the other 13 (never used to choose).
+INSTALL v2 in the live system only if, on the 13 test missions, for never-seen hidden people (> 30 s):
+  (1) median funnel area at least 40% smaller than the current funnel, AND
+  (2) the person is inside the funnel in >= 75% of moments, AND
+  (3) on all hidden moments containment is >= 75% too.
+Otherwise keep the current funnel and report the best trade-off found.

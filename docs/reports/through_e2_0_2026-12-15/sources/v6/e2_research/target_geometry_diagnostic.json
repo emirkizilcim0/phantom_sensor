@@ -1,0 +1,40 @@
+{
+ "pairs": 252,
+ "pair_separation_m": {
+  "min": 1.6107478141784668,
+  "median": 2.2247138023376465,
+  "max": 3.9866106510162354,
+  "frac_le_4m": 1.0,
+  "frac_le_2m": 0.3492063492063492
+ },
+ "midpoint_oracle_error_m": {
+  "median": 1.1123569011688232,
+  "frac_within_2m": 1.0,
+  "frac_within_1m": 0.3492063492063492
+ },
+ "abs_along_m": {
+  "median": 1.1835294961929321,
+  "max": 1.9946742057800293
+ },
+ "abs_perp_m": {
+  "median": 2.71448016166687,
+  "min": 1.6163259744644165,
+  "max": 3.983473300933838
+ },
+ "constant_training_median_baseline": {
+  "median_error_m": 3.5355613231658936,
+  "within_1m": 0.05925925925925926,
+  "within_2m": 0.2222222222222222,
+  "p90": 5.832879066467285
+ },
+ "route_centre_baseline": {
+  "median_error_m": 3.0905239582061768,
+  "within_2m": 0.02962962962962963
+ },
+ "perp_sign_fraction_negative": 0.48148148148148145,
+ "distinct_positions_per_room": [
+  1,
+  2,
+  4
+ ]
+}

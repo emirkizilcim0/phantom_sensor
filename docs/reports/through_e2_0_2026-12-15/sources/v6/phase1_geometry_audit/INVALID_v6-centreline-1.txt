@@ -1,0 +1,8 @@
+13 Dec 2026. Radio geometry version v6-centreline-1 is INVALID: the centre-line wall mesh (written in world coordinates)
+was added with SceneObject(position=[0,0,0]); Sionna RT 2.2.0 moves an object's bounding-box centre to `position`
+(scene_object.py 349-355), so the corrected walls were displaced by up to ~15 m horizontally and lowered by 1.4 m
+(z -1.4..1.4 instead of 0..2.8). Measured on link 0's room: loaded bbox [-4.95,-4.95,-1.4]..[4.95,4.95,1.4] vs intended
+[10.3,1.55,0]..[20.2,11.45,2.8]. Only one render used it: room_smoke_INVALID_v6-centreline-1_wall_offset.jsonl, config
+"C centreline d5", link 0 - excluded from every conclusion. Box (current) renders and the isolated experiment are
+unaffected (their meshes are centred at the origin, so `position` places them correctly).
+Fix: position omitted (mesh keeps its world coordinates) -> version v6-centreline-2, with post-load tests.

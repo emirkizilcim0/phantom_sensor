@@ -1,0 +1,38 @@
+{
+ "pairs": 12,
+ "clean_indistinguishable": {
+  "one": 0,
+  "same3": 0,
+  "diff3": 0
+ },
+ "after_esp32_impairments": {
+  "one": {
+   "share_dprime_gt_1": 0.917,
+   "median_dprime": 7.094
+  },
+  "same3": {
+   "share_dprime_gt_1": 0.917,
+   "median_dprime": 7.842
+  },
+  "diff3": {
+   "share_dprime_gt_1": 0.917,
+   "median_dprime": 6.573
+  },
+  "same3_best_of_3_optimistic": {
+   "share_dprime_gt_1": 1.0,
+   "median_dprime": 9.092
+  },
+  "diff3_best_of_3_optimistic": {
+   "share_dprime_gt_1": 1.0,
+   "median_dprime": 9.296
+  },
+  "same3_pooled_draws": {
+   "share_dprime_gt_1": 0.833,
+   "median_dprime": 2.004
+  },
+  "diff3_pooled_draws": {
+   "share_dprime_gt_1": 0.0,
+   "median_dprime": 0.183
+  }
+ }
+}

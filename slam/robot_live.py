@@ -206,7 +206,7 @@ class OdomSerialSource:
 
 
 def live(args):
-    from human_presence import SerialCsiSource
+    from models.human_presence import SerialCsiSource
     from lidar_slam import RPLidarScanSource
     pipe = Pipeline(args.checkpoints, args.tx, odometry=args.odom is not None)
     rec = Recorder(args.record, dict(tx=list(args.tx), lidar=args.lidar, csi=args.csi, odom=args.odom,
@@ -215,7 +215,8 @@ def live(args):
     csi_q, odom_state = queue.Queue(), dict(now=None, last=None)
     lidar = RPLidarScanSource(args.lidar)
     lidar.start()
-    csi = SerialCsiSource(args.csi, args.csi_baud) if args.csi else None
+    # parse the ESP32 bytes the way the installed Wi-Fi network's measured training data was parsed
+    csi = SerialCsiSource(args.csi, args.csi_baud, layout=pipe.fusion.csi_net.layout) if args.csi else None
     if csi:
         csi.start(lambda amp, _truth, t: csi_q.put((t, amp)))
     odo = OdomSerialSource(args.odom) if args.odom else None

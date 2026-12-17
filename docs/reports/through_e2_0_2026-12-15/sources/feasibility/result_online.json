@@ -1,0 +1,60 @@
+{
+ "note": "models/side_feasibility.py computed its map features from the simulator's COMPLETE floor / wall geometry (the whole\nbuilding, including rooms the robot never saw): a diagnostic upper bound, not something a robot entering an unknown\nbuilding has. Here the same features are rebuilt from an ONLINE map: only the patrol LiDAR scans recorded up to the\nend of the current stop (no future scans, no mapping run, no ground-truth occupancy); unexplored cells are unknown.\nPoses are the simulator's true poses (SLAM drift is ignored: still slightly optimistic).",
+ "train_stops": 2223,
+ "test_stops": 386,
+ "test_hidden": 299,
+ "test_missions": 36,
+ "accuracy_hidden": {
+  "A_full full simulator geometry (upper bound)": {
+   "acc": 0.7659,
+   "ci95": [
+    0.721,
+    0.812
+   ]
+  },
+  "A_online online LiDAR map only": {
+   "acc": 0.7826,
+   "ci95": [
+    0.7232,
+    0.8356
+   ]
+  },
+  "B_online online map + shuffled Wi-Fi": {
+   "acc": 0.8027,
+   "ci95": [
+    0.7464,
+    0.8534
+   ]
+  },
+  "C_online online map + Wi-Fi": {
+   "acc": 0.7559,
+   "ci95": [
+    0.7008,
+    0.8046
+   ]
+  },
+  "geometry only (link length)": {
+   "acc": 0.5452,
+   "ci95": [
+    0.4777,
+    0.6119
+   ]
+  }
+ },
+ "differences_hidden": {
+  "full - online": {
+   "diff": -0.0167,
+   "ci95": [
+    -0.0886,
+    0.055
+   ]
+  },
+  "C_online - B_online": {
+   "diff": -0.0468,
+   "ci95": [
+    -0.0766,
+    -0.0194
+   ]
+  }
+ }
+}

@@ -1,0 +1,119 @@
+"""H4-PO path extraction (GPU, Sionna RT). PREPARED, NOT RUN: refuses without --approved.
+
+Per (room, tx_key) and per listening stop s, ONE solve of the EMPTY scene (the E1 box human is removed from the scene,
+not parked; the removal is asserted), with the locked E1 settings (centre-line walls v6-centreline-2, depth 10,
+1 M rays, seed 1, LoS + specular + refraction, no diffuse, no diffraction):
+  transmitters: "tx" (the room's Tx) and "src_s" (a source at the stop's receiver position: reciprocity)
+  receivers:    "rx" at stop s, and body reference points (leg 0.45 m, torso 1.10 m, head 1.60 m) of every position
+=> empty_cfr[s] (tx -> rx), inc/<q> (tx -> point q), out/<s>/<q> (src_s -> point q), with complex coefficient, delay
+and ARRIVAL direction per path. Stored as h4po_dataset.py expects; cache key = SHA-256 of every input (see
+V6_DATASET_DESIGN.md §2). Robot body is placed at stop s (as in E1).
+
+    python simulation/v6next/h4po_paths.py --dry-run --positions positions.json     (CPU: plan + cache keys only)
+    python simulation/v6next/h4po_paths.py --approved --positions positions.json    (GPU; after approval)
+"""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "simulation/robot_testing"), str(ROOT / "simulation/v6next")]
+OUT = Path("D:/kiroshi_cache/v6_next/h4po_paths")
+SETTINGS = dict(geometry="centreline", depth=10, rays=1_000_000, seed=1, scatter=0.0, diffraction=False, seg=10)
+REF_Z = (0.45, 1.10, 1.60)
+
+
+def cache_key(room, tx_key, stops, pts, code_files):
+    import sionna.rt as srt
+    import mitsuba
+    f = dict(room=room, tx_key=tx_key, stops=np.round(stops, 4).tolist(), pts=np.round(pts, 4).tolist(), settings=SETTINGS,
+             geometry_version="v6-centreline-2", sionna=srt.__version__, mitsuba=mitsuba.__version__,
+             code={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in code_files})
+    return hashlib.sha256(json.dumps(f, sort_keys=True).encode()).hexdigest()
+
+
+def paths_rows(p, rx_i, tx_i):
+    """[N, 6] rows (re a, im a, tau, kx, ky, kz) for one rx/tx pair; k = propagation direction at the receiver."""
+    def arr(x):
+        return np.asarray(x.numpy() if hasattr(x, "numpy") else x)
+    a = arr(p.a[0]) + 1j * arr(p.a[1]) if isinstance(p.a, tuple) else arr(p.a)
+    a = a[rx_i, 0, tx_i, 0]
+    tau = arr(p.tau)[rx_i, tx_i] if arr(p.tau).ndim == 3 else arr(p.tau)[rx_i, 0, tx_i, 0]
+    th = arr(p.theta_r)[rx_i, tx_i] if arr(p.theta_r).ndim == 3 else arr(p.theta_r)[rx_i, 0, tx_i, 0]
+    ph = arr(p.phi_r)[rx_i, tx_i] if arr(p.phi_r).ndim == 3 else arr(p.phi_r)[rx_i, 0, tx_i, 0]
+    ok = (np.abs(a) > 0) & np.isfinite(tau) & (tau >= 0)
+    d = np.stack([np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)], -1)    # toward where the wave came from
+    return np.column_stack([a.real, a.imag, tau, -d])[ok]
+
+
+def extract(room_name, room, tx_key, positions_xy):
+    import v6_geometry_audit as g
+    from simulation.robot_testing import sionna_robot_experiment as rt
+    from tempfile import TemporaryDirectory
+    import sionna.rt as srt
+    pts = np.array([[x, y, z] for x, y in positions_xy for z in REF_Z])
+    stops = np.asarray(room["stops"], float)
+    res = dict(stops=stops, pts=pts)
+    emp = []
+    with TemporaryDirectory(prefix="h4po_", dir="D:/kiroshi_cache") as md:
+        sc = g.Scene6(rt, dict(room=room_name, tx_key=tx_key, room_dict=room), dict(SETTINGS, material="wood", body="box"), md)
+        human = [o for o in sc.scene.objects if o.startswith("human")]
+        sc.scene.edit(remove=human)
+        assert not [o for o in sc.scene.objects if o.startswith("human")], "human geometry still in the scene"
+        for q, p in enumerate(pts):
+            sc.scene.add(srt.Receiver(name=f"pt{q}", position=[float(v) for v in p]))
+        for s, st in enumerate(stops):
+            sc.move_receiver(st)
+            name = f"src{s}"
+            sc.scene.add(srt.Transmitter(name=name, position=[float(st[0]), float(st[1]), rt.RX_HEIGHT if hasattr(rt, "RX_HEIGHT") else 0.3]))
+            p = sc.solver(scene=sc.scene, max_depth=SETTINGS["depth"], samples_per_src=SETTINGS["rays"], los=True,
+                          specular_reflection=True, diffuse_reflection=False, refraction=True, seed=SETTINGS["seed"])
+            rx_names, tx_names = list(sc.scene.receivers), list(sc.scene.transmitters)
+            i_rx, i_tx, i_src = rx_names.index("rx"), tx_names.index("tx"), tx_names.index(name)
+            cfr = p.cfr(frequencies=sc.freqs, sampling_frequency=100, num_time_steps=1, out_type="numpy")
+            emp.append(cfr[i_rx, 0, i_tx, 0, 0])
+            for q in range(len(pts)):
+                iq = rx_names.index(f"pt{q}")
+                if s == 0:
+                    res[f"inc/{q}"] = paths_rows(p, iq, i_tx)
+                res[f"out/{s}/{q}"] = paths_rows(p, iq, i_src)
+            sc.scene.remove(name)
+    res["empty_cfr"] = np.stack(emp)
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--positions", required=True, help="JSON: {room: {tx_key: [[x, y], ...]}} world coordinates")
+    ap.add_argument("--approved", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    P = json.loads(Path(a.positions).read_text())
+    plan = {r["name"]: r for f in ("slam_out/spatial/plan.json", "slam_out/v6/e1/plan_proc.json")
+            for r in json.loads((ROOT / f).read_text())["dev"]}
+    jobs = [(r, tk, xy) for r, d in P.items() for tk, xy in d.items()]
+    for r, _, _ in jobs:
+        assert r in plan, f"{r} is not a development room (sealed or unknown)"
+    if a.dry_run:
+        print(json.dumps(dict(jobs=len(jobs), solves=sum(len(plan[r]["stops"]) for r, _, _ in jobs),
+                              points=sum(3 * len(xy) for _, _, xy in jobs)), indent=1))
+        return
+    if not a.approved:
+        raise SystemExit("GPU rendering is not authorized: pass --approved after approval")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for r, tk, xy in jobs:
+        t0 = time.time()
+        res = extract(r, plan[r], tk, xy)
+        key = cache_key(r, tk, res["stops"], res["pts"], ["simulation/v6next/h4po_paths.py", "simulation/robot_testing/v6_geometry_audit.py"])
+        np.savez_compressed(OUT / f"{r}_{tk}_{key[:16]}.npz", meta=json.dumps(dict(room=r, tx_key=tk, key=key, settings=SETTINGS,
+                                                                                    seconds=round(time.time() - t0, 1))), **res)
+        print(r, tk, f"{time.time() - t0:.1f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

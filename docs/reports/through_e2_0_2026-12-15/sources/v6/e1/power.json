@@ -1,0 +1,144 @@
+{
+ "created": "14 Dec 2026, before any E1 result",
+ "pairs": 252,
+ "clusters": 56,
+ "geometries": 126,
+ "assumptions": "E1 power simulation (v6, 14 Dec 2026), saved for reproducibility; written BEFORE any E1 result.\n\nData: the frozen Stage-1 complete primary pairs (manifest.json + manifest_proc.json; 252 pairs, 56 clusters with pairs).\nPer mission, the model's along-route side prediction is correct with probability p_true; each control (map-only,\nshuffled CSI) is correct with probability p_ctrl. Within-geometry correlation rho: with probability rho a mission's\noutcome uses its (room, Tx) geometry's latent uniform instead of a fresh one (missions of one geometry tend to be right\nor wrong together). Model and control outcomes are drawn independently of each other (the paired difference is NOT\nhelped by positive model-control correlation; conservative for the CI). Map-only is ~50% by construction (map, route\nand Tx are identical within a matched pair); both controls are simulated at p_ctrl = 0.50.\n\nStatistic: balanced accuracy over complete pairs (mean of the two members' correctness). Paired difference model -\nstrongest control (by point estimate); 95% CI from a cluster bootstrap over the clusters.\nP(CI>0): the interval excludes 0.  P(PASS): ALL frozen criteria - accuracy >= 0.60, improvement >= 0.05 over the\nstrongest control, CI lower > 0, CI half-width <= 0.10.\n\n    python simulation/robot_testing/e1_power.py -> slam_out/v6/e1/power.json\n",
+ "results": [
+  {
+   "p_ci_positive": 0.22333333333333333,
+   "p_pass_all_criteria": 0.006666666666666667,
+   "median_ci_halfwidth": 0.059712857631390996,
+   "median_accuracy": 0.5535714285714286,
+   "p_true": 0.55,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.0
+  },
+  {
+   "p_ci_positive": 0.16666666666666666,
+   "p_pass_all_criteria": 0.02,
+   "median_ci_halfwidth": 0.06770151919639888,
+   "median_accuracy": 0.5496031746031746,
+   "p_true": 0.55,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.5
+  },
+  {
+   "p_ci_positive": 0.11666666666666667,
+   "p_pass_all_criteria": 0.023333333333333334,
+   "median_ci_halfwidth": 0.08075521804921496,
+   "median_accuracy": 0.5505952380952381,
+   "p_true": 0.55,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.9
+  },
+  {
+   "p_ci_positive": 0.8766666666666667,
+   "p_pass_all_criteria": 0.5666666666666667,
+   "median_ci_halfwidth": 0.05876818729444892,
+   "median_accuracy": 0.6051587301587301,
+   "p_true": 0.6,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.0
+  },
+  {
+   "p_ci_positive": 0.7166666666666667,
+   "p_pass_all_criteria": 0.4666666666666667,
+   "median_ci_halfwidth": 0.06589430355214079,
+   "median_accuracy": 0.5992063492063492,
+   "p_true": 0.6,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.5
+  },
+  {
+   "p_ci_positive": 0.5466666666666666,
+   "p_pass_all_criteria": 0.4033333333333333,
+   "median_ci_halfwidth": 0.08063311431272122,
+   "median_accuracy": 0.5992063492063492,
+   "p_true": 0.6,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.9
+  },
+  {
+   "p_ci_positive": 0.9966666666666667,
+   "p_pass_all_criteria": 0.9866666666666667,
+   "median_ci_halfwidth": 0.058812760334312916,
+   "median_accuracy": 0.6488095238095238,
+   "p_true": 0.65,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.0
+  },
+  {
+   "p_ci_positive": 0.9633333333333334,
+   "p_pass_all_criteria": 0.95,
+   "median_ci_halfwidth": 0.06490674534524621,
+   "median_accuracy": 0.6507936507936508,
+   "p_true": 0.65,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.5
+  },
+  {
+   "p_ci_positive": 0.8966666666666666,
+   "p_pass_all_criteria": 0.8666666666666667,
+   "median_ci_halfwidth": 0.07809994358698125,
+   "median_accuracy": 0.6507936507936508,
+   "p_true": 0.65,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.9
+  },
+  {
+   "p_ci_positive": 1.0,
+   "p_pass_all_criteria": 1.0,
+   "median_ci_halfwidth": 0.057352785319196145,
+   "median_accuracy": 0.7003968253968254,
+   "p_true": 0.7,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.0
+  },
+  {
+   "p_ci_positive": 1.0,
+   "p_pass_all_criteria": 1.0,
+   "median_ci_halfwidth": 0.06397026317786482,
+   "median_accuracy": 0.7003968253968254,
+   "p_true": 0.7,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.5
+  },
+  {
+   "p_ci_positive": 0.9833333333333333,
+   "p_pass_all_criteria": 0.97,
+   "median_ci_halfwidth": 0.07803166406370957,
+   "median_accuracy": 0.7023809523809523,
+   "p_true": 0.7,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.9
+  },
+  {
+   "p_ci_positive": 1.0,
+   "p_pass_all_criteria": 1.0,
+   "median_ci_halfwidth": 0.055754910434356965,
+   "median_accuracy": 0.75,
+   "p_true": 0.75,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.0
+  },
+  {
+   "p_ci_positive": 1.0,
+   "p_pass_all_criteria": 1.0,
+   "median_ci_halfwidth": 0.06219795041855707,
+   "median_accuracy": 0.75,
+   "p_true": 0.75,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.5
+  },
+  {
+   "p_ci_positive": 1.0,
+   "p_pass_all_criteria": 1.0,
+   "median_ci_halfwidth": 0.07593419957880887,
+   "median_accuracy": 0.751984126984127,
+   "p_true": 0.75,
+   "p_ctrl": 0.5,
+   "rho_within_geometry": 0.9
+  }
+ ]
+}

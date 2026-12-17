@@ -1,0 +1,11 @@
+Three-state occupancy (Task 4, 13 Dec 2026) - rule written BEFORE any result.
+States: occupied / empty / uncertain from P(person) (and the reliability head when present). Thresholds are fitted on
+VALIDATION only: the best accuracy among confident decisions, subject to coverage >= 80% and confident empty-room
+false alarms <= 5%. Scored once on the test sets (one decision per stop).
+The three-state output is worth adopting (for the map memory: uncertain observations keep the existing evidence,
+and trigger listening longer or elsewhere) only if, on the simulated test stops:
+  (1) accuracy among confident decisions >= the two-state accuracy at the same 5% false-alarm rate + 3 points;
+  (2) coverage >= 80%, and occupied recall not lower than the two-state recall by more than 5 points;
+  (3) hidden people: accuracy among confident decisions >= the two-state accuracy + 3 points.
+The reliability head is worth keeping only if "with reliability" beats "P only" on (1) by >= 1 point at equal or
+better coverage. Calibration error and time to first detection are reported, not gated.

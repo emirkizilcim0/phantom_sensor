@@ -1,0 +1,39 @@
+{
+  "version": "body-v2",
+  "kind": "compact",
+  "yaw_deg": 0.0,
+  "dimensions": "metres",
+  "parts": [
+    {
+      "name": "compact",
+      "centre_m": [
+        0.0,
+        0.0,
+        0.862
+      ],
+      "bounds_m": [
+        [
+          -0.23,
+          -0.12,
+          0.002
+        ],
+        [
+          0.23,
+          0.12,
+          1.722
+        ]
+      ],
+      "edges": 54,
+      "sha256": "0a307e334da00a2c6e1f1d3c501eb74218814c6e6361690597cd41deb0e9c3f0",
+      "slab_m": 0.12,
+      "triangles": 36
+    }
+  ],
+  "mesh_sha256": "fcb1eed78b33660dd7087278b5aca1f2c185fa3d4639905497d750cccb6c0472",
+  "floor_gap_m": 0.002,
+  "edges": 54,
+  "rest_envelope_radius_m": 0.25942243542145693,
+  "validated_rf": false,
+  "relative_permittivity": 52.7,
+  "conductivity_S_m": 1.74
+}

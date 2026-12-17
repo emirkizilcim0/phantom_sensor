@@ -1,0 +1,21 @@
+{
+  "train": {
+    "buildings": 24,
+    "packets": 96000,
+    "seen": 0,
+    "body_intersections": 0
+  },
+  "val": {
+    "buildings": 8,
+    "packets": 32000,
+    "seen": 0,
+    "body_intersections": 0
+  },
+  "test": {
+    "buildings": 24,
+    "packets": 96000,
+    "seen": 0,
+    "body_intersections": 0
+  },
+  "unique_buildings": 216
+}

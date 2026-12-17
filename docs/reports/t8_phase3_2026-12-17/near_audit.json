@@ -1,0 +1,112 @@
+{
+  "n_valid": 146,
+  "n_near": 52,
+  "balanced": 0.6595744680851063,
+  "saved_balanced": 0.6595744680851063,
+  "mixed_buildings": 13,
+  "mixed_mean": 0.7053418803418805,
+  "mixed_interval": [
+    0.6175213675213675,
+    0.7916773504273501
+  ],
+  "recall_near": 0.5,
+  "recall_far": 0.8191489361702128,
+  "by_building": {
+    "Walk6_001": {
+      "near": 2,
+      "far": 6,
+      "fold": 0,
+      "balanced": 0.5
+    },
+    "Walk6_002": {
+      "near": 6,
+      "far": 6,
+      "fold": 3,
+      "balanced": 0.8333333333333334
+    },
+    "Walk6_003": {
+      "near": 5,
+      "far": 6,
+      "fold": 1,
+      "balanced": 0.4166666666666667
+    },
+    "Walk6_005": {
+      "near": 5,
+      "far": 0,
+      "fold": 2,
+      "balanced": null
+    },
+    "Walk6_006": {
+      "near": 1,
+      "far": 9,
+      "fold": 1,
+      "balanced": 0.9444444444444444
+    },
+    "Walk6_007": {
+      "near": 0,
+      "far": 8,
+      "fold": 1,
+      "balanced": null
+    },
+    "Walk6_010": {
+      "near": 1,
+      "far": 10,
+      "fold": 3,
+      "balanced": 0.9
+    },
+    "Walk6_011": {
+      "near": 4,
+      "far": 8,
+      "fold": 2,
+      "balanced": 0.625
+    },
+    "Walk6_012": {
+      "near": 6,
+      "far": 4,
+      "fold": 3,
+      "balanced": 0.625
+    },
+    "Walk6_014": {
+      "near": 4,
+      "far": 5,
+      "fold": 2,
+      "balanced": 0.875
+    },
+    "Walk6_015": {
+      "near": 3,
+      "far": 4,
+      "fold": 3,
+      "balanced": 0.75
+    },
+    "Walk6_016": {
+      "near": 0,
+      "far": 7,
+      "fold": 0,
+      "balanced": null
+    },
+    "Walk6_017": {
+      "near": 1,
+      "far": 8,
+      "fold": 0,
+      "balanced": 0.5
+    },
+    "Walk6_018": {
+      "near": 5,
+      "far": 5,
+      "fold": 0,
+      "balanced": 0.7
+    },
+    "Walk6_019": {
+      "near": 6,
+      "far": 4,
+      "fold": 2,
+      "balanced": 0.6666666666666666
+    },
+    "Walk6_020": {
+      "near": 3,
+      "far": 4,
+      "fold": 1,
+      "balanced": 0.8333333333333333
+    }
+  }
+}

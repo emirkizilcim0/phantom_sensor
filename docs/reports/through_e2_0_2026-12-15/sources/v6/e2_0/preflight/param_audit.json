@@ -1,0 +1,30 @@
+{
+ "A": {
+  "trainable": 108066,
+  "receive_gradient": 108066,
+  "kw": {
+   "H": 96
+  }
+ },
+ "B": {
+  "trainable": 111674,
+  "receive_gradient": 111674,
+  "kw": {
+   "H": 88
+  }
+ },
+ "C": {
+  "trainable": 109665,
+  "receive_gradient": 109665,
+  "kw": {
+   "ff": 112
+  }
+ },
+ "D": {
+  "trainable": 114209,
+  "receive_gradient": 114209,
+  "kw": {
+   "ff": 112
+  }
+ }
+}

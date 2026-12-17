@@ -1,0 +1,30 @@
+Complex CSI study (13 Dec 2026) - rules frozen BEFORE any model result. Training: 1 s windows, 1 s training stride, 10 epochs (CPU budget).
+
+Representations, all learned (no explicit phase, phase difference, ratio or conjugate product as model input):
+A amplitude CNN | A+ wider amplitude CNN (capacity control) | B raw I/Q CNN | D raw I/Q CNN + learned phase
+invariance (random per-packet common-phase rotation, phase-slope and gain augmentation + consistency loss) |
+C subcarrier-token attention on raw I/Q with learned per-observation subcarrier gating (+ D's augmentation) |
+E fusion A + C. Controls: training median / majority, recording-time-only, motion-intensity-only, shuffled CSI.
+Diagnostic references (never deployed): explicit relative phase / CSI-ratio features (models/complex_csi_probe.py).
+
+Statistical units: independent RECORDINGS. HALOC: 6 recordings of one corridor, scored by leave-one-recording-out
+(6 folds; each fold trains on 4, chooses the epoch on 1, tests on 1) - same environment only. 3DO: trained on day 1
+(official train), epoch on day-1 validation, tested on days 2 and 3 plus day-1 test recordings - same room,
+other days. 95% intervals by bootstrap over test recordings (3DO) or over folds (HALOC). Test windows do not overlap.
+
+LOCALIZATION (main question), per dataset, best complex model (B, C, D or E, chosen on validation only) vs A:
+  PASS        median position error >= 10% lower than A, or coarse-region balanced accuracy >= 5 points higher,
+              with the paired interval excluding 0, AND better than A+ (capacity control) by the same margins, AND
+              clearly better than shuffled CSI / median / time-only / motion-only controls;
+  PARTIAL     the margin is reached but the interval includes 0, or it holds on one dataset only;
+  FAIL        the paired difference interval lies within +-5% median error / +-3 points accuracy around 0, or below;
+  INCONCLUSIVE otherwise.
+  Real-data results are SAME-ENVIRONMENT feasibility evidence; unseen-environment claims need the simulator
+  experiment (spatial rooms), which is development-only here.
+
+PRESENCE: 3DO presence is at ceiling for amplitude (AUC 0.996-0.997, still-person recall 1.0 at 5% FA in the audit),
+so a +3 point recall gain is impossible to demonstrate on 3DO: presence is reported as INCONCLUSIVE (ceiling) unless
+a robustness condition (added noise / packet loss / gain steps) shows a >= 3 point gain at matched 5% FA.
+
+MULTI-FREQUENCY (simulation only): the 3-channel model must beat the best single-channel model AND the
+same-channel repeated model with EQUAL packets and time by >= 5 points (spatial classification), interval > 0.

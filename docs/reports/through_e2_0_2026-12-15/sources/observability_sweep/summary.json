@@ -1,0 +1,140 @@
+{
+ "S0 baseline": {
+  "weak_still_identical_or_static": "6/6",
+  "weak_categories": [
+   "identical",
+   "identical",
+   "identical",
+   "identical",
+   "identical",
+   "identical"
+  ],
+  "strong_categories": [
+   "strong",
+   "identical",
+   "identical",
+   "static",
+   "weak",
+   "strong"
+  ],
+  "weak_median_effect": 2.684067283098557e-06,
+  "weak_median_gain_vs_baseline": 1.0,
+  "time_vs_baseline": 1.0,
+  "candidate_fix": false
+ },
+ "S1 rays 1M": {
+  "weak_still_identical_or_static": "6/6",
+  "weak_categories": [
+   "identical",
+   "identical",
+   "static",
+   "identical",
+   "static",
+   "identical"
+  ],
+  "strong_categories": [
+   "strong",
+   "static",
+   "weak",
+   "static",
+   "weak",
+   "strong"
+  ],
+  "weak_median_effect": 4.1420441903028404e-06,
+  "weak_median_gain_vs_baseline": 1.0978890900593252,
+  "time_vs_baseline": 2.25,
+  "candidate_fix": false
+ },
+ "S2 depth 8": {
+  "weak_still_identical_or_static": "3/6",
+  "weak_categories": [
+   "weak",
+   "identical",
+   "static",
+   "static",
+   "strong",
+   "weak"
+  ],
+  "strong_categories": [
+   "strong",
+   "strong",
+   "static",
+   "static",
+   "strong",
+   "strong"
+  ],
+  "weak_median_effect": 0.028001081198453903,
+  "weak_median_gain_vs_baseline": 20253.842547098197,
+  "time_vs_baseline": 2.62,
+  "candidate_fix": false
+ },
+ "S3 diffuse human": {
+  "weak_still_identical_or_static": "4/6",
+  "weak_categories": [
+   "identical",
+   "identical",
+   "weak",
+   "weak",
+   "identical",
+   "identical"
+  ],
+  "strong_categories": [
+   "strong",
+   "identical",
+   "identical",
+   "weak",
+   "weak",
+   "strong"
+  ],
+  "weak_median_effect": 5.269902203508536e-06,
+  "weak_median_gain_vs_baseline": 1.020598337633158,
+  "time_vs_baseline": 2.22,
+  "candidate_fix": false
+ },
+ "S4 tissue human": {
+  "weak_still_identical_or_static": "5/6",
+  "weak_categories": [
+   "identical",
+   "identical",
+   "identical",
+   "identical",
+   "identical",
+   "weak"
+  ],
+  "strong_categories": [
+   "strong",
+   "identical",
+   "weak",
+   "static",
+   "strong",
+   "strong"
+  ],
+  "weak_median_effect": 3.953494342567865e-06,
+  "weak_median_gain_vs_baseline": 1.0037370097757654,
+  "time_vs_baseline": 1.72,
+  "candidate_fix": false
+ },
+ "S5 tissue + diffuse": {
+  "weak_still_identical_or_static": "1/6",
+  "weak_categories": [
+   "weak",
+   "identical",
+   "weak",
+   "weak",
+   "weak",
+   "weak"
+  ],
+  "strong_categories": [
+   "strong",
+   "weak",
+   "weak",
+   "weak",
+   "strong",
+   "strong"
+  ],
+  "weak_median_effect": 0.0026092413463629782,
+  "weak_median_gain_vs_baseline": 985.5017118000699,
+  "time_vs_baseline": 2.13,
+  "candidate_fix": true
+ }
+}

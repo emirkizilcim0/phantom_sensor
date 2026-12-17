@@ -1,0 +1,188 @@
+{
+ "E centreline d10": {
+  "200000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "23/24",
+   "median_person_effect": 0.11162245646119118,
+   "median_seconds": 4.5
+  },
+  "200000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "22/24",
+   "median_person_effect": 0.08936099708080292,
+   "median_seconds": 3.0999999999999996
+  },
+  "200000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "24/24",
+   "links_stable_both_windows": "12/12",
+   "same_presence_class_windows": "24/24",
+   "lr_difference_median_rel_change": 0.06561087546032282
+  },
+  "500000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "22/24",
+   "median_person_effect": 0.11795878410339355,
+   "median_seconds": 4.65
+  },
+  "500000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "23/24",
+   "median_person_effect": 0.13445544242858887,
+   "median_seconds": 2.5999999999999996
+  },
+  "500000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "24/24",
+   "links_stable_both_windows": "12/12",
+   "same_presence_class_windows": "24/24",
+   "lr_difference_median_rel_change": 0.05148997492487355
+  },
+  "1000000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "24/24",
+   "median_person_effect": 0.11701031401753426,
+   "median_seconds": 4.6
+  },
+  "1000000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "1/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "1/24",
+   "dprime_gt_1_windows": "22/24",
+   "median_person_effect": 0.1328355111181736,
+   "median_seconds": 2.7
+  },
+  "1000000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "24/24",
+   "links_stable_both_windows": "12/12",
+   "same_presence_class_windows": "23/24",
+   "lr_difference_median_rel_change": 0.05787983954212275
+  },
+  "200000_vs_1000000": {
+   "links": 12,
+   "change_in_unobservable_links_w0": 0,
+   "person_effect_median_rel_change": 0.1473189552855454,
+   "person_effect_p90_rel_change": 0.3898924592817512,
+   "empty_power_median_abs_change_db": 0.3210000000000015,
+   "lr_difference_median_rel_change": 0.10973534565789184
+  },
+  "500000_vs_1000000": {
+   "links": 12,
+   "change_in_unobservable_links_w0": 0,
+   "person_effect_median_rel_change": 0.047734561748213694,
+   "person_effect_p90_rel_change": 0.19123982944336831,
+   "empty_power_median_abs_change_db": 0.19899999999999807,
+   "lr_difference_median_rel_change": 0.052533874005384215
+  }
+ },
+ "G centreline d10 muscle cross-plates + edge diffraction": {
+  "200000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "19/24",
+   "median_person_effect": 0.06741771847009659,
+   "median_seconds": 11.149999999999999
+  },
+  "200000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "21/24",
+   "median_person_effect": 0.08003617450594902,
+   "median_seconds": 5.65
+  },
+  "200000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "24/24",
+   "links_stable_both_windows": "12/12",
+   "same_presence_class_windows": "24/24",
+   "lr_difference_median_rel_change": 0.11096876235325831
+  },
+  "500000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "24/24",
+   "median_person_effect": 0.11466849967837334,
+   "median_seconds": 12.7
+  },
+  "500000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "23/24",
+   "median_person_effect": 0.09401479735970497,
+   "median_seconds": 7.25
+  },
+  "500000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "23/24",
+   "links_stable_both_windows": "11/12",
+   "same_presence_class_windows": "24/24",
+   "lr_difference_median_rel_change": 0.16150726989243303
+  },
+  "1000000/seed1": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "19/24",
+   "median_person_effect": 0.15356513857841492,
+   "median_seconds": 13.3
+  },
+  "1000000/seed101": {
+   "links": 12,
+   "weak_unobservable_w0": "0/6",
+   "strong_unobservable_w0": "0/6",
+   "unobservable_windows": "0/24",
+   "dprime_gt_1_windows": "21/24",
+   "median_person_effect": 0.1147141307592392,
+   "median_seconds": 7.949999999999999
+  },
+  "1000000/seed_stability": {
+   "links": 12,
+   "effect_change_lt_effect_windows": "24/24",
+   "links_stable_both_windows": "12/12",
+   "same_presence_class_windows": "24/24",
+   "lr_difference_median_rel_change": 0.10284353532224844
+  },
+  "200000_vs_1000000": {
+   "links": 12,
+   "change_in_unobservable_links_w0": 0,
+   "person_effect_median_rel_change": 0.3852654670463004,
+   "person_effect_p90_rel_change": 0.6719881951280595,
+   "empty_power_median_abs_change_db": 1.434000000000001,
+   "lr_difference_median_rel_change": 0.24182128836535097
+  },
+  "500000_vs_1000000": {
+   "links": 12,
+   "change_in_unobservable_links_w0": 0,
+   "person_effect_median_rel_change": 0.19547089113773491,
+   "person_effect_p90_rel_change": 0.35617404934913816,
+   "empty_power_median_abs_change_db": 0.6464999999999996,
+   "lr_difference_median_rel_change": 0.15564475504200445
+  }
+ }
+}

@@ -1,0 +1,16 @@
+Simulator observability sweep (13 Dec 2026) - rule written BEFORE any sweep result. Development rooms only.
+Links: 12 occupied observations at the centre stop c from the complex development renders - 6 that were identical to the
+empty room or static at baseline, 6 that were strong - plus the matching empty observations.
+Settings, ONE change at a time from the baseline (human = ITU wood box 0.45 x 0.24 x 1.72 m, thickness 0.08 m; 200k rays;
+depth 5; specular + refraction; no diffuse):
+  S1 rays 1,000,000 | S2 depth 8 | S3 diffuse scattering on the human (coefficient 0.5) | S4 human = tissue-like
+  material (relative permittivity 52.7, conductivity 1.74 S/m at 2.45 GHz - muscle, Gabriel et al. 1996), slab
+  thickness 0.24 m | S5 = S4 + S3 (combined candidate).
+Measure per link: person effect = max |H_occupied - H_empty| / mean |H_empty| over 2 s (4 segments of 0.5 s, breathing
+and micro-motion), and the relative temporal variation of |H_occupied|; category identical (< 1e-5) / static / weak
+(< 2 %) / strong.
+A setting is a CANDIDATE FIX if: on the 6 weak links, the share still identical-or-static falls to <= 2 of 6 AND the median
+person effect rises >= 10x; on the 6 strong links, none becomes identical; render time per observation <= 3x baseline.
+If one setting passes, re-render the development set with it before any training (separate version tag); if none
+passes, the simulator cannot test hidden-person sensing in these through-wall scenes and that is reported.
+This changes the SIMULATION (data generation) only; no model input or deployed component is affected.

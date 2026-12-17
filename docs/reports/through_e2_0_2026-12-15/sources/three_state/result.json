@@ -1,0 +1,133 @@
+{
+ "rule": "slam_out/three_state/rule.txt",
+ "min_coverage": 0.8,
+ "max_confident_fa": 0.05,
+ "systems": {
+  "two-window with reliability": {
+   "thresholds_full": {
+    "t_lo": 0.2,
+    "t_hi": 0.2,
+    "r": 0.7
+   },
+   "thresholds_early": {
+    "t_lo": 0.25,
+    "t_hi": 0.25,
+    "r": 0.7
+   },
+   "three_state_full": {
+    "occupied_recall": 0.4625,
+    "empty_false_alarm": 0.0,
+    "uncertain_rate": 0.1145,
+    "coverage": 0.8855,
+    "confident_accuracy": 0.5737,
+    "confident_false_alarm": 0.0
+   },
+   "three_state_full_hidden_people": {
+    "occupied_recall": 0.3227,
+    "empty_false_alarm": 0.0,
+    "uncertain_rate": 0.1398,
+    "coverage": 0.8602,
+    "confident_accuracy": 0.4856,
+    "confident_false_alarm": 0.0
+   },
+   "two_state_full_same_fa": {
+    "occupied_recall": 0.5274,
+    "empty_false_alarm": 0.0631,
+    "uncertain_rate": 0.0,
+    "coverage": 1.0,
+    "confident_accuracy": 0.5727,
+    "confident_false_alarm": 0.0631
+   },
+   "calibration_error_full": 0.392,
+   "time_to_detect": {
+    "detected": 0.4726,
+    "mean_time_s": 4.44,
+    "share_at_4s": 0.4378
+   }
+  },
+  "two-window, P only": {
+   "thresholds_full": {
+    "t_lo": 0.2,
+    "t_hi": 0.25,
+    "r": 0.0
+   },
+   "thresholds_early": {
+    "t_lo": 0.25,
+    "t_hi": 0.3,
+    "r": 0.0
+   },
+   "three_state_full": {
+    "occupied_recall": 0.4916,
+    "empty_false_alarm": 0.018,
+    "uncertain_rate": 0.0797,
+    "coverage": 0.9203,
+    "confident_accuracy": 0.5833,
+    "confident_false_alarm": 0.0196
+   },
+   "three_state_full_hidden_people": {
+    "occupied_recall": 0.3527,
+    "empty_false_alarm": 0.018,
+    "uncertain_rate": 0.1009,
+    "coverage": 0.8991,
+    "confident_accuracy": 0.4974,
+    "confident_false_alarm": 0.0196
+   },
+   "two_state_full_same_fa": {
+    "occupied_recall": 0.5274,
+    "empty_false_alarm": 0.0631,
+    "uncertain_rate": 0.0,
+    "coverage": 1.0,
+    "confident_accuracy": 0.5727,
+    "confident_false_alarm": 0.0631
+   },
+   "calibration_error_full": 0.392,
+   "time_to_detect": {
+    "detected": 0.4782,
+    "mean_time_s": 4.15,
+    "share_at_4s": 0.4658
+   }
+  },
+  "baseline (single window), P only": {
+   "thresholds_full": {
+    "t_lo": 0.4,
+    "t_hi": 0.55,
+    "r": 0.0
+   },
+   "thresholds_early": {
+    "t_lo": 0.4,
+    "t_hi": 0.65,
+    "r": 0.0
+   },
+   "three_state_full": {
+    "occupied_recall": 0.5342,
+    "empty_false_alarm": 0.0,
+    "uncertain_rate": 0.1624,
+    "coverage": 0.8376,
+    "confident_accuracy": 0.6659,
+    "confident_false_alarm": 0.0
+   },
+   "three_state_full_hidden_people": {
+    "occupied_recall": 0.409,
+    "empty_false_alarm": 0.0,
+    "uncertain_rate": 0.1988,
+    "coverage": 0.8012,
+    "confident_accuracy": 0.5833,
+    "confident_false_alarm": 0.0
+   },
+   "two_state_full_same_fa": {
+    "occupied_recall": 0.5722,
+    "empty_false_alarm": 0.045,
+    "uncertain_rate": 0.0,
+    "coverage": 1.0,
+    "confident_accuracy": 0.6145,
+    "confident_false_alarm": 0.045
+   },
+   "calibration_error_full": 0.2679,
+   "time_to_detect": {
+    "detected": 0.505,
+    "mean_time_s": 4.47,
+    "share_at_4s": 0.4658
+   }
+  }
+ }
+}

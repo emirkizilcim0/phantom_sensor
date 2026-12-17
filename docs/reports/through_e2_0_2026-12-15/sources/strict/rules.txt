@@ -1,0 +1,26 @@
+Compliance ablation and strict candidate (13 Dec 2026) - rules written BEFORE any ablation was trained.
+
+Variants (models/strict_candidate.py): V0 current newer architecture (Wi-Fi detour head + detour_plane),
+V1 no detour head, V2 no detour_plane, V3 STRICT (neither; every network from random weights; new caches),
+V4 STRICT + learned spatial heatmap (position labels only). Two-window strict: models/two_window_strict.py.
+
+Primary test set: GENUINELY never-seen, wall-occluded people (scripts/strict/never_seen_missions.py, test rooms from
+Areas 3 and 6, never opened for tuning). Secondary: step-2 test missions, "not seen for > 30 s and wall-occluded".
+Metrics (models/strict_eval.py): presence recall at the deployed bias and at a matched 5% false-alarm rate (robot
+standing, Wi-Fi on), false alarms with nobody, localization median / 90th percentile error, within 1 m / 2 m,
+reported-within-2 m. 95% intervals by bootstrap over test MISSIONS.
+
+R1  V3 (strict) becomes the development baseline instead of V0 if, on the never-seen test missions:
+    presence recall at matched 5% FA >= V0 - 3 points, within-2 m >= V0 - 3 points, median error <= V0 x 1.10.
+    (Strictness is a requirement, so a small loss is accepted; a larger one is reported and discussed with the
+    professor, not hidden.)
+R2  V1 and V2 are diagnostic: they show WHICH detour path mattered; no decision is taken on them alone.
+R3  V4's heatmap is integrated into the tracking networks (stage 2) only if, standalone on simulated test stops with a
+    hidden person, its top-cell region contains the person >= 10 points more often than an online-map-only network
+    with the same output head, with the mission-bootstrap interval above 0. Otherwise V4 is reported as a negative
+    result (expected from the left/right finding: one stop has no side information).
+R4  The strict two-window network replaces the strict single-window Wi-Fi network only under the original two-window
+    rule (slam_out/two_window/rule.txt) with the strict single-window network as its baseline.
+R5  If the never-seen test set has fewer than 8 missions with qualifying moments, or an interval is wider than
+    15 points, the outcome is INCONCLUSIVE and more missions are generated before any decision.
+Nothing is installed by these rules; installation remains a separate decision with you.

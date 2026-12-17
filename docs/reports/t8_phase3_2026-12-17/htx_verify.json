@@ -1,0 +1,111 @@
+{
+ "H_near_tx": {
+  "full": 0.6595744680851063,
+  "geometry": 0.45540098199672663,
+  "scan": 0.4768821603927987,
+  "map_tx": 0.46419803600654663,
+  "shuffled_csi": 0.47606382978723405,
+  "no_person": 0.46419803600654663,
+  "shuffled_tx": 0.6415711947626841,
+  "planted": 0.9787234042553192,
+  "strongest": "scan",
+  "gain": 0.18269230769230765,
+  "gain_ci": [
+   0.07196811340833084,
+   0.3001319277711082
+  ],
+  "p_one_sided": 0.0008,
+  "rule_wo_holm": {
+   "full_ge_65": true,
+   "gain_ge_5_ci": true,
+   "planted_ge_80": true,
+   "negatives_ok": true
+  },
+  "passed": true
+ },
+ "B_left_of_heading": {
+  "full": 0.4487179487179487,
+  "geometry": 0.47435897435897434,
+  "scan": 0.40384615384615385,
+  "map_tx": 0.4358974358974359,
+  "shuffled_csi": 0.4807692307692308,
+  "no_person": 0.4358974358974359,
+  "strongest": "shuffled_csi",
+  "gain": -0.032051282051282104,
+  "gain_ci": [
+   -0.16622533805443848,
+   0.08348951897616935
+  ],
+  "p_one_sided": 0.6516,
+  "rule_wo_holm": {
+   "full_ge_65": false,
+   "gain_ge_5_ci": false,
+   "planted_ge_80": null,
+   "negatives_ok": true
+  }
+ },
+ "C_ahead": {
+  "full": 0.6275427542754275,
+  "geometry": 0.6456345634563456,
+  "scan": 0.6623762376237624,
+  "map_tx": 0.6681368136813681,
+  "shuffled_csi": 0.7135013501350136,
+  "no_person": 0.682988298829883,
+  "strongest": "shuffled_csi",
+  "gain": -0.0859585958595861,
+  "gain_ci": [
+   -0.22316950874324837,
+   0.031440686102215586
+  ],
+  "p_one_sided": 0.8962,
+  "rule_wo_holm": {
+   "full_ge_65": false,
+   "gain_ge_5_ci": false,
+   "planted_ge_80": null,
+   "negatives_ok": false
+  }
+ },
+ "G_near_robot": {
+  "full": 0.6028783129096609,
+  "geometry": 0.5326303790253634,
+  "scan": 0.5052721573097748,
+  "map_tx": 0.5128241664291822,
+  "shuffled_csi": 0.439013964092334,
+  "no_person": 0.524508406953548,
+  "strongest": "geometry",
+  "gain": 0.07024793388429751,
+  "gain_ci": [
+   -0.05258250858763626,
+   0.1985207479508196
+  ],
+  "p_one_sided": 0.1412,
+  "rule_wo_holm": {
+   "full_ge_65": false,
+   "gain_ge_5_ci": false,
+   "planted_ge_80": null,
+   "negatives_ok": true
+  }
+ },
+ "holm": {
+  "H_near_tx": {
+   "p": 0.0008,
+   "threshold": 0.0125,
+   "rejected": true
+  },
+  "G_near_robot": {
+   "p": 0.1412,
+   "threshold": 0.016666666666666666,
+   "rejected": false
+  },
+  "B_left_of_heading": {
+   "p": 0.6516,
+   "threshold": 0.025,
+   "rejected": false
+  },
+  "C_ahead": {
+   "p": 0.8962,
+   "threshold": 0.05,
+   "rejected": false
+  }
+ }
+}

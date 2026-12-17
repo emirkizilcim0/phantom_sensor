@@ -1,0 +1,62 @@
+{
+ "note": "E1 Stage 1 post-hoc DIAGNOSTIC (14 Dec 2026, written after the frozen verdict was computed). Not a method; does not change the verdict.",
+ "pooled": {
+  "pairs": 252,
+  "raw": {
+   "pair_accuracy": 0.49603174603174605,
+   "median_abs_asymmetry_gap": 1.048650892998464
+  },
+  "imp": {
+   "pair_accuracy": 0.5119047619047619,
+   "median_abs_asymmetry_gap": 0.1655443201219439
+  }
+ },
+ "s3dis": {
+  "pairs": 80,
+  "raw": {
+   "pair_accuracy": 0.5375,
+   "median_abs_asymmetry_gap": 0.7621724572898326
+  },
+  "imp": {
+   "pair_accuracy": 0.575,
+   "median_abs_asymmetry_gap": 0.1950897103932044
+  }
+ },
+ "procedural": {
+  "pairs": 172,
+  "raw": {
+   "pair_accuracy": 0.47674418604651164,
+   "median_abs_asymmetry_gap": 1.2381286962958185
+  },
+  "imp": {
+   "pair_accuracy": 0.48255813953488375,
+   "median_abs_asymmetry_gap": 0.15798346274970745
+  }
+ },
+ "motion_B": {
+  "pairs": 126,
+  "raw": {
+   "pair_accuracy": 0.49206349206349204,
+   "median_abs_asymmetry_gap": 1.0614426054133068
+  },
+  "imp": {
+   "pair_accuracy": 0.5476190476190477,
+   "median_abs_asymmetry_gap": 0.15272096278696065
+  }
+ },
+ "motion_L": {
+  "pairs": 126,
+  "raw": {
+   "pair_accuracy": 0.5,
+   "median_abs_asymmetry_gap": 1.0003871540493041
+  },
+  "imp": {
+   "pair_accuracy": 0.47619047619047616,
+   "median_abs_asymmetry_gap": 0.1942180311722278
+  }
+ },
+ "raw_log_ratio_near_over_far_for_ahead_member": {
+  "median": 0.06436269179503146,
+  "frac_positive": 0.5158730158730159
+ }
+}

@@ -1,0 +1,63 @@
+"""H4-PO dataset synthesis (CPU or GPU): stored path sets + PO body operator + motion -> clean CFR [3, 1000, 52].
+
+Path-set format, one .npz per (room, tx_key, route); produced by `h4po_paths.py` (GPU, needs approval) or by
+`free_space_pathsets` (CPU tests):
+  stops        [S, 2]        route-frame stop positions (robot plan)
+  empty_cfr    [S, 52]       Tx -> stop channel of the EMPTY scene (body-free, nothing parked)
+  pts          [Q, 3]        body reference points (world, route frame) = position_id x {leg, torso, head}
+  inc/<q>      [Ni, 6]       Tx -> point q paths: complex a (re, im), tau (s), k_in (3)  ... as float64 columns
+  out/<s>/<q>  [Nj, 6]       stop s -> point q paths (reciprocity), same columns; k_out = -arrival direction
+The model never sees anything here except the synthesized CFR (through the ESP32 port and AM1), the stops, the Tx
+(if known) and the causal map.
+"""
+import numpy as np
+
+import body_hybrid_po as H
+
+C0 = 299_792_458.0
+DF = (np.arange(52) - 26) * 312.5e3                       # subcarrier offsets (baseband), as in the E1 renders
+
+
+def unpack(rows):
+    a = rows[:, 0] + 1j * rows[:, 1]
+    return a, rows[:, 2], rows[:, 3:6]
+
+
+def body_cfr(inc, out, parts, r0, yaw, delta):
+    """[T, 52] body contribution for one stop. inc/out: (a, tau, k) tuples; delta [T, 3] rigid translations."""
+    ai, ti, ki = inc
+    bj, tj, kj = out
+    S = H.scatter_matrix(parts, ki, kj, r0, yaw, ti * C0, tj * C0)                     # [Ni, Nj]
+    ph = H.translation_phase(ki, kj, delta)                                              # [T, Ni, Nj]
+    w = (ai[:, None] * bj[None, :]) * S                                                  # [Ni, Nj]
+    d = np.exp(-2j * np.pi * DF[None, None, :] * (ti[:, None, None] + tj[None, :, None]))  # [Ni, Nj, 52]
+    return np.einsum("tij,ijf->tf", ph * w[None], d)
+
+
+def mission_cfr(ps, q, parts, yaw, motion, stops_used=(0, 1, 2)):
+    """Clean CFR [S, T, 52] for the person at reference point q (torso), motion [S, T, 3] translations."""
+    out = []
+    r0 = ps["pts"][q]
+    for k, s in enumerate(stops_used):
+        inc = unpack(ps[f"inc/{q}"])
+        o = unpack(ps[f"out/{s}/{q}"])
+        o = (o[0], o[1], -o[2])                                                         # arrival dir -> outgoing dir
+        out.append(ps["empty_cfr"][s][None] + body_cfr(inc, o, parts, r0, yaw, motion[k]))
+    return np.stack(out).astype(np.complex64)
+
+
+def free_space_pathsets(tx, stops, pts):
+    """CPU test fixture: LoS-only path sets in free space (Friis coefficients)."""
+    ps = dict(stops=np.asarray(stops)[:, :2], pts=np.asarray(pts))
+    emp = []
+    for s in stops:
+        a, _, L = H.free_space_path(tx, s)
+        emp.append(a * np.exp(-2j * np.pi * DF * L / C0))
+    ps["empty_cfr"] = np.stack(emp)
+    for q, p in enumerate(pts):
+        a, k, L = H.free_space_path(tx, p)
+        ps[f"inc/{q}"] = np.array([[a.real, a.imag, L / C0, *k]])
+        for si, s in enumerate(stops):
+            b, e, Lb = H.free_space_path(s, p)
+            ps[f"out/{si}/{q}"] = np.array([[b.real, b.imag, Lb / C0, *e]])
+    return ps

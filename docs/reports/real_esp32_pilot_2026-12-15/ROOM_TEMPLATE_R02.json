@@ -1,0 +1,18 @@
+{
+ "room": "R02",
+ "building": "<BUILDING NAME OR CODE - different building from the other room if feasible>",
+ "leg_m": 1.2,
+ "channel": 11,
+ "wall_material": "<plasterboard | brick | concrete | other>",
+ "wall_thickness_m": 0.10,
+ "rx_height_m": 0.80,
+ "tx_height_m": 1.30,
+ "firmware": {"rx": "<esp-csi csi_recv commit / IDF version>", "tx": "<csi_send commit / laptop model>", "packet_rate_hz": 100, "bandwidth_mhz": 20},
+ "tx_route": {"TX1": [<X_m>, <Y_m>]},
+ "tx_used": "TX1",
+ "positions_route": {"P1": [<x>, <y>], "P2": [<x>, <y>], "P3": [<x>, <y>], "P4": [<x>, <y>],
+                     "P5": [<x>, <y>], "P6": [<x>, <y>], "P7": [<x>, <y>], "P8": [<x>, <y>]},
+ "frame_note": "ROUTE frame: origin = centre stop c, x = direction from s1 to c, y = LEFT, metres. Stops: s1 (-leg,0), c (0,0), s3 (+leg,0), s3' (0,+leg).",
+ "photos": ["<file names>"],
+ "surveyed_by": "<code>", "survey_date": "<YYYY-MM-DD>"
+}

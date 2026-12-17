@@ -13,6 +13,7 @@ Frame = 11 grid channels (0.25 m cells) + 14 values:
     4 person score  5 dx  6 dy        (DR-SPAAM candidates)
     7 robot  8 Tx  9 Tx -> robot link (while Wi-Fi streams)
     10 returns the scan cleaner removed (where the smoke / false points are)
+    11 every cell's detour from the current Tx -> robot link, exp(-detour / 2 m) (10 Dec; computed on the fly)
   values: CSI streaming flag, P(person), link distance, 8 Wi-Fi embedding values, robot moving,
           share of beams removed by the cleaner, share of beams with no return.
 The first 10 channels and 12 values are exactly the old frames, so the installed networks can be measured on
@@ -44,7 +45,8 @@ CACHE = Path(os.environ.get("KIROSHI_MP_CACHE", "D:/kiroshi_cache/mp_det2"))   #
 DETECTOR = os.environ.get("KIROSHI_DETECTOR", "slam_out/det_smoke/lidar_person.pt")   # v3 (v1: slam_out/lidar_person.pt)
 DATA = Path("datasets/robot_rx")
 CELL, CANVAS, LIDAR_RANGE, MAX_CANDIDATES = 0.25, 80, 10.0, 8
-GRID_CH, VEC_DIM, OLD_GRID, OLD_VEC = 11, 14, 10, 12
+GRID_CH, VEC_DIM, OLD_GRID, OLD_VEC = 12, 14, 10, 12
+STORED_CH = 11                                   # channels kept on disk; channel 11 (link distance) is computed
 MAXP = 4
 EMPTY_SHARE = 0.25
 # joint (visible, hidden) counts with at most 4 people: 15 classes; index 0 = nobody
@@ -230,6 +232,8 @@ def build_lidar(name, cond_name, cond, cleaner_ck="slam_out/scan_cleaner.pt", us
 
 def mp_csi():
     """The Wi-Fi network of the multi-person system: chosen on validation (slam_out/mp_wifi_choice.txt)."""
+    if os.environ.get("KIROSHI_MP_CSI"):                 # a candidate Wi-Fi network (12 Dec), the installed one untouched
+        return os.environ["KIROSHI_MP_CSI"]
     f = Path("slam_out/mp_wifi_choice.txt")
     return f.read_text().strip() if f.is_file() else "slam_out/csi_presence_free.pt"
 
@@ -338,12 +342,13 @@ class MPFrames:
         on = (vec[:, 0] > 0) & (first >= 0)
         self.link[on] = self.robot[first[on], :2]
         st = self.file.stat()
-        shape = (self.n, GRID_CH, *self.grid.shape)
+        shape = (self.n, STORED_CH, *self.grid.shape)
         vkey = zlib.crc32(np.ascontiguousarray(self.link).tobytes())
         cache = CACHE / "frames" / f"{self.file.stem}_{st.st_size}_{int(st.st_mtime)}_{vkey}.i8"
         if not (cache.is_file() and cache.stat().st_size == int(np.prod(shape))):
             self._render(packed, width, shape, cache)
         self.mm = np.memmap(cache, np.int8, "r", shape=shape)
+        self._detour = {}                                # link -> its distance layer (a stop has one link)
 
     def _render(self, packed, width, shape, cache):
         from models.tracking_common import live_map, marker_planes, person_planes
@@ -366,9 +371,17 @@ class MPFrames:
         tmp.replace(cache)
 
     def frames(self, start, stop):
+        from models.tracking_common import detour_plane
         g = self.mm[start:stop].astype(np.float32)
         g[:, 4:7] /= SCALE
-        return g, self.vec[start:stop].copy()
+        d = np.zeros((stop - start, 1, *self.grid.shape), np.float32)
+        for i in range(start, stop):
+            if np.isfinite(self.link[i, 0]):
+                key = (float(self.link[i, 0]), float(self.link[i, 1]))
+                if key not in self._detour:
+                    self._detour[key] = detour_plane(self.grid, self.tx, self.link[i])
+                d[i - start] = self._detour[key]
+        return np.concatenate([g, d], 1), self.vec[start:stop].copy()
 
     def targets(self, start, stop):
         """People cells [T, MAXP, 2] (row, col), offsets [T, MAXP, 2] (dx, dy), status [T, MAXP],
@@ -475,9 +488,13 @@ def names_of(role):
     from models.tracking_common_names import PROCEDURAL2, TEST, TRAIN, UNSEEN, VALIDATION
     jobs = json.loads(Path("slam_out/multi_missions.json").read_text())
     j = lambda r: [x["name"] for x in jobs if x["role"] == r]
-    return {"train": TRAIN + PROCEDURAL2 + j("train"), "validation": VALIDATION + j("validation"),
+    s2 = []                                              # step 2 (12 Dec): realistic missions, only when switched on
+    if os.environ.get("KIROSHI_STEP2") == "1" and Path("slam_out/step2_missions.json").is_file():
+        s2 = json.loads(Path("slam_out/step2_missions.json").read_text())
+    k = lambda r: [x["name"] for x in s2 if x["role"] == r and (DATA / f"{x['name']}.npz").is_file()]
+    return {"train": TRAIN + PROCEDURAL2 + j("train") + k("train"), "validation": VALIDATION + j("validation") + k("validation"),
             "test_rooms": TEST + j("test_rooms"), "test_area6": UNSEEN + j("test_area6"),
-            "test_procedural": j("test_procedural")}[role]
+            "test_procedural": j("test_procedural"), "step2_test": k("test")}[role]
 
 
 def train_condition(name, k, clear_share=0.4):
@@ -505,7 +522,7 @@ def _build_job(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["build"])
-    ap.add_argument("--set", required=True, help="train / validation / test_rooms / test_area6 / test_procedural")
+    ap.add_argument("--set", required=True, help="train / validation / test_rooms / test_area6 / test_procedural / step2_test")
     ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--raw", action="store_true", help="test sets: also builds without the scan cleaner")
     ap.add_argument("--train-tag", default="t0", help="train set: t0 = 40%% clear + random harsh; t1, t2 ... = always harsh")

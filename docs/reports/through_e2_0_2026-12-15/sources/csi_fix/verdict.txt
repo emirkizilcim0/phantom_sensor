@@ -1,0 +1,5 @@
+Verdict (13 Dec 2026, rule.txt): ACCEPT the Espressif CSI layout as the Wi-Fi base for further training.
+v5e vs v5 (test sets): 3DO day 3 people found at 5% FA 0.999 vs 0.998 (as recorded), 0.993 vs 0.975 (device);
+HALOC file 5 found 1.000 vs 1.000 (device 0.986 vs 0.986); simulated unseen rooms F1 0.593 vs 0.585.
+vs installed v4: simulated F1 0.593 vs 0.596, 3DO day 3 device 0.993 vs 0.974.
+Not installed: presence / localization / fusion read the Wi-Fi features and need retraining on v5e first.

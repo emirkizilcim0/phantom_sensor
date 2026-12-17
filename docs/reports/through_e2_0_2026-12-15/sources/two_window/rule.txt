@@ -1,0 +1,15 @@
+Two-window Wi-Fi network (Task 3, 13 Dec 2026) - rule written BEFORE training.
+Candidate: models/csi_two_window.py (4 s branch A initialised from the Wi-Fi base chosen by
+slam_out/csi_fix/rule.txt, plus a 10 s branch B with learned subcarrier weighting, reliability and motion heads).
+Baseline: that same Wi-Fi base network, frozen. "Early" = its 4 s window. "Full" = the MEAN of its 4 s windows over
+the same <= 10 s, so a gain cannot come just from listening longer.
+Decisions: one per stop (simulated) and one per non-overlapping 10 s window (measured); thresholds at the same
+5% false-alarm rate. Epoch chosen on validation only. Tested once on: simulated test rooms (TEST + UNSEEN + multi
+and step-2 test missions) and measured 3DO day 3.
+ACCEPT as the Wi-Fi network for the final cycle only if, on the test sets:
+  (1) full: hidden still people found at 5% FA (simulated test) >= baseline full + 5 points;
+  (2) full: all people found at 5% FA (simulated test) not lower than baseline full by more than 1 point;
+  (3) early (4 s): all people found at 5% FA not lower than baseline early by more than 2 points;
+  (4) 3DO day 3 (measured): best F1 not lower than the baseline by more than 1 point, and still people found
+      at 5% FA not lower than the baseline by more than 2 points.
+Otherwise the single-window base network stays, and the result is reported as a negative result.

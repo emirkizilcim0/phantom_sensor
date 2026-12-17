@@ -19,12 +19,14 @@ The only setup inputs are where the robot starts and where the Tx is (as before)
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
 
 from models.multi_frames import GRID_CH, JOINT, MAX_CANDIDATES, VEC_DIM
-from models.tracking_common import CANVAS, CELL, Grid, lidar_planes, live_map, marker_planes, person_planes, place
+from models.tracking_common import (CANVAS, CELL, Grid, detour_plane, lidar_planes, live_map, marker_planes, person_planes,
+                                    place)
 
 EXTENT = 20.0
 SOURCE = "AI"
@@ -88,6 +90,7 @@ class MultiPersonFusion:
         self.probs[0] = 1.0
         self.p_person = self.p_presence_net = self.p_localization_net = 0.0
         self.belief = np.zeros(len(self.cells))
+        self.localization_peak = None
 
     # ------------------------------------------------------------------ LiDAR, before SLAM
     def clean(self, angles, dists, heading):
@@ -125,7 +128,7 @@ class MultiPersonFusion:
         streaming = self.csi is not None and self.csi["vec"] is not None
         frame = np.concatenate([live_map(self.hits, self.free), lidar.astype(np.float32), person_planes(self.grid, cands),
                                 marker_planes(self.grid, robot, self.tx, self.csi["rx"] if streaming else None),
-                                removed_plane[None]])
+                                removed_plane[None], detour_plane(self.grid, self.tx, self.csi["rx"] if streaming else None)])
         vec = np.zeros(VEC_DIM, np.float32)
         if streaming:
             vec[:11] = self.csi["vec"][:11]
@@ -148,7 +151,13 @@ class MultiPersonFusion:
         self.p_person = float(1 - self.probs[0])
         self.p_presence_net = float(1 - torch.softmax(pl[0, 0].float(), 0)[0])
         self.p_localization_net = float(pk[0, 2]) if len(pk) else 0.0
+        self.localization_peak = pk[0, :4].copy() if len(pk) else None
         self.belief = torch.sigmoid(center.float()).numpy().ravel()
+        self.funnel = self._funnel(robot, frame[0] > 0.5, (lidar[0] > 0) | (lidar[1] > 0))
+        self._blind = (~(frame[0] > 0.5) & ~((lidar[0] > 0) | (lidar[1] > 0))).ravel()
+        self._t = t
+        if streaming:
+            self._wifi_t = t                              # last moment with a fresh Wi-Fi reading
         n = sum(JOINT[int(fl.argmax())])
         if self.linker is not None:
             ids = self.linker.step(pk[:n])
@@ -156,6 +165,25 @@ class MultiPersonFusion:
                            for i, p in zip(ids, pk[:n])]
         else:
             self._track(pk[:n])
+
+    FUNNEL_DIRS = np.deg2rad(np.arange(0, 360, 15))
+
+    def _funnel(self, robot, occupied, seen_now):
+        """Most likely direction of a hidden person (12 Dec): the 90 deg funnel from the robot holding the most of
+        the localization network's heatmap over cells the LiDAR cannot see right now. On 27 small-room missions it
+        held a never-seen person 90% of the time; most of that comes from WHERE the robot cannot see (the rule
+        'direction with the most blind cells' gets 89%), not from the Wi-Fi. Arithmetic on the network's output,
+        like the distance; it decides nothing about whether someone is there."""
+        blind = (~occupied & ~seen_now).ravel()
+        w = self.belief * blind
+        if w.sum() <= 0:
+            return None
+        d = self.cells - robot
+        bearing = np.arctan2(d[:, 1], d[:, 0])
+        diff = np.abs(np.angle(np.exp(1j * (bearing[None] - self.FUNNEL_DIRS[:, None]))))
+        mass = ((diff <= np.deg2rad(45)) * w[None]).sum(1)
+        k = int(np.argmax(mass))
+        return dict(direction=float(self.FUNNEL_DIRS[k]), share=float(mass[k] / w.sum()))
 
     LINK_M, MEMORY_SCANS = 2.0, 11                    # measured on validation (6 Dec): 2 m, ~2 s memory
 
@@ -214,4 +242,45 @@ class MultiPersonFusion:
                     region=None, mass=None, probs=self.probs.copy(), p_visible=first["p_visible"] if first else 0.0,
                     p_person=self.p_person, p_presence_net=self.p_presence_net,
                     p_localization_net=self.p_localization_net, people=people, count=len(people),
-                    count_visible=v, count_hidden=h, scan_removed=self.quality[0])
+                    count_visible=v, count_hidden=h, scan_removed=self.quality[0],
+                    funnel=self._report_funnel(people, robot) if h > 0 else None)
+
+    FUNNEL_MEMORY_S = 10.0                                # hide a remembered funnel after this long without Wi-Fi
+    FUNNEL_SETTINGS = Path(__file__).resolve().parents[1] / "slam_out" / "funnel" / "v2_settings.json"
+
+    def _funnel_settings(self):
+        """Funnel v2 settings (Wi-Fi weighting, covered share, minimum width, far edge): written by
+        models/funnel_v2_study.py only when v2 passed slam_out/funnel/v2_rule.txt; absent -> the 12 Dec funnel."""
+        if not hasattr(self, "_fcfg"):
+            f = self.FUNNEL_SETTINGS
+            self._fcfg = json.loads(f.read_text()) if f.is_file() else {}
+        return self._fcfg
+
+    def _report_funnel(self, people, robot):
+        """Dynamic funnel (models/funnel.py): centred on the reported hidden person (never contradicts the answer),
+        width and near/far edges from how spread the localization network's heatmap is over unseen cells.
+        'fresh' while the Wi-Fi senses; 'memory' while driving (from the last stop); None after 10 s of memory."""
+        from models.funnel import dynamic_funnel
+        if not hasattr(self, "_blind"):
+            return None
+        hidden = [p for p in people if p["status"] == "NLoS"]
+        centre = None
+        if hidden:
+            d = hidden[0]["xy"] - robot
+            centre = float(np.arctan2(d[1], d[0]))
+        fresh = self.csi is not None and self.csi.get("vec") is not None
+        cfg = self._funnel_settings()
+        weight = None
+        if fresh:                                         # remember the last link for the 'memory' funnel
+            self._funnel_link = (self.csi["rx"].copy(), bool(self.csi["person"]))
+        if cfg.get("wifi") and getattr(self, "_funnel_link", None) is not None:
+            from models.funnel import wifi_weight
+            weight = wifi_weight(self.cells, self.tx, *self._funnel_link)
+        f = dynamic_funnel(self.cells, self.belief, self._blind, robot, centre, weight=weight,
+                           **{k: cfg[k] for k in ("cover", "min_w", "q_far") if k in cfg})
+        if f is None:
+            return None
+        age = 0.0 if fresh else self._t - getattr(self, "_wifi_t", -np.inf)
+        if not fresh and age > self.FUNNEL_MEMORY_S:
+            return None
+        return dict(f, state="fresh" if fresh else "memory", age=float(age))

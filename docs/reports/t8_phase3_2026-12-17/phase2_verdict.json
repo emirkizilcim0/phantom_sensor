@@ -1,0 +1,59 @@
+{
+ "raw400_minus_shuffled": {
+  "mean": 0.20286232864357867,
+  "ci": [
+   0.15112356827200576,
+   0.2583638843795094
+  ],
+  "buildings": 16
+ },
+ "raw400_minus_nuisance": {
+  "mean": 0.17653995310245313,
+  "ci": [
+   0.10800079477813852,
+   0.2560065780573593
+  ],
+  "buildings": 16
+ },
+ "raw400_minus_describe_A": {
+  "mean": 0.04303188131313131,
+  "ci": [
+   -0.01048137626262627,
+   0.10081321022727273
+  ],
+  "buildings": 16
+ },
+ "raw400_minus_noperson": {
+  "mean": 0.172424016955267,
+  "ci": [
+   0.10030370670995672,
+   0.23303405145202022
+  ],
+  "buildings": 16
+ },
+ "raw1200_minus_raw400": {
+  "mean": -0.006232526154401161,
+  "ci": [
+   -0.053302289073773455,
+   0.036967667748917694
+  ],
+  "buildings": 16
+ },
+ "multires400_minus_describe_A": {
+  "mean": 0.04016504329004328,
+  "ci": [
+   -0.0373972988816739,
+   0.12386904761904756
+  ],
+  "buildings": 16
+ },
+ "raw400_walking_cue_rule": {
+  "natural_ge_60_ci_gt_50": true,
+  "beats_shuffled": true,
+  "beats_nuisance": true,
+  "no_person_chance": true,
+  "geometry_chance": "by construction (identical zeroed input -> ties = 0.5)",
+  "planted_ge_80": true
+ },
+ "raw400_passed": true
+}

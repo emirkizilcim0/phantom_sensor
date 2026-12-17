@@ -1,0 +1,211 @@
+{
+  "tests": [
+    "datasets\\robot_test\\room_c\\test_seed_331.npz"
+  ],
+  "links": "all",
+  "calibration": "calibration\\room_c.npz",
+  "calibration_status": {
+    "room_c/test_seed_331": {
+      "source": "saved: room_c.npz",
+      "motion_ratio": 0.8840448901557325,
+      "ok": true
+    }
+  },
+  "pooled": {
+    "pose_erm": {
+      "recordings": 1,
+      "windows": 245,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.0
+      },
+      "false_alarm_episodes_per_negative_minute": 2.711864406779661,
+      "median_entry_delay_s": 0.625,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 50.35139999981766,
+      "grid_top1_accuracy": 0.10204081632653061,
+      "grid_top3_accuracy": 0.30612244897959184,
+      "grid_chance_top1": 0.01694915254237288,
+      "grid_chance_top3": 0.05084745762711865,
+      "grid_detection_and_correct_cell": 0.10204081632653061
+    },
+    "pose_erm_survey": {
+      "recordings": 1,
+      "windows": 245,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.0
+      },
+      "detector_alone_called_human_by_state": {
+        "empty": 0.0,
+        "human": 1.0,
+        "robot": 0.0
+      },
+      "false_alarm_episodes_per_negative_minute": 2.711864406779661,
+      "median_entry_delay_s": 0.75,
+      "missed_entries": 0,
+      "replay_step_p95_ms": 53.097259999776725,
+      "grid_top1_accuracy": 0.10204081632653061,
+      "grid_top3_accuracy": 0.30612244897959184,
+      "grid_chance_top1": 0.01694915254237288,
+      "grid_chance_top3": 0.05084745762711865,
+      "grid_detection_and_correct_cell": 0.10204081632653061
+    }
+  },
+  "per_room": {
+    "room_c/test_seed_331": {
+      "pose_erm": {
+        "windows": 245,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 147,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 98,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 305,
+          "accuracy": 0.8918032786885246,
+          "f1": 0.8833922261484098,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 2.711864406779661,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.5
+          ],
+          "replay_step_p95_ms": 50.35139999981766
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2983189676582603,
+          "p90_m": 2.4512524909250533,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09546905564657193,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      },
+      "pose_erm_survey": {
+        "windows": 245,
+        "same_room_as_training": {
+          "robot filter": false,
+          "localizer": false
+        },
+        "confusion": {
+          "tp": 98,
+          "tn": 147,
+          "fp": 0,
+          "fn": 0
+        },
+        "called_human_by_state": {
+          "empty": 0.0,
+          "human": 1.0,
+          "robot": 0.0
+        },
+        "windows_by_state": {
+          "empty": 98,
+          "human": 98,
+          "robot": 49
+        },
+        "accuracy": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "stream": {
+          "frames": 305,
+          "accuracy": 0.8885245901639345,
+          "f1": 0.8794326241134752,
+          "false_alarm_episodes": 2,
+          "false_alarm_episodes_per_negative_minute": 2.711864406779661,
+          "human_entry_to_first_positive_s": [
+            0.75,
+            0.75
+          ],
+          "replay_step_p95_ms": 53.097259999776725
+        },
+        "detector_before_fusion": {
+          "f1": 1.0,
+          "threshold": 0.7956369519233704,
+          "called_human_by_state": {
+            "empty": 0.0,
+            "human": 1.0,
+            "robot": 0.0
+          }
+        },
+        "xy_human": {
+          "median_m": 1.2983189676582603,
+          "p90_m": 2.451252490924999,
+          "average_position_guess_median_m": 1.780201317114035
+        },
+        "grid": {
+          "cell_m": 1.0,
+          "shape": [
+            9,
+            7
+          ],
+          "windows": 98,
+          "chance_top1": 0.01694915254237288,
+          "chance_top3": 0.05084745762711865,
+          "note": "Tracked mass on the recording floor grid; scored on human truth. Calibration unverified.",
+          "top1_accuracy": 0.10204081632653061,
+          "top3_accuracy": 0.30612244897959184,
+          "mean_true_cell_mass": 0.09546912852306598,
+          "detection_and_correct_cell": 0.10204081632653061
+        }
+      }
+    }
+  },
+  "note": "Window metrics use 4 s single-state windows after calibration; grid metrics use human windows."
+}

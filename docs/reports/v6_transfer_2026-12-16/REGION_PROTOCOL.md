@@ -1,0 +1,9 @@
+# Separate follow-up on eight additional procedural buildings
+
+The initial transfer test is closed and failed. Its median prediction lay just 0.89 m from the robot's middle stop, compared with 4.07 m for the hidden person. Averaging several plausible hypotheses often places a point in the visible corridor. This follow-up checks a different objective on a disjoint test set. The original models remain frozen. No retraining or model selection on either of the first two test partitions.
+
+Use proc_26, 27, 28, 29, 31, 32, 33 and 36. All eight have new path extractions. Use the same three stops, envelope, receiver assumptions, side weighting and motion mix, with independent trial seeds. No change to the initial verdict. All sealed data remain excluded.
+
+Fit a small convolutional output head on the 406 training positions. Its input is the original context network's predicted spatial distribution. A positive training label for a grid location means a 2 m search radius around that cell contains the target. Use supervised binary cross entropy across the grid. Train only on ground truth hits. No rule about radio propagation or hidden areas enters the model. Apply exactly the same head to the original context and selected fusion heatmaps. At inference take the single highest output cell. Train two seeds and select checkpoints on validation cross entropy. Use the average output score across seeds.
+
+Primary here is the difference in side-balanced within-2 m rate between the new and previous output using identical frozen fusion weights. Report a separate contribution of Wi-Fi against the same decoder without CSI. Also compare the frozen context mean, radio swaps, body off, P90, median and within-1 m. Report paired intervals over the eight source buildings, including single-side resample counts. A better hit rate with more distant misses is a tradeoff. Do not describe an improvement from readout alone as evidence of Wi-Fi localization. This is exploratory.

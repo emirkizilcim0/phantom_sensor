@@ -1,0 +1,19 @@
+Left-vs-right feasibility test (13 Dec 2026) - rule written BEFORE any result existed.
+Question: does the single Wi-Fi link carry information about WHERE a person is (which side of the Tx-robot line),
+beyond what the map alone gives? Data: all simulated missions with one person (datasets/robot_rx), one sample per
+robot stop where the person stays on one side of the line (>= 0.5 m from it). Train missions vs test missions
+(official test roles + small rooms); same gradient-boosting classifier for every input set.
+Input sets:  A map only (link geometry + floor / walls / hidden floor on each side)
+             B A + Wi-Fi features SHUFFLED between stops (must equal A; checks for leaks)
+             C A + Wi-Fi features of this stop (reference-free: per-subcarrier shape, variation, 3 frequency bands)
+             C0 link geometry + Wi-Fi features, no map
+             D A + Wi-Fi features of this and the 2 previous stops (person moved < 1 m) + where those stops were
+             E A + TRUE detours of the person from the 3 links (upper bound for "distance only" information)
+Main subset: stops where the person is hidden from the robot (NLoS). Metric: accuracy on test missions,
+95% bootstrap interval over test missions for differences.
+Verdict:
+  Wi-Fi carries side information      if C - B >= 5 points and its interval is above 0;
+  several stops add information       if D - C >= 5 points and its interval is above 0;
+  distance from several stops would    if E - A >= 10 points (then a better distance estimate is worth building).
+If none passes: one-link Wi-Fi gives presence only; localization stays "map + memory + funnel", and the remaining
+time goes to presence quality, the stop policy and the demo. Caveat: simulated (Sionna) Wi-Fi only.

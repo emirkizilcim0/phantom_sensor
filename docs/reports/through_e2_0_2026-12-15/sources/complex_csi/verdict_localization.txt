@@ -1,0 +1,16 @@
+Complex CSI localization on real data (13 Dec 2026) - verdict under slam_out/complex_csi/rules.txt (frozen before results).
+Inputs: 1 s windows, raw I/Q (Espressif layout). Same-environment data only (Tx/Rx positions unpublished).
+
+HALOC (6 recordings, leave-one-recording-out): median position error / coarse region balanced accuracy
+  median guess 4.72 m / 25%; shuffled CSI 4.79 / 22%; motion only 4.64 / 29%; recording time only 0.35 m / 94% (shortcut)
+  A amplitude 2.36 / 61%; A+ 2.38 / 57%; B raw I/Q 5.76 / 22%; D I/Q + invariance 4.71 / 25%; C subcarrier attention 4.71 / 25%;
+  E amplitude + I/Q fusion 2.45 / 54%.
+  Best complex vs A: E: error -5.9% (CI -14.5% .. +4.4%), region -6.7 pts (CI -11.3 .. -0.5); B/C/D far worse in 6/6 recordings.
+  -> FAIL for complex CSI. CAVEAT: every HALOC recording is one forward walk (R^2 x vs time 0.990-0.998, no real pauses),
+     so even A's 2.36 m may be drift-over-time tracking, not localization; HALOC supports no localization claim.
+3DO (train day 1, test day-1 test + days 2-3, 30 recordings):
+  median guess 1.065 m; shuffled 1.051; A 1.149; A+ 1.191; B 1.220; D 1.031; C 1.052; E 1.183 (region acc 20-35%, chance 25%).
+  No representation, amplitude included, beats the median guess -> the complex-vs-amplitude question is unanswerable here:
+  INCONCLUSIVE (by the rule's wording); practically: 1 s Wi-Fi windows carry no cross-day position information in this room.
+OVERALL LOCALIZATION: not PASS. Complex CSI adds no measurable spatial information on the available real data.
+PRESENCE: INCONCLUSIVE (ceiling on 3DO, per the frozen rule).

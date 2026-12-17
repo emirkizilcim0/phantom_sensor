@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,13 @@ def predict_bad(net, ws, device, seed=3):
             b, s = cf.preprocess_batch(w)
             probs.append(torch.sigmoid(net(torch.from_numpy(b).to(device), torch.from_numpy(s).to(device))[0]).cpu().numpy())
     return np.concatenate(probs)
+
+
+def matched_recall(prob, y, fa=0.05):
+    """Share of person windows found when the threshold lets through exactly ``fa`` of the empty windows
+    (diagnostic: compares networks at the same false-alarm rate instead of at their own thresholds)."""
+    th = np.quantile(prob[~y], 1 - fa)
+    return round(float(np.mean(prob[y] > th)), 4)
 
 
 def choose(args):
@@ -63,6 +71,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--old", type=Path, default=Path("slam_out/csi_presence_free.pt"))
     ap.add_argument("--new", type=Path, default=Path("slam_out/csi_presence_free_v4.pt"))
+    ap.add_argument("--out", default=None)
     ap.add_argument("--choose", action="store_true", help="pick the network for the multi-person system (validation)")
     args = ap.parse_args()
     if args.choose:
@@ -71,13 +80,18 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     jobs = json.loads(Path("slam_out/multi_missions.json").read_text())
     multi_test = [j["name"] for j in jobs if j["role"].startswith("test")]
-    sets = {"simulated unseen rooms": cf.mission_windows(TEST + UNSEEN + multi_test),
-            "3DO day 3 (measured)": cf.windows_3do("test_d3", stride=100),
-            "HALOC file 5 (measured, all person)": cf.windows_haloc(["5"], stride=100)}
     models = {k: cf.ReferenceFreeCSI(p) for k, p in (("installed", args.old), ("new", args.new)) if p.is_file()}
+    sim = cf.mission_windows(TEST + UNSEEN + multi_test)        # simulated CSI: no byte layout involved
+    real = {}                                                   # measured CSI, parsed the way each network learned it
+    for layout in sorted({m.layout for m in models.values()}):
+        os.environ["KIROSHI_CSI_LAYOUT"] = layout
+        real[layout] = {"3DO day 3 (measured)": cf.windows_3do("test_d3", stride=100),
+                        "HALOC file 5 (measured, all person)": cf.windows_haloc(["5"], stride=100)}
+    names = ["simulated unseen rooms", "3DO day 3 (measured)", "HALOC file 5 (measured, all person)"]
     report = {}
-    for sname, ws in sets.items():
+    for sname in names:
         for mname, model in models.items():
+            ws = sim if sname == names[0] else real[model.layout][sname]
             net = model.net.to(device)
             p, _ = cf.predict(net, ws, device)
             pd, _ = cf.predict(net, ws, device, device_kind="any", seed=7)
@@ -87,9 +101,14 @@ def main():
             for cond, prob in (("as recorded", p), ("device running", pd), ("bad Wi-Fi day", pb)):
                 r = cf.scores(prob, ws.y, ws.detour, th)
                 row[cond] = dict(f1=r["f1"], person_found=r["recall"], false_alarm=r["false_alarm_when_nobody"])
+                if (~ws.y).any():                                # same false-alarm rate for both networks
+                    row[cond]["person_found_at_5pct_false_alarm"] = matched_recall(prob, ws.y, 0.05)
+            row["csi_layout"] = model.layout
             report.setdefault(sname, {})[mname] = row
             print(sname, mname, json.dumps(row), flush=True)
-    Path("slam_out/eval_wifi.json").write_text(json.dumps(report, indent=2) + "\n")
+    out = Path(args.out) if args.out else Path("slam_out/eval_wifi.json")
+    out.write_text(json.dumps(report, indent=2) + "\n")
+    print("saved", out)
 
 
 if __name__ == "__main__":

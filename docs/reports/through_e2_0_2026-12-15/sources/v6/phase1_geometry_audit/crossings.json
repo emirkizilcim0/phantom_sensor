@@ -1,0 +1,250 @@
+{
+ "note": "straight 2D segments; physical walls = contiguous runs of wall raster along the segment; box crossings = Sionna-style surface interactions (coincident faces once); single-surface hits = centre-line surfaces from wall_surfaces(); diagnostic only",
+ "totals": {
+  "physical_walls": 34,
+  "box_surface_crossings": 89,
+  "single_surface_hits": 53
+ },
+ "links": [
+  {
+   "link": 0,
+   "group": "weak at baseline",
+   "room": "dev_00",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_surface_crossings": 4,
+    "single_surface_hits": 2
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 2,
+    "single_surface_hits": 1
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   }
+  },
+  {
+   "link": 1,
+   "group": "weak at baseline",
+   "room": "dev_01",
+   "tx_person": {
+    "physical_walls": 2,
+    "box_surface_crossings": 6,
+    "single_surface_hits": 2
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   }
+  },
+  {
+   "link": 2,
+   "group": "weak at baseline",
+   "room": "dev_02",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 2
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_surface_crossings": 10,
+    "single_surface_hits": 6
+   }
+  },
+  {
+   "link": 3,
+   "group": "weak at baseline",
+   "room": "dev_03",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 3
+   }
+  },
+  {
+   "link": 4,
+   "group": "weak at baseline",
+   "room": "dev_04",
+   "tx_person": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   }
+  },
+  {
+   "link": 5,
+   "group": "weak at baseline",
+   "room": "dev_05",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_surface_crossings": 6,
+    "single_surface_hits": 4
+   },
+   "tx_rx": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   }
+  },
+  {
+   "link": 6,
+   "group": "strong at baseline",
+   "room": "dev_00",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 2,
+    "box_surface_crossings": 4,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 2,
+    "single_surface_hits": 1
+   }
+  },
+  {
+   "link": 7,
+   "group": "strong at baseline",
+   "room": "dev_01",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 4,
+    "box_surface_crossings": 8,
+    "single_surface_hits": 2
+   }
+  },
+  {
+   "link": 8,
+   "group": "strong at baseline",
+   "room": "dev_04",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 2,
+    "single_surface_hits": 1
+   }
+  },
+  {
+   "link": 9,
+   "group": "strong at baseline",
+   "room": "dev_05",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 4,
+    "single_surface_hits": 3
+   }
+  },
+  {
+   "link": 10,
+   "group": "strong at baseline",
+   "room": "dev_06",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 2,
+    "single_surface_hits": 1
+   },
+   "tx_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 2,
+    "single_surface_hits": 1
+   }
+  },
+  {
+   "link": 11,
+   "group": "strong at baseline",
+   "room": "dev_07",
+   "tx_person": {
+    "physical_walls": 0,
+    "box_surface_crossings": 0,
+    "single_surface_hits": 0
+   },
+   "person_rx": {
+    "physical_walls": 1,
+    "box_surface_crossings": 3,
+    "single_surface_hits": 2
+   },
+   "tx_rx": {
+    "physical_walls": 2,
+    "box_surface_crossings": 7,
+    "single_surface_hits": 4
+   }
+  }
+ ]
+}
