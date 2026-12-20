@@ -30,15 +30,15 @@ Run `python -B slam/robot_rx_pygame.py` from the project root.
 
   The installation record is `slam_out/installed_system.json`. v3 is kept for rollback.
 * **Search display: heatmap contours (20 December).** The purple area, cut from the T26 heatmap at the funnel's size, held the walker 82% vs 66% for the funnel on the T26 test walks (re-analysis, [report](../heatmap_display_2026-12-20/README.md)). A pink core (about 12 m²) holds it about 4 times in 10. The funnel stays as an outline.
-* **Hidden-walker search: T26 / F5 is the startup default (since 20 December).** It is the T26 single funnel with the T24 first point. It shows one orange funnel and three numbered 2 m search circles after three 4 s listens on an L route. Other searches are on keys:
+* **Hidden-walker search: Orbit (T12, F3) is the startup default (user's choice, 20 December).** It keeps evidence from up to three stops and shows three numbered 2 m search circles from the first listen. On the same 384 T19 test walks it had the lowest median error (3.63 m) and fewest errors over 6 m (25.8%) of the models compared, with fewer first-guess hits (27.3%) than T19 (31.3%). Orbit and Astra (T26) have not been compared on the same walks. Other searches are on keys:
 
   | Key | Option |
   |---|---|
   | F1 | T10 gated fusion |
   | F2 | T11 temporal |
-  | F3 | T12 mobile receiver |
+  | F3 | Orbit, T12 mobile receiver (default) |
   | F4 | original T06 search (`--search-model default`) |
-  | F5 | T26 single funnel (default) |
+  | F5 | Astra, T26 heatmap search area after three listens |
 
 * **Interface.** The simulator uses the Kiroshi dark neon theme (`slam/kiroshi_theme.py`). An animated eye loading screen runs while the radio simulation starts, and a live eye sits in the panel header.
 * **Not installed:** the B3c Wi-Fi presence model, and every T29–T31 checkpoint. Their weights stay in `slam_out/` as research artifacts.

@@ -22,9 +22,10 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 
 ![Astra showing a single funnel in a recorded validation scene](docs/reports/kiroshi_smooth/astra.png)
 
-* **Best models load by default.** The tracker is multi-person v4 (seven networks). The hidden-walker
-  search is **Astra (T26, F5)**. Drive a little, stop and listen for 4 s at each of three stops. The orange funnel and
-  three numbered 2 m search circles then appear. Circle 1 is the main estimate.
+* **Default models.** The tracker is multi-person v4 (seven networks). The hidden-walker search is
+  **Orbit (T12, F3)**: stop and listen for 4 s, and its three numbered 2 m search circles appear. It keeps
+  evidence from up to three stops, so drive about a metre and listen again. Circle 1 is the main estimate.
+  **Astra (T26, F5)** shows a heatmap search area (purple) with a "look first" core (pink) after three stops.
 * **Keys.** W/A/S/D drive. Stop to listen. H rotates the view, +/− zooms and Space pauses. T shows or hides
   the truth, M opens the model signals and V is presentation mode. C changes smoke or fog and 0–4 sets
   people on the field. The map starts dim. **B** toggles the brighter palette. Hover over a model to see its shortcut and version.
@@ -33,9 +34,9 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 |---|---|---|---|
 | F1 | Pulse (T10) | Uses one 4 s listen | `t10` |
 | F2 | Echo (T11) | Combines windows over up to 8 s | `temporal` |
-| F3 | Orbit (T12) | Uses evidence across stops | `mobile` |
+| F3 | Orbit (T12), default | Uses evidence across stops | `mobile` |
 | F4 | Origin (T06) | Runs the original search | `default` |
-| F5 | Astra (T26) | Shows one funnel after three stops | `t26` |
+| F5 | Astra (T26) | Heatmap search area after three stops | `t26` |
 
 * **Header eye.** The circular iris pulses while the robot listens. The Wi-Fi presence score controls the brightness.
 * **Performance.** F9 toggles FPS, simulation speed, drawing time and the share of wall time spent

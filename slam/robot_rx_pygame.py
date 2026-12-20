@@ -11,9 +11,9 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --classic                       # original multi-person tracker alone
     python slam/robot_rx_pygame.py --search-model t10              # gated four-second comparison
     python slam/robot_rx_pygame.py --search-model temporal         # rolling evidence at 4, 6 and 8 seconds
-    python slam/robot_rx_pygame.py --search-model mobile           # T12 with history across stops
-    python slam/robot_rx_pygame.py --search-model default          # original T06 search (F4); startup default is t26
-    python slam/robot_rx_pygame.py --search-model t26              # F5, single funnel after 3 stops (the default)
+    python slam/robot_rx_pygame.py --search-model mobile           # Orbit (T12, F3): history across stops (the default)
+    python slam/robot_rx_pygame.py --search-model default          # original T06 search (F4); startup default is Orbit
+    python slam/robot_rx_pygame.py --search-model t26              # Astra (T26, F5): heatmap search area after 3 stops
 
 People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
 or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
@@ -807,8 +807,8 @@ def main():
     parser.add_argument("--classic", dest="walk_assist", action="store_false",
                         help="Use the original tracker without the stationary walking assistant")
     parser.add_argument("--search-model", choices=("default","t10","temporal","mobile","t26"), default=None,
-                        help="Hidden walker search (default: t26 = F5, three stops with at least 4 s per stop; "
-                             "'default' is the original T06 search, F4).")
+                        help="Hidden walker search (default: mobile = Orbit, F3, history across up to three stops; "
+                             "t26 = Astra, F5; 'default' is the original T06 search, F4).")
     parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--demo", action="store_true", help="the scripted presentation story (slam/demo_scenario.py)")
@@ -817,8 +817,8 @@ def main():
                         help="opt-in: Transfer 05 temporal Wi-Fi locator (experimental; one hidden person; key L)")
     args = parser.parse_args()
     comparable = args.walk_assist and not args.t5_locator and args.system == "multi"
-    if args.search_model is None:                          # F5 (T26) at startup; original search where F5 cannot run
-        args.search_model = "t26" if comparable else "default"
+    if args.search_model is None:                          # Orbit (T12, F3) at startup; original search where it cannot run
+        args.search_model = "mobile" if comparable else "default"
     if args.search_model != "default" and not comparable:
         parser.error("Search model comparison needs the multi system without --classic or --t5-locator")
     if args.window is None or args.tx is None:            # per-building defaults (the windows the missions use)
