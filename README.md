@@ -269,63 +269,70 @@ given a scene. Presence and position are inverse estimates from the observed CSI
 
 ### Forward equations
 
-For the simplified simulator in [simulation/csi_sim.py](simulation/csi_sim.py),
-let \(p(t)\) be the person's position, \(d_0\) the direct Tx–Rx distance,
-\(d_1=\|p(t)-\mathrm{Tx}\|\) and \(d_2=\|p(t)-\mathrm{Rx}\|\), with
-the minimum-distance clamps in the code. Let \(L=d_1+d_2\) and
-\(\Delta L=L-d_0\). Before hardware noise, gain and phase offsets, the simulator uses
+> **What these formulas are for.** They describe the *simulator*: how a radio channel is produced from a scene.
+> They make training and test data. The deployed networks learn from that data and use no formula in
+> their decisions. The kernel-ridge pipeline below is the early (November) physics baseline, not the current
+> networks.
 
-$$
-H_k(t) =
-A_0 S(\Delta L)e^{-j2\pi f_k d_0/c}
-+\sum_m a_m e^{-j2\pi f_k\tau_m}
-+A_h(t)e^{-j2\pi f_k L/c+j\phi_h}.
-$$
+For the simplified simulator in [simulation/csi_sim.py](simulation/csi_sim.py), let $p(t)$ be the person's
+position, $d_0$ the direct Tx–Rx distance (at least 0.3 m in the code),
+$d_1 = \lVert p(t) - \mathrm{Tx} \rVert$ and $d_2 = \lVert p(t) - \mathrm{Rx} \rVert$.
+Let $L = d_1 + d_2$ and $\Delta L = L - d_0$ (the person's detour). Before hardware noise, gain and phase
+offsets, the channel on subcarrier $k$ at time $t$ is
 
-$$
-S(\Delta L)=1-\beta e^{-(\Delta L)^2/(2\sigma^2)},\qquad
-A_h=\rho\,10^{-N_h W/20}
-\frac{d_0}{\max(d_1,1\,\mathrm{m})\max(d_2,1\,\mathrm{m})}.
-$$
+$$H_k(t) = A_0\, S(\Delta L)\, e^{-j 2\pi f_k d_0 / c} + \sum_m a_m\, e^{-j 2\pi f_k \tau_m} + A_h(t)\, e^{-j 2\pi f_k L / c + j\phi_h}$$
 
-Here \(\beta\) is shadow depth, \(\sigma\) is its excess-path width,
-\(\rho\) is reflection strength, \(W\) is wall attenuation in dB per crossing,
-and \(N_h\) counts wall crossings on the two human path legs. The direct
-coefficient \(A_0\) uses the same attenuation rule with direct-path crossings.
-When the scene is empty, \(S=1\) and the human path is absent.
+with the shadow factor and the reflection strength
 
-Sionna uses a ray-traced path sum \(H_k(t)=\sum_i a_i^{\mathrm{base}}
-e^{j2\pi\nu_i t}e^{-j2\pi f_k\tau_i}\), where \(f_k\) is the subcarrier
-offset, \(\tau_i\) the path delay under the solver's delay convention,
-\(\nu_i\) the Doppler shift, and \(a_i^{\mathrm{base}}\) the complex
-baseband coefficient including carrier phase. Path delay comes from path length.
-For one moving point scatterer with fixed Tx and Rx,
-\(\nu_h\approx-(f_c/c)\,\mathrm{d}L/\mathrm{d}t\). The ray tracer also
-accounts for scene geometry, material interactions and antenna response.
-[Sionna RT path equations](https://nvlabs.github.io/sionna/rt/api/paths.html)
+$$S(\Delta L) = 1 - \beta\, e^{-(\Delta L)^2 / (2\sigma^2)}$$
+
+$$A_h = \rho \cdot 10^{-N_h W / 20} \cdot \frac{d_0}{\max(d_1,\ 1\,\mathrm{m})\,\max(d_2,\ 1\,\mathrm{m})}$$
+
+The three terms are the direct path, the static multipath of the room and the path reflected off the person.
+
+| Symbol | Meaning |
+|---|---|
+| $\beta$ | Shadow depth: how much the direct path dips when the person stands on the line (0.5) |
+| $\sigma$ | Excess-path width of that dip (0.12 m) |
+| $\rho$ | Reflection strength of the person |
+| $W$ | Wall attenuation, dB per crossing (6 dB) |
+| $N_h$ | Wall crossings on the two legs Tx → person → Rx |
+| $A_0$ | Direct-path amplitude, the same wall rule applied to the direct line |
+| $a_m,\ \tau_m$ | Amplitude and delay of the static room paths |
+| $f_k$ | Frequency of subcarrier $k$; $c$ is the speed of light |
+
+When the scene is empty, $S = 1$ and the person term is absent.
+
+Sionna uses a ray-traced path sum
+
+$$H_k(t) = \sum_i a_i^{\mathrm{base}}\, e^{j 2\pi \nu_i t}\, e^{-j 2\pi f_k \tau_i}$$
+
+where $f_k$ is the subcarrier offset, $\tau_i$ the path delay under the solver's delay convention, $\nu_i$ the
+Doppler shift and $a_i^{\mathrm{base}}$ the complex baseband coefficient including carrier phase. Path delay
+comes from path length. For one moving point scatterer with fixed Tx and Rx,
+$\nu_h \approx -(f_c / c)\, \mathrm{d}L/\mathrm{d}t$. The ray tracer also accounts for scene geometry,
+material interactions and antenna response
+([Sionna RT path equations](https://nvlabs.github.io/sionna/rt/api/paths.html)).
 
 ### Training and evaluation
 
-[models/train_physics_csi.py](models/train_physics_csi.py) uses both receive
-antennas. Since the supplied datasets contain magnitude, it starts from
-\(|H|^2-|H_0|^2=2\operatorname{Re}(H_0^*\Delta H)+|\Delta H|^2\), where
-\(\Delta H=H-H_0\) includes all changes to the channel. For each antenna and
-subcarrier the script measures mean power change relative to the empty
-reference, packet-scale power variation, and slower variation over blocks of
-10 packets. The direct presence score is the RMS of the mean and slow
-components combined. Its threshold is calibrated on source validation windows.
+[models/train_physics_csi.py](models/train_physics_csi.py) uses both receive antennas. The supplied
+datasets contain magnitude only, so it starts from
 
-The learned detector and localizer use Gaussian kernel ridge regression with
-simulator presence and position labels. For position, the model learns the
-coordinate along the Tx–Rx axis and the signed square root of \(\Delta L\).
-The sign identifies the side of the link. A constant \(L\) defines an ellipse
-with semimajor axis \(L/2\) and semi-minor axis
-\(\sqrt{(L/2)^2-(d_0/2)^2}\). The model's along-link coordinate selects the
-cross-section of that ellipse. The script also reports a Cartesian regression
-with the same features and a training-mean position baseline. Geometry,
-position and velocity from the person labels are excluded from the CSI feature
-vector. Tx/Rx coordinates are known deployment metadata for encoding and
-decoding localization.
+$$|H|^2 - |H_0|^2 = 2\,\mathrm{Re}\!\left(H_0^{*}\, \Delta H\right) + |\Delta H|^2, \qquad \Delta H = H - H_0$$
+
+where $H_0$ is the empty-room reference and $\Delta H$ includes every change to the channel. For each antenna
+and subcarrier the script measures the mean power change relative to the empty reference, packet-scale power
+variation, and slower variation over blocks of 10 packets. The direct presence score is the RMS of the mean
+and slow components combined. Its threshold is calibrated on source validation windows.
+
+The learned detector and localizer use Gaussian kernel ridge regression with simulator presence and position
+labels. For position, the model learns the coordinate along the Tx–Rx axis and the signed square root of
+$\Delta L$; the sign identifies the side of the link. A constant $L$ defines an ellipse with foci at Tx and Rx,
+semi-major axis $L/2$ and semi-minor axis $\sqrt{(L/2)^2 - (d_0/2)^2}$. The along-link coordinate selects
+the cross-section of that ellipse. The script also reports a Cartesian regression with the same features and a
+training-mean position baseline. Geometry, position and velocity from the person labels are excluded from the
+CSI feature vector. Tx and Rx coordinates are known deployment metadata for encoding and decoding.
 
 From the repository root with Python and NumPy installed:
 
@@ -363,23 +370,18 @@ to other rooms and real hardware remains unmeasured.
 ## Train on measured 3DO CSI
 
 The 3DO trainer learns presence and room-coordinate XY jointly. For each
-subcarrier, let \(A\) be measured CSI amplitude, let \(A_0\) be the RMS
-amplitude from the training empty-room recording, and put \(r=A/A_0-1\).
+subcarrier, let $A$ be measured CSI amplitude, let $A_0$ be the RMS
+amplitude from the training empty-room recording, and put $r=A/A_0-1$.
 The normalized power identity is
 
-$$
-\frac{A^2}{A_0^2}-1=2r+r^2.
-$$
+$$\frac{A^2}{A_0^2}-1=2r+r^2$$
 
-The network gives the packet averages of \(2r\) and \(r^2\) independent
-trainable weight matrices \(\alpha\) and \(\beta\). In the first hidden
+The network gives the packet averages of $2r$ and $r^2$ independent
+trainable weight matrices $\alpha$ and $\beta$. In the first hidden
 layer it combines the standardized linear and quadratic feature blocks
 with spectral shape and temporal variation:
 
-$$
-h=\tanh(x_{\mathrm{linear}}\alpha+
-        x_{\mathrm{quadratic}}\beta+x_{\mathrm{dynamics}}\gamma+b).
-$$
+$$h=\tanh(x_{\mathrm{linear}}\alpha+x_{\mathrm{quadratic}}\beta+x_{\mathrm{dynamics}}\gamma+b)$$
 
 The output layer predicts a presence logit and XY. The training objective
 uses class-balanced binary cross-entropy and a Huber position loss on
@@ -410,9 +412,9 @@ new reference, compute it from a dedicated empty capture with empty_reference.
 
 ### Train directly on the physical presence score
 
-The presence-only trainer keeps the direct physics score \(s\) from the
-Sionna experiment and learns \(P(\mathrm{present}) =
-\operatorname{sigmoid}(\alpha(s-\mu)/\sigma+\beta)\) from presence labels.
+The presence-only trainer keeps the direct physics score $s$ from the
+Sionna experiment and learns $P(\mathrm{present}) = \mathrm{sigmoid}(\alpha(s-\mu)/\sigma+\beta)$
+from presence labels.
 The positive slope preserves the ranking of the physical score, and the
 operating cutoff is selected on source validation data. These two fitted
 scalars describe the classifier and are distinct from the weight matrices
@@ -455,13 +457,13 @@ python -m models.train_tta_student --scenario robot
 
 The walking student learns a maximum over three affine responses to
 standardized detector evidence and learns XY with an MLP fitted to fingerprint
-pseudo-labels. With \(f_i\) the detector features, \(\mu_i,\sigma_i\) the
-empty-room statistics and \(\tau\) the teacher cutoff, define
-\(u_i=(f_i-\mu_i)/(\sigma_i\tau)\). The student learns
-\(P(\mathrm{present})=\operatorname{sigmoid}(\max_i(\alpha_i u_i+\beta_i))\)
+pseudo-labels. With $f_i$ the detector features, $\mu_i,\sigma_i$ the
+empty-room statistics and $\tau$ the teacher cutoff, define
+$u_i=(f_i-\mu_i)/(\sigma_i\tau)$. The student learns
+$P(\mathrm{present})=\mathrm{sigmoid}(\max_i(\alpha_i u_i+\beta_i))$
 by matching the teacher's soft presence probabilities. The saved walking
-checkpoint has \(\alpha=(3.335,2.655,2.349)\) and
-\(\beta=(-3.333,-3.318,-3.313)\), in feature order. It fits only on the empty
+checkpoint has $\alpha=(3.335,2.655,2.349)$ and
+$\beta=(-3.333,-3.318,-3.313)$, in feature order. It fits only on the empty
 calibration recording and the first three walking sessions.
 The robot student learns the four spectral classes
 and XY from two MLPs. Its teachers are calibrated on the fitting half of each
