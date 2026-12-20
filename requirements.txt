@@ -8,6 +8,8 @@ torch>=2.0
 
 # Visualization
 matplotlib>=3.7
+pygame>=2.5
+opencv-python>=4.8
 
 # Wireless simulation (Sionna / Mitsuba)
 mitsuba>=3.5

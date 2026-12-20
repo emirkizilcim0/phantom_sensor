@@ -12,7 +12,8 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --search-model t10              # gated four-second comparison
     python slam/robot_rx_pygame.py --search-model temporal         # rolling evidence at 4, 6 and 8 seconds
     python slam/robot_rx_pygame.py --search-model mobile           # T12 with history across stops
-    python slam/robot_rx_pygame.py --search-model t26              # F5, single funnel after 3 stops
+    python slam/robot_rx_pygame.py --search-model default          # original T06 search (F4); startup default is t26
+    python slam/robot_rx_pygame.py --search-model t26              # F5, single funnel after 3 stops (the default)
 
 People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
 or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
@@ -20,7 +21,7 @@ or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R 
 Keys:  W/S or Up/Down drive   A/D or Left/Right turn   0-4 people on the field   R come and go
        P everyone leaves/returns   N one more person (1..K)
        C LiDAR condition (clear, fog, smoke, dense smoke, stress mix)   F Wi-Fi device   G look
-       T truth on/off   M all models   H heading-up view   +/- zoom   Esc quit
+       T truth on/off   M all models   B brightness   F9 performance   H heading-up view   +/- zoom   Esc quit
        L Transfer 05 Wi-Fi estimate on/off (only with --t5-locator; experimental)
 
 Models (slam/person_fusion.py): a DR-SPAAM-style LiDAR network finds person candidates in every scan;
@@ -49,19 +50,26 @@ for p in (ROOT, ROOT / "slam"):
 
 from robot_rx_interactive import SCAN_DT, Simulator  # noqa: E402
 from simulation import s3dis_robot_mission as sim  # noqa: E402
+from rx_canvas import Chart
+import kiroshi_theme as th  # noqa: E402
 
 W, H, MAP = 1340, 840, 840
-GREEN, RED, BLUE, TX_COL, GRAY = (22, 163, 74), (220, 38, 38), (31, 78, 156), (176, 50, 159), (80, 80, 80)
+GREEN, RED, BLUE, TX_COL, GRAY = (40, 220, 140), (255, 84, 112), th.CYAN, (255, 64, 170), th.SUB
+LABEL_BG = th.NIGHT                                      # background behind text drawn on the map
 
 
 class Window:
     def __init__(self, args):
         import pygame
+        import cv2
+        cv2.setNumThreads(2)  # leave CPU time for the tracker and radio worker
 
         self.pg, self.args = pygame, args
         pygame.init()
-        pygame.display.set_caption("Robot Rx simulator - W/A/S/D drive; CSI senses whenever the robot stands still")
+        pygame.display.set_caption("Kiroshi Optics  ·  Robot Rx simulator  ·  W/A/S/D drive, stop to listen")
         self.screen = pygame.display.set_mode((W, H))
+        pygame.display.set_icon(th.icon(pygame))
+        self.splash, self.t0 = th.Splash(pygame, self.screen), time.monotonic()
         self.font = pygame.font.SysFont("consolas", 16)
         self.small = pygame.font.SysFont("consolas", 13)
         self.big = pygame.font.SysFont("consolas", 18, bold=True)
@@ -73,16 +81,80 @@ class Window:
         self.caption, self.frame_no = None, 0
         self.paused=False
         args.compare_search=True
-        self.sim = Simulator(args, status=self.status)
+        self.show_perf = False
+        self.timing = ""
+        # Keep every SDL call on the main thread. Windows spawns the CSI process.
+        if sys.platform=="win32" and pygame.display.get_driver()=="windows" and not args.selftest:
+            self.sim = self.load_simulator(args)
+        else:
+            self.sim = Simulator(args, status=self.status)
         from rx_dashboard import Dashboard
         self.ui=Dashboard(self,MAP)
+        self.chart = Chart(MAP)
+        self.view_pose = None
+        self.cached_scene = None
+
+    def load_simulator(self,args):
+        from queue import SimpleQueue, Empty
+        from concurrent.futures import ThreadPoolExecutor
+        messages=SimpleQueue()
+        pg=self.pg
+        clock=pg.time.Clock()
+        closing=False
+        with ThreadPoolExecutor(max_workers=1,thread_name_prefix="sim-init") as pool:
+            future=pool.submit(Simulator,args,status=messages.put)
+            while True:
+                for event in pg.event.get():
+                    if event.type==pg.QUIT or (event.type==pg.KEYDOWN and event.key==pg.K_ESCAPE):
+                        closing=True
+                try:
+                    while True:self.status(messages.get_nowait())
+                except Empty:
+                    pass
+                if future.done():break
+                self.splash.frame(time.monotonic()-self.t0,"Closing simulator" if closing else "")
+                pg.display.flip()
+                clock.tick(45)
+            sim=future.result()
+        if closing:
+            sim.close()
+            pg.quit()
+            raise SystemExit(0)
+        return sim
 
     def status(self, message):
+        for mode, name in th.MODEL_NAMES.items():
+            message = message.replace(f"({mode} search regions)", f"({name})")
         print(message, flush=True)
-        self.screen.fill((235, 238, 242))
-        self.screen.blit(self.big.render(message, True, (20, 20, 20)), (30, 30))
+        self.splash.frame(time.monotonic() - self.t0, message.rstrip(" ."))
         self.pg.display.flip()
         self.pg.event.pump()
+
+    def intro(self, minimum=2.5, linger=1.5):
+        """Animated loading screen until the radio simulation is ready. Any key or click enters once it is
+        ready; otherwise it enters by itself shortly after. Esc or closing the window quits."""
+        pg, S = self.pg, self.sim
+        start, clock, ready_at = time.monotonic(), pg.time.Clock(), None
+        while True:
+            S._poll_worker()
+            state = S.csi["state"]
+            ready = state != "starting" and time.monotonic() - start >= minimum
+            if ready and ready_at is None:
+                ready_at = time.monotonic()
+            for e in pg.event.get():
+                if e.type == pg.QUIT or (e.type == pg.KEYDOWN and e.key == pg.K_ESCAPE):
+                    S.close()
+                    raise SystemExit(0)
+                if ready and e.type in (pg.KEYDOWN, pg.MOUSEBUTTONDOWN):
+                    return
+            if ready and time.monotonic() - ready_at >= linger:
+                return
+            msg = ("Radio link error - LiDAR keeps working" if state == "error" else
+                   "All models loaded  ·  radio link ready" if state != "starting" else
+                   "Starting the radio simulation (Sionna ray tracing)")
+            self.splash.frame(time.monotonic() - self.t0, msg, ready)
+            pg.display.flip()
+            clock.tick(40)
 
     # ------------------------------------------------------------------ drawing
     def px(self, rel):
@@ -90,114 +162,134 @@ class Window:
         rel = np.atleast_2d(rel)
         return np.column_stack([MAP / 2 + rel[:, 0] * s, MAP / 2 - rel[:, 1] * s])
 
+    def camera_pose(self, o):
+        """Ease the camera between measured drive poses. Never extrapolate or alter the simulator."""
+        target = np.r_[o["robot"], o["heading"]]
+        now = time.monotonic()
+        if self.view_pose is None or not o['driving'] or self.paused or self.args.record or self.args.selftest:
+            self.view_pose = self.to_pose = target
+            self.from_pose = target
+            self.start_pan = now
+        elif not np.array_equal(target, self.to_pose):
+            self.from_pose = self.view_pose
+            self.to_pose = target
+            self.start_pan = now
+        u = min(1., (now-self.start_pan)/SCAN_DT)
+        delta = self.to_pose-self.from_pose
+        delta[2] = np.arctan2(np.sin(delta[2]), np.cos(delta[2]))
+        self.view_pose = self.from_pose + u*delta if u<1 else self.to_pose
+        return self.view_pose
+
     def draw(self):
         pg, S, o = self.pg, self.sim, self.sim.out
-        robot, v = o["robot"], self.args.view
-        a = np.pi / 2 - o["heading"] if self.heading_up else 0.0
+        camera = self.camera_pose(o)
+        self.ui.pointer = pg.mouse.get_pos()
+        self.ui.actions = []
+        self.screen.set_clip((0,0,MAP,MAP))
+        # Redraw only changed geometry. The live controls, clock and eye update every frame.
+        key = (*camera, self.heading_up, self.args.view, self.chart.day, self.show_t5,
+               self.ui.heat, self.ui.focus, self.ui.history, self.detail, self.ui.placement, self.ui.truth(),
+               S.csi_view()['state'], getattr(self.args,'search_model','default'), id(o.get('walk')), id(o.get('people')), id(o.get('funnel')))
+        if self.cached_scene is None or self.cached_scene[0] is not o or key != self.cached_scene[1]:
+            rel = self.draw_scene(camera)
+            self.cached_scene = o, key, rel, self.screen.subsurface((0,0,MAP,MAP)).copy()
+        else:
+            _, _, rel, frame = self.cached_scene
+            self.screen.blit(frame, (0,0))
+        self.ui.map_controls(rel)
+        self.screen.set_clip(None)
+        self.ui.panel()
+        if self.show_perf and self.timing:
+            self.ui.box((16,710,427,34),th.VOID,4)
+            self.ui.text(28,727,self.timing,14,th.CYAN,True)
+        self.present()
+
+    def draw_scene(self, camera):
+        pg, S, o = self.pg, self.sim, self.sim.out
+        robot, v = camera[:2], self.args.view
+        a = np.pi / 2 - camera[2] if self.heading_up else 0.0
         R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
         rel = lambda xy: (np.atleast_2d(xy) - robot) @ R.T
-        n = 280
-        g = np.linspace(-v, v, n)
-        gx, gy = np.meshgrid(g, g[::-1])
-        world = np.column_stack([gx.ravel(), gy.ravel()]) @ R + robot
-        r, c = S.slam.pixel(S.map_to_slam(world))
-        gray = S.slam.raw_map()[r, c].reshape(n, n)
-        palette=np.array([[25,43,63],[167,184,201],[245,249,252]])
-        colors=np.stack([np.interp(gray.T,[0,127,255],v) for v in palette.T],axis=2).astype('uint8')
-        self.screen.blit(pg.transform.scale(pg.surfarray.make_surface(colors), (MAP, MAP)), (0, 0))
+        self.screen.set_clip((0,0,MAP,MAP))
+        self.chart.background(self, robot, R)
         s = MAP / (2 * v)
-        for m in range(-int(v), int(v) + 1, 2):
-            x, y = MAP / 2 + m * s, MAP / 2 - m * s
-            pg.draw.line(self.screen, (200, 205, 215), (x, 0), (x, MAP), 1)
-            pg.draw.line(self.screen, (200, 205, 215), (0, y), (MAP, y), 1)
-            self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (x + 2, MAP - 16))
-            self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
+        world = None
+        if self.ui.placement is not None and self.ui.truth():
+            g = np.linspace(-v, v, 280)
+            gx, gy = np.meshgrid(g, g[::-1])
+            world = np.column_stack([gx.ravel(), gy.ravel()]) @ R + robot
         # Where the person can be (the localization network's heatmap) while they are reported NLoS.
         search = o.get("walk", {})
         self.ui.layers(rel,world,search)
         if self.ui.heat and not search.get("active") and any(q["status"] == "NLoS" for q in o.get("people", [])):
             b = o["belief"] / max(o["belief"].max(), 1e-12)
-            cs = int(np.ceil(s * S.fusion.cell))
-            shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
-            for (x, y), w in zip(self.px(rel(S.cells)), b):
-                if w > 0.05 and -cs <= x < MAP + cs and -cs <= y < MAP + cs:
-                    shade.fill((240, 120, 40, int(30 + 150 * w)), (x - cs / 2, y - cs / 2, cs, cs))
-            self.screen.blit(shade, (0, 0))
+            self.chart.belief(self,rel,b)
             if o.get("region") is not None:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
         from rx_funnels import displayed
         self.funnels=displayed(o,S.fusion)
-        self.draw_funnels(rel)
         if self.show_t5 and o.get("t5") is not None:
             self.draw_t5(rel, o["t5"])
-        # CSI sensing zone while still: soft rings that fade with the measured Wi-Fi catch rate (drawing only).
+        # CSI sensing zone while still. This overlay never changes the signal.
         cv = S.csi_view()
-        if cv["state"] == "streaming" and S.fusion.csi is not None:
-            self.wifi_rings(rel, S.tx[:2], S.fusion.csi["rx"])
+        link = (S.tx[:2], S.fusion.csi["rx"]) if cv["state"] == "streaming" and S.fusion.csi is not None else None
+        self.chart.overlay(self, rel, search, link)
         tr = np.asarray(S.slam.trajectory[-800:], float)
         if len(tr) > 1:
-            pg.draw.lines(self.screen, (120, 120, 120), False, self.px(rel(S.slam_to_map(tr))), 1)
+            pg.draw.aalines(self.screen, (144, 245, 255), False, self.px(rel(S.slam_to_map(tr))))
         for x, y in self.px(rel(o["pts"]))[::2]:
             if 0 <= x < MAP and 0 <= y < MAP:
-                self.screen.fill((42, 157, 244), (int(x), int(y), 2, 2))
+                self.screen.fill((200, 245, 255), (int(x), int(y), 2, 2))
         if o.get("removed_pts") is not None:                  # returns the scan cleaner network removed (smoke, ...)
             for x, y in self.px(rel(o["removed_pts"])):
                 if 0 <= x < MAP and 0 <= y < MAP:
-                    self.screen.fill((150, 150, 150), (int(x), int(y), 2, 2))
-        tx = self.px(rel(S.tx[:2]))[0]
-        self.dashed((MAP / 2, MAP / 2), tx, TX_COL)
-        pg.draw.polygon(self.screen, TX_COL, [(tx[0], tx[1] - 10), (tx[0] - 9, tx[1] + 7), (tx[0] + 9, tx[1] + 7)])
+                    self.screen.fill((110, 110, 130), (int(x), int(y), 2, 2))
         if S.plan_info is not None and S.route:                # active sensing: where the robot is going
             info = S.plan_info
             self.ellipse(rel, S.tx[:2], info["stop"], 1.5, (37, 99, 235))
             sp = self.px(rel(info["stop"]))[0]
             pg.draw.circle(self.screen, (37, 99, 235), sp, 9, 3)
-            self.screen.blit(self.small.render(f"checking {info['coverage']:.0%} of the orange area", True, (37, 99, 235),
-                                               (255, 255, 255)), (sp[0] + 12, sp[1] - 8))
+            self.screen.blit(self.small.render(f"checking {info['coverage']:.0%} of the orange area", True, th.CYAN,
+                                               LABEL_BG), (sp[0] + 12, sp[1] - 8))
         # The LiDAR detector's most person-like shape (may be furniture: the decision networks judge it).
+        self.ui.annotations = []
         bc = S.fusion.best_candidate
         if bc is not None and o["lidar_score"] is not None and o["lidar_score"] >= 0.3:
             cx, cy = self.px(rel(bc))[0]
             if 0 <= cx < MAP and 0 <= cy < MAP:
                 for d in ((-7, -7, 7, 7), (-7, 7, 7, -7)):
                     pg.draw.line(self.screen, self.C_LIDAR, (cx + d[0], cy + d[1]), (cx + d[2], cy + d[3]), 3)
-                self.screen.blit(self.small.render(f"LiDAR best shape {o['lidar_score']:.0%}", True, self.C_LIDAR,
-                                                   (255, 255, 255)), (cx + 10, cy + 6))
+                if self.detail:
+                    self.ui.annotations.append(((cx,cy),f"LiDAR shape   {o['lidar_score']:.0%}",self.C_LIDAR))
         for index,q in enumerate(o.get("people", [])):
             if search.get("active"):
                 continue  # never draw a precise track over an uncertain search region
             ep = self.px(rel(q["xy"]))[0]
             col = GREEN if q["status"] == "LoS" else RED
             if len(self.funnels)>1:col=self.funnels[index]['color']
-            pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 2)
-            pg.draw.circle(self.screen, col, ep, 13, 3)
+            pg.draw.aaline(self.screen, col, (MAP / 2, MAP / 2), ep)
+            self.ui.marker(ep, col, "track")
             unc = "" if q["status"] == "LoS" or o.get("spread") is None else f" +-{o['spread']:.1f}"
-            if len(self.funnels)>1:
-                rec=self.funnels[index]
-                label=f"ID {rec['track']}   {q['status']}   {q['dist']:.1f} m"
-                badge=self.ui.font(15,True).render(label,True,(255,255,255),rec['color'])
-                left=ep[0]+18 if ep[0]+badge.get_width()+18<MAP else ep[0]-18-badge.get_width()
-                self.screen.blit(badge,(left,ep[1]-badge.get_height()/2))
-            else:
-                self.screen.blit(self.big.render(f"{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
-                                                 (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
+            tag = f"Track {self.funnels[index]['track']}" if len(self.funnels)>1 else "Estimate"
+            status = "visible" if q['status']=="LoS" else "hidden"
+            self.ui.annotations.append((ep,f"{tag}   ·   {status}   ·   {q['dist']:.1f}{unc} m",col))
         if search.get("active"):
             self.draw_search(rel, search)
-        f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
-        pg.draw.line(self.screen, BLUE, (MAP / 2, MAP / 2), f, 4)
-        pg.draw.circle(self.screen, BLUE, (MAP / 2, MAP / 2), 11)
-        self.ui.map_controls(rel)
-        self.ui.panel()
+        self.ui.robot_icon(camera[2]+a)
+        return rel
+
+    def present(self):
+        pg = self.pg
         if self.caption is not None:                       # demo: what this moment shows
             head, line = self.caption
             band = pg.Surface((MAP, 78), pg.SRCALPHA)
-            band.fill((255, 255, 255, 228))
+            band.fill((*th.VOID, 225))
             self.screen.blit(band, (0, 0))
-            pg.draw.line(self.screen, (31, 111, 139), (0, 78), (MAP, 78), 3)
-            self.screen.blit(self.title.render(head, True, (24, 32, 43)), (16, 6))
-            self.screen.blit(self.subtitle.render(line, True, (60, 70, 85)), (18, 46))
+            pg.draw.line(self.screen, th.MAGENTA, (0, 78), (MAP, 78), 3)
+            self.screen.blit(self.title.render(head, True, th.TEXT), (16, 6))
+            self.screen.blit(self.subtitle.render(line, True, th.SUB), (18, 46))
         pg.display.flip()
         rec = getattr(self.args, "record", None)
         if rec is not None:
@@ -206,55 +298,17 @@ class Window:
                 Path(rec).mkdir(parents=True, exist_ok=True)
                 pg.image.save(self.screen, str(Path(rec) / f"frame_{self.frame_no // 2:05d}.png"))
 
-    def draw_funnels(self,rel):
-        pg=self.pg
-        for f in self.funnels:
-            half=np.deg2rad(f['width_deg']/2)
-            angle=f['direction']+np.linspace(-half,half,64)
-            rays=np.column_stack((np.cos(angle),np.sin(angle)))
-            band=f['origin']+np.vstack([rays*f['near'],rays[::-1]*f['far']])
-            pts=self.px(rel(band))
-            layer=pg.Surface((MAP,MAP),pg.SRCALPHA)
-            fresh=f.get('state','fresh')=='fresh'
-            color=f['color']
-            pg.draw.polygon(layer,(*color,56 if fresh else 26),pts)
-            if fresh:
-                pg.draw.lines(layer,(*color,240),True,pts,3)
-            else:
-                for a,b in zip(pts,np.roll(pts,-1,axis=0)):
-                    if np.linalg.norm(b-a)>14:
-                        segments=np.linspace(a,b,2*int(np.linalg.norm(b-a)//14)+2)
-                        for u,v in zip(segments[::2],segments[1::2]):
-                            pg.draw.line(layer,(*color,180),u,v,2)
-                for i in range(0,len(pts),4):
-                    pg.draw.lines(layer,(*color,180),False,pts[i:i+3],2)
-            self.screen.blit(layer,(0,0))
-
     def draw_search(self, rel, search):
-        """One possible target, three alternatives. Numbers give the order to search."""
-        pg = self.pg
-        layer = pg.Surface((MAP, MAP), pg.SRCALPHA)
-        centres = self.px(rel(search["regions"]))
-        for i in (2, 1, 0):
-            colour = (124, 58, 177) if i == 0 else (65, 75, 112)
-            xy = tuple(centres[i].astype(int))
-            radius = round(MAP / self.args.view)  # 2 m in map pixels
-            pg.draw.circle(layer, (*colour, 32 if i == 0 else 14), xy, radius)
-            pg.draw.circle(layer, (*colour, 220), xy, radius, 3 if i == 0 else 1)
-            pg.draw.circle(layer, (*colour, 255), xy, 12)
-            number = self.big.render(str(i + 1), True, (255, 255, 255))
-            layer.blit(number, number.get_rect(center=xy))
-        self.screen.blit(layer, (0, 0))
-        basis = "Wi-Fi ranked" if search["ranked"] else "tracker + scan" if self.sim.out["people"] else "scan ranked"
+        """Describe three alternatives for one potential target."""
+        basis = "Wi-Fi ranked" if search["ranked"] else "Track + scan" if self.sim.out["people"] else "Scan ranked"
         if "trust" in search:
-            basis = {'t10':'T10','temporal':f"T11   {search['windows']}/3 windows",
-                     'mobile':f"T12   {search['windows']}/3 stops",
-                     't26':'T26   3 stops'}[search['policy']]
+            basis = th.MODEL_NAMES[search["policy"]]
             if self.sim.out["people"] and not search.get('sectors'):
                 basis += " + track"
-            basis += f"   |   Wi-Fi weight {search['trust']:.0%}"
-        self.screen.blit(self.font.render(f"Search 1, 2, 3   |   2 m radius   |   {basis}", True,
-                                          (64, 38, 108), (250, 246, 255)), (12, MAP - 32))
+            basis += f"    ·    Wi-Fi weight {search['trust']:.0%}"
+        self.ui.box((16,790,808,36),'#10162B',4)
+        self.ui.text(32,808,'Search order   1 → 2 → 3     ·     2 m radius',15,'#FFF2FA',True)
+        self.ui.text(806,808,basis,15,'#FFB1DB',True,'right')
 
     def draw_t5(self, rel, t5):
         """Transfer 05 temporal Wi-Fi estimate (experimental): three 2 m search circles shaded by the learned
@@ -262,8 +316,8 @@ class Window:
         pg = self.pg
         s = MAP / (2 * self.args.view)
         if t5.get("state") != "estimate":
-            msg = f"T5 Wi-Fi: {t5.get('message', '')}" + (f"  listening {t5['listening']}/1000" if t5.get("listening") is not None else "")
-            self.screen.blit(self.small.render(msg, True, (55, 48, 163), (238, 242, 255)), (8, MAP - 40))
+            msg = f"Scout Wi-Fi: {t5.get('message', '')}" + (f"  listening {t5['listening']}/1000" if t5.get("listening") is not None else "")
+            self.screen.blit(self.small.render(msg, True, th.VIOLET, th.VOID), (8, MAP - 40))
             return
         surf = pg.Surface((MAP, MAP), pg.SRCALPHA)
         for xy, p in zip(t5["proposals"], t5["prob"]):
@@ -275,9 +329,9 @@ class Window:
         pg.draw.circle(surf, (49, 46, 129, 255), c, 5)
         self.screen.blit(surf, (0, 0))
         stale = t5["age"] > 15
-        msg = (f"T5 Wi-Fi estimate ({t5['listens']} listen{'s' if t5['listens'] > 1 else ''}, p(first)={max(t5['prob']):.2f}, "
+        msg = (f"Scout Wi-Fi estimate ({t5['listens']} listen{'s' if t5['listens'] > 1 else ''}, p(first)={max(t5['prob']):.2f}, "
                f"p(none of 3)={t5['p_none']:.2f}, {t5['age']:.0f} s old{' - person may have moved' if stale else ''}) EXPERIMENTAL")
-        self.screen.blit(self.small.render(msg, True, (49, 46, 129), (238, 242, 255)), (8, MAP - 40))
+        self.screen.blit(self.small.render(msg, True, th.VIOLET, th.VOID), (8, MAP - 40))
 
     @staticmethod
     def ellipse_pts(a, b, excess):
@@ -287,7 +341,7 @@ class Window:
         major = half + excess / 2
         minor = np.sqrt(max(major ** 2 - half ** 2, 1e-6))
         ang = np.arctan2(*(b - a)[::-1])
-        t = np.linspace(0, 2 * np.pi, 72)
+        t = np.linspace(0, 2 * np.pi, 180)
         return np.column_stack([major * np.cos(t), minor * np.sin(t)]) @ np.array(
             [[np.cos(ang), np.sin(ang)], [-np.sin(ang), np.cos(ang)]]) + (a + b) / 2
 
@@ -313,69 +367,46 @@ class Window:
             self._ring_rates = out
         return self._ring_rates
 
-    def wifi_rings(self, rel, a, b):
-        """Wi-Fi sensing zone as nested soft rings: darker where the network catches people more often."""
-        col = (176, 50, 159)
-        rates = self.ring_rates()
-        shade = self.pg.Surface((MAP, MAP), self.pg.SRCALPHA)
-        rings = []
-        for excess, rate in sorted(zip(self.RING_EDGES, rates), reverse=True):    # outermost first
-            pts = self.px(rel(self.ellipse_pts(a, b, excess)))
-            self.pg.draw.polygon(shade, (*col, int(110 * rate ** 2)), pts)
-            self.pg.draw.lines(shade, (*col, int(60 + 120 * rate)), True, pts, 1)
-            rings.append((pts, rate))
-        self.screen.blit(shade, (0, 0))
-        for pts, rate in rings:                            # label each band at its top point
-            x, y = min(pts, key=lambda p: p[1])
-            if 0 <= x < MAP - 40 and 12 <= y < MAP:
-                self.screen.blit(self.small.render(f"{rate:.0%}", True, col), (x - 12, y - 14))
-
-    def dashed(self, a, b, col):
-        a, b = np.asarray(a, float), np.asarray(b, float)
-        n = int(np.linalg.norm(b - a) / 8)
-        for k in range(0, n, 2):
-            self.pg.draw.line(self.screen, col, a + (b - a) * k / max(n, 1), a + (b - a) * min(k + 1, n) / max(n, 1), 1)
-
     # Colours shared by the bars and the plots
-    C_VOTE, C_PRES, C_LOC = (8, 110, 60), (45, 212, 191), (37, 99, 235)
-    C_WIFI, C_LIDAR, C_TRUE, C_VIS = (139, 92, 246), (234, 88, 12), (20, 20, 20), (22, 163, 74)
-    STATUS_COL = {"none": (200, 203, 210), "LoS": GREEN, "NLoS": RED}
+    C_VOTE, C_PRES, C_LOC = (56, 230, 180), (45, 212, 191), (77, 141, 255)
+    C_WIFI, C_LIDAR, C_TRUE, C_VIS = (168, 92, 255), (255, 150, 60), (235, 238, 250), (40, 220, 140)
+    STATUS_COL = {"none": (62, 70, 100), "LoS": GREEN, "NLoS": RED}
     WORD = {"none": "nobody", "LoS": "visible", "NLoS": "hidden"}
     SPAN = 30.0                                             # seconds shown in the plots
 
     def panel(self):
         pg, S, o = self.pg, self.sim, self.sim.out
         c = S.csi_view()
-        pg.draw.rect(self.screen, (246, 247, 249), (MAP, 0, W - MAP, H))
+        pg.draw.rect(self.screen, th.NIGHT, (MAP, 0, W - MAP, H))
         x, y = MAP + 16, 12
         mode = ("Driving" if o["driving"] else
                 "Listening" if c["state"] == "streaming" else "Stopped")
         assistant = getattr(S, "walk_assist", None)
         if assistant is not None:
-            mode += "  /  " + dict(t10="T10", temporal="T11", mobile="T12", t26="T26", default="Original")[assistant.mode]
-        y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, (70, 70, 70), x, y)
+            mode += "  /  " + th.MODEL_NAMES[assistant.mode]
+        y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, th.SUB, x, y)
         if getattr(S, "listen_hint", False) and o["driving"] and S.keys:
-            y = self.text("Tip: stop ~6 s every few metres so the Wi-Fi can listen", self.small, (180, 83, 9), x, y)
+            y = self.text("Tip: stop ~6 s every few metres so the Wi-Fi can listen", self.small, th.AMBER, x, y)
         if S.device is not None:
             y = self.text(f"Device running near the link: {S.device['kind']} ({S.device['f0']:.1f} Hz)  - F to change",
-                          self.small, (150, 80, 20), x, y)
+                          self.small, th.AMBER, x, y)
         from robot_rx_interactive import COND_WORD
         cline = f"LiDAR: {COND_WORD[o['cond']]}  - C to change"
         if S.multi:
             cline += f"; cleaner removed {o.get('scan_removed', 0):.0%} of returns"
-        y = self.text(cline, self.small, (90, 60, 140) if o["cond"] != "clear" else (90, 90, 90), x, y)
+        y = self.text(cline, self.small, th.VIOLET if o["cond"] != "clear" else th.SUB, x, y)
         pline = "Truth hidden   |   T to reveal   |   M for model detail"
         if self.show_truth:
             pline = (f"People on field: {S.on_field()} (set {S.active} of {S.K}, keys 0-{S.K})  "
                      f"come and go: {'on' if S.come_and_go else 'off'} (R)" + ("  - all away (P)" if not S.present else ""))
-        y = self.text(pline, self.small, (40, 110, 70), x, y)
+        y = self.text(pline, self.small, th.MINT, x, y)
         # ---------------------------------------------------------------- 1. the answer
-        y = self.text("ANSWER", self.big, (20, 20, 20), x, y + 8)
+        y = self.text("ANSWER", self.big, th.TEXT, x, y + 8)
         if S.multi:
             ppl = o.get("people", [])
             if o.get("walk", {}).get("active"):
                 msg = "Hidden track - search area" if ppl else "Activity - no confirmed track"
-                y = self.text(msg, self.huge, (100, 48, 148), x, y)
+                y = self.text(msg, self.huge, th.MAGENTA, x, y)
                 y = self.text("Broad search only. Circle centres may be obstructed.", self.small, GRAY, x, y)
             elif not ppl:
                 message = "No detection" if getattr(assistant, "experimental", None) is not None else "No person"
@@ -385,12 +416,12 @@ class Window:
                 y = self.text(f"{len(ppl)} {'person' if len(ppl) == 1 else 'people'}: {v} visible, {len(ppl) - v} hidden",
                               self.huge, GREEN if v == len(ppl) else RED, x, y)
                 y = self.text("   ".join(f"human {'visible' if q['status'] == 'LoS' else 'hidden'} {q['dist']:.1f} m"
-                                         for q in ppl[:4]), self.small, (60, 60, 60), x, y)
+                                         for q in ppl[:4]), self.small, th.SUB, x, y)
             if self.show_truth:
                 tp = o.get("people_truth", [])
                 tv = sum(q["status"] == "LoS" for q in tp)
                 y = self.text(f"Truth: {len(tp)} {'person' if len(tp) == 1 else 'people'} ({tv} visible, {len(tp) - tv} hidden)",
-                              self.font, (20, 20, 20), x, y + 2)
+                              self.font, th.TEXT, x, y + 2)
         elif o["status"] == "none":
             y = self.text("No person", self.huge, GRAY, x, y)
         else:
@@ -400,15 +431,15 @@ class Window:
             if o["status"] == "NLoS":
                 where = (f"position known to +-{o['spread']:.1f} m" if o["spread"] < 1.5 else
                          f"position uncertain (+-{o['spread']:.0f} m): somewhere in the orange area")
-                y = self.text(where, self.small, (90, 90, 90), x, y)
+                y = self.text(where, self.small, th.SUB, x, y)
         if self.show_truth and not S.multi:
             t = o["truth"]
             truth = "nobody there" if t == "none" else f"person {self.WORD[t]}, {o['true_dist']:.1f} m away"
-            y = self.text(f"Truth: {truth}", self.font, (20, 20, 20), x, y + 2)
+            y = self.text(f"Truth: {truth}", self.font, th.TEXT, x, y + 2)
         # ---------------------------------------------------------------- 2. what the AI models say
-        y = self.text("WHAT THE AI MODELS SAY NOW", self.big, (20, 20, 20), x, y + 12)
+        y = self.text("WHAT THE AI MODELS SAY NOW", self.big, th.TEXT, x, y + 12)
         wifi = c["score"] if c["state"] == "streaming" else None
-        th = S.fusion.threshold
+        thr = S.fusion.threshold
         bars = [("LiDAR: best person-like shape", o["lidar_score"], S.fusion.lidar_model.threshold, self.C_LIDAR,
                  "LiDAR detector"),
                 ("Wi-Fi senses someone", wifi, c["threshold"], self.C_WIFI,
@@ -419,19 +450,19 @@ class Window:
         walk = o.get("walk")
         if walk:
             if walk["blocked"]:
-                y = self.text("Interference suspected. Extra walking alert paused.", self.small, (155, 75, 14), x, y)
+                y = self.text("Interference suspected. Extra walking alert paused.", self.small, th.AMBER, x, y)
             label_fused = "Temporal walking activity" if walk.get("policy") == "temporal" else "Walking / fused evidence"
             for key, label in (("wifi", "Walking / Wi-Fi only"), ("fusion", label_fused)):
                 if key=='fusion' and walk.get('policy') in ('mobile','t10'):continue
                 chosen = walk["head"] == key
                 if chosen or self.detail:
-                    bars.append((label, walk[key], walk["threshold"] if chosen else None, (112, 55, 165), ""))
+                    bars.append((label, walk[key], walk["threshold"] if chosen else None, th.MAGENTA, ""))
         elif assistant is not None and c["state"] == "streaming":
             hint = f"Walking check   {min(c['packets'], 400)} / 400 packets"
             if assistant.interference is not None and assistant.interference >= assistant.guard_threshold:
                 hint = "Interference suspected. Walking search paused."
             y = self.text(hint, self.small, GRAY, x, y)
-        bars += [("Tracker: someone there", o["p_person"], th, self.C_VOTE,
+        bars += [("Tracker: someone there", o["p_person"], thr, self.C_VOTE,
                   "fusion network" if S.multi else "vote of presence + localization nets"),
                  ("DECISION: visible to LiDAR", o["p_visible"] if o["status"] != "none" else None, 0.5, self.C_VIS,
                   "localization network")]
@@ -447,7 +478,7 @@ class Window:
                      "Numbered circles are alternatives. Amber shows search spread.",
                      "Dashed sector = tracker memory. Orange x = LiDAR candidate.",
                      "Purple link contours show where Wi-Fi tends to sense motion."):
-            y = self.text(line, self.small, (90, 90, 90), x, y)
+            y = self.text(line, self.small, th.SUB, x, y)
 
     def bands_line(self, x, y, bands):
         """Wi-Fi energy by frequency band (Butterworth band-pass bank), relative to the window's noise:
@@ -455,13 +486,13 @@ class Window:
         person = bands["slow body"] + bands["gait"] + bands["body"]
         machine = bands["motor"]
         top = max(person, machine, 1.0)
-        for label, v, col in (("  people band 0.3-12 Hz", person, (37, 99, 235)), ("  machine band 15-45 Hz", machine,
-                                                                                     (120, 120, 120))):
-            self.screen.blit(self.small.render(label, True, (70, 70, 70)), (x, y))
-            self.pg.draw.rect(self.screen, (255, 255, 255), (x + 222, y + 3, 140, 9))
+        for label, v, col in (("  people band 0.3-12 Hz", person, th.BLUE), ("  machine band 15-45 Hz", machine,
+                                                                                     th.DIM)):
+            self.screen.blit(self.small.render(label, True, th.SUB), (x, y))
+            self.pg.draw.rect(self.screen, th.CARD, (x + 222, y + 3, 140, 9))
             self.pg.draw.rect(self.screen, col, (x + 222, y + 3, int(140 * min(v / top, 1)), 9))
-            self.pg.draw.rect(self.screen, (170, 175, 185), (x + 222, y + 3, 140, 9), 1)
-            self.screen.blit(self.small.render(f"{v:.2f}", True, (70, 70, 70)), (x + 370, y))
+            self.pg.draw.rect(self.screen, th.EDGE, (x + 222, y + 3, 140, 9), 1)
+            self.screen.blit(self.small.render(f"{v:.2f}", True, th.SUB), (x + 370, y))
             y += 15
         return y + 4
 
@@ -472,18 +503,18 @@ class Window:
     def bar(self, x, y, label, value, need, col, source):
         """One labelled 0-100% bar; a black tick marks the level the model needs to say 'yes'."""
         pg, bx, bw, bh = self.pg, x + 222, 140, 14
-        self.screen.blit(self.small.render(label, True, (25, 25, 25)), (x, y + 1))
-        pg.draw.rect(self.screen, (255, 255, 255), (bx, y + 2, bw, bh))
+        self.screen.blit(self.small.render(label, True, th.TEXT), (x, y + 1))
+        pg.draw.rect(self.screen, th.CARD, (bx, y + 2, bw, bh))
         if value is None:
-            self.screen.blit(self.small.render("-", True, (150, 150, 150)), (bx + 4, y + 1))
+            self.screen.blit(self.small.render("-", True, th.DIM), (bx + 4, y + 1))
             txt = source if source.startswith("off") else ""
         else:
             pg.draw.rect(self.screen, col, (bx, y + 2, int(bw * min(max(value, 0), 1)), bh))
             txt = f"{value:.0%}"
         if need is not None:
-            pg.draw.line(self.screen, (0, 0, 0), (bx + bw * need, y), (bx + bw * need, y + bh + 4), 2)
-        pg.draw.rect(self.screen, (170, 175, 185), (bx, y + 2, bw, bh), 1)
-        self.screen.blit(self.small.render(txt, True, (40, 40, 40)), (bx + bw + 8, y + 1))
+            pg.draw.line(self.screen, th.TEXT, (bx + bw * need, y), (bx + bw * need, y + bh + 4), 2)
+        pg.draw.rect(self.screen, th.EDGE, (bx, y + 2, bw, bh), 1)
+        self.screen.blit(self.small.render(txt, True, th.TEXT), (bx + bw + 8, y + 1))
         return y + bh + 8
 
     def _px(self, x0, w, t):
@@ -499,16 +530,16 @@ class Window:
         """Last 30 s: the AI decision 'someone there' against its threshold, then two strips: what the
         system said (nobody / visible / hidden) and the truth. M adds every model's line."""
         pg, w = self.pg, W - MAP - 60
-        y0 = self.text("LAST 30 SECONDS", self.big, (20, 20, 20), x0, y0)
+        y0 = self.text("LAST 30 SECONDS", self.big, th.TEXT, x0, y0)
         px = x0 + 34
-        pg.draw.rect(self.screen, (255, 255, 255), (px, y0, w, h))
-        pg.draw.rect(self.screen, (180, 185, 195), (px, y0, w, h), 1)
+        pg.draw.rect(self.screen, th.CARD, (px, y0, w, h))
+        pg.draw.rect(self.screen, th.EDGE, (px, y0, w, h), 1)
         for v in (0.0, 0.5, 1.0):
-            self.screen.blit(self.small.render(f"{v:.0%}", True, (110, 110, 110)), (x0 - 4, y0 + h * (1 - v) - 7))
-        th = self.sim.fusion.threshold
-        yth = y0 + h * (1 - th)
+            self.screen.blit(self.small.render(f"{v:.0%}", True, th.DIM), (x0 - 4, y0 + h * (1 - v) - 7))
+        thr = self.sim.fusion.threshold
+        yth = y0 + h * (1 - thr)
         for k in range(0, w, 10):
-            pg.draw.line(self.screen, (120, 120, 120), (px + k, yth), (px + min(k + 5, w), yth), 1)
+            pg.draw.line(self.screen, th.DIM, (px + k, yth), (px + min(k + 5, w), yth), 1)
         hist = [r for r in self.sim.history if 0 <= self.sim.t - r["t"] <= self.SPAN]
         series = [("vote", self.C_VOTE, 3)]
         if self.detail:
@@ -517,13 +548,13 @@ class Window:
         for key, col, width in series:
             pts = [(r["t"], (self._px(px, w, r["t"]), y0 + h * (1 - r[key]))) for r in hist if r[key] is not None]
             self._lines(pts, col, width)
-        lab = self.small.render("Green = tracker presence score. Search alerts are separate.", True, (90, 90, 90))
+        lab = self.small.render("Green = tracker presence score. Search alerts are separate.", True, th.SUB)
         self.screen.blit(lab, (px, y0 + h + 2))
         y = y0 + h + 20
         for label, key in (("track", "status"), ("truth", "truth")):
             if key == "truth" and not self.show_truth:
                 continue
-            self.screen.blit(self.small.render(label, True, (90, 90, 90)), (x0, y - 1))
+            self.screen.blit(self.small.render(label, True, th.SUB), (x0, y - 1))
             for a, b in zip(hist[:-1], hist[1:]):
                 xa, xb = self._px(px, w, a["t"]), self._px(px, w, b["t"])
                 if b["t"] - a["t"] <= 1.5:
@@ -532,22 +563,22 @@ class Window:
         lx = px
         for key in ("none", "LoS", "NLoS"):
             pg.draw.rect(self.screen, self.STATUS_COL[key], (lx, y + 3, 12, 9))
-            self.screen.blit(self.small.render(self.WORD[key], True, (90, 90, 90)), (lx + 15, y))
+            self.screen.blit(self.small.render(self.WORD[key], True, th.SUB), (lx + 15, y))
             lx += 78
         agree = [a["status"] == a["truth"] for a in hist]
         if agree and self.show_truth:
-            self.screen.blit(self.small.render(f"right {np.mean(agree):.0%} of the time", True, (40, 40, 40)), (lx + 6, y))
+            self.screen.blit(self.small.render(f"right {np.mean(agree):.0%} of the time", True, th.TEXT), (lx + 6, y))
         return y + 18
 
     def distance_plot(self, x0, y0, h=70, top=10.0):
         """Last 30 s: distance robot -> person, the system's estimate and the truth."""
         pg, w = self.pg, W - MAP - 60
-        y0 = self.text("DISTANCE TO THE PERSON", self.big, (20, 20, 20), x0, y0)
+        y0 = self.text("DISTANCE TO THE PERSON", self.big, th.TEXT, x0, y0)
         px = x0 + 34
-        pg.draw.rect(self.screen, (255, 255, 255), (px, y0, w, h))
-        pg.draw.rect(self.screen, (180, 185, 195), (px, y0, w, h), 1)
+        pg.draw.rect(self.screen, th.CARD, (px, y0, w, h))
+        pg.draw.rect(self.screen, th.EDGE, (px, y0, w, h), 1)
         for v in (0, 5, 10):
-            self.screen.blit(self.small.render(f"{v:d} m", True, (110, 110, 110)), (x0 - 4, y0 + h * (1 - v / top) - 7))
+            self.screen.blit(self.small.render(f"{v:d} m", True, th.DIM), (x0 - 4, y0 + h * (1 - v / top) - 7))
         hist = [r for r in self.sim.history if 0 <= self.sim.t - r["t"] <= self.SPAN]
         yv = lambda d: y0 + h * (1 - min(d, top) / top)
         if self.show_truth:
@@ -557,8 +588,8 @@ class Window:
             if a["dist"] is not None and b["dist"] is not None and b["t"] - a["t"] <= 1.5:
                 pg.draw.line(self.screen, self.STATUS_COL[a["status"]], (self._px(px, w, a["t"]), yv(a["dist"])),
                              (self._px(px, w, b["t"]), yv(b["dist"])), 3)
-        self.screen.blit(self.small.render(("Black = truth. " if self.show_truth else "") + "Track distance (green visible, red hidden)",
-                                           True, (90, 90, 90)), (px, y0 + h + 2))
+        self.screen.blit(self.small.render(("White = truth. " if self.show_truth else "") + "Track distance (green visible, red hidden)",
+                                           True, th.SUB), (px, y0 + h + 2))
         return y0 + h + 22
 
     # ------------------------------------------------------------------ loop
@@ -568,9 +599,34 @@ class Window:
         NUM_KEYS.update({getattr(pg, f"K_KP{d}"): d for d in range(5)})
         clock = pg.time.Clock()
         last, acc, step_i, running = time.perf_counter(), 0.0, 0, True
+        sampled, sim_time, frames = last, S.t, 0
+        draw_cost = step_cost = 0.
+        from rx_pipeline import ScanPipeline, snapshot
+        # Offline scripts and recordings keep their deterministic blocking cadence.
+        worker = ScanPipeline(S) if script is None and self.args.record is None else None
+        pending = []
         try:
             while running:
-                for e in pg.event.get():
+                now = time.perf_counter()
+                events = pg.event.get()
+                if worker and worker.job is not None:
+                    if not worker.job.done():
+                        # SDL stays responsive. Apply edits in order on a scan boundary.
+                        if any(e.type==pg.QUIT or (e.type==pg.KEYDOWN and e.key in (pg.K_ESCAPE,pg.K_q)) for e in events):
+                            break
+                        pending.extend(e for e in events if e.type in (pg.KEYDOWN,pg.MOUSEBUTTONDOWN))
+                        self.sim = self.ui.s = worker.view
+                        self.draw()
+                        frames += 1
+                        draw_cost += time.perf_counter()-now
+                        clock.tick(60)
+                        continue
+                    elapsed, busy = worker.collect()
+                    self.sim = self.ui.s = S
+                    step_cost += busy
+                    acc = max(0.,acc-elapsed)
+                events, pending = pending+events, []
+                for e in events:
                     if e.type == pg.QUIT or (e.type == pg.KEYDOWN and e.key in (pg.K_ESCAPE, pg.K_q)):
                         running = False
                     elif e.type == pg.MOUSEBUTTONDOWN:
@@ -606,6 +662,10 @@ class Window:
                             S.look()
                         elif e.key == pg.K_l:
                             self.show_t5 = not self.show_t5
+                        elif e.key == pg.K_F9:
+                            self.show_perf = not self.show_perf
+                        elif e.key == pg.K_b:
+                            self.ui.action('brightness')
                         elif e.key == pg.K_h:
                             self.heading_up = not self.heading_up
                         elif e.key in (pg.K_PLUS, pg.K_EQUALS, pg.K_KP_PLUS):
@@ -616,6 +676,10 @@ class Window:
                             S.scene_changed()
                             self.paused=False
                             self.ui.placement=None
+                if not running:
+                    break
+                if worker and any(e.type in (pg.KEYDOWN,pg.MOUSEBUTTONDOWN) for e in events):
+                    worker.view = snapshot(S)
                 if self.paused:
                     # Backpressure the worker instead of accumulating an unbounded queue.
                     self.draw()
@@ -648,9 +712,22 @@ class Window:
                             break                                   # recording: close after the end screen
                         continue
                 now = time.perf_counter()
-                acc += min(now - last, 0.3)
+                # A stalled radio must not build up a burst of robot motion or
+                # advance past several scans when the next packet batch arrives.
+                acc = min(acc + (now - last), 2 * SCAN_DT)
                 last = now
-                if S.csi["state"] == "streaming" and not (S.keys & {"w", "s", "a", "d"}):
+                if worker:
+                    if acc >= SCAN_DT:
+                        self.sim = self.ui.s = worker.view
+                        worker.submit(SCAN_DT)
+                    else:
+                        S._poll_worker()
+                        # Reuse the worker's snapshot of the exact SLAM image.
+                        # Packet polling may update link readiness between scans.
+                        worker.view.csi = S.csi.copy()
+                        worker.view.fusion.csi = None if S.fusion.csi is None else S.fusion.csi.copy()
+                        self.sim = self.ui.s = worker.view
+                elif S.csi["state"] == "streaming" and not (S.keys & {"w", "s", "a", "d"}):
                     if script is not None:                    # tests: wait for the stream to be available
                         before = S.t
                         while S.t - before < SCAN_DT * 0.5:
@@ -660,7 +737,7 @@ class Window:
                         step_i += 1
                     elif acc >= SCAN_DT:
                         before = S.t
-                        S.step(acc)                           # real-time paced, limited by CSI available
+                        S.step(min(acc, SCAN_DT))                           # real-time paced, limited by CSI available
                         acc = max(0.0, acc - (S.t - before))
                     else:
                         S._poll_worker()
@@ -670,10 +747,26 @@ class Window:
                     step_i += 1
                 else:
                     S._poll_worker()
+                t_draw = time.perf_counter()
                 self.draw()
-                clock.tick(30)
+                frames += 1
+                if worker and worker.job is None:
+                    self.sim = self.ui.s = S
+                if not worker:step_cost += t_draw-now
+                draw_cost += time.perf_counter()-t_draw
+                elapsed = t_draw-sampled
+                if elapsed >= 1:
+                    self.timing = (f"{frames/elapsed:.0f} FPS    ·    Sim {(self.sim.t-sim_time)/elapsed:.2f}×    ·    "
+                                   f"Draw {1000*draw_cost/frames:.1f} ms    ·    Sensors {100*step_cost/elapsed:.0f}%")
+                    sampled, sim_time, frames = t_draw, self.sim.t, 0
+                    draw_cost = step_cost = 0.
+                clock.tick(30 if self.args.record is not None else 60)
         finally:
-            S.close()
+            try:
+                if worker:worker.close()
+            finally:
+                self.sim = self.ui.s = S
+                S.close()
         return self
 
 
@@ -689,6 +782,9 @@ AREA_DEFAULTS = {
 
 
 def main():
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.user32.SetProcessDPIAware()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--area", default="Area_1")
     parser.add_argument("--window", type=float, nargs=4, default=None,
@@ -710,8 +806,9 @@ def main():
     parser.add_argument("--csi", type=Path, default=None, help="Wi-Fi network checkpoint (default: the installed one)")
     parser.add_argument("--classic", dest="walk_assist", action="store_false",
                         help="Use the original tracker without the stationary walking assistant")
-    parser.add_argument("--search-model", choices=("default","t10","temporal","mobile","t26"), default="default",
-                        help="Hidden walker search. T26 uses three stops with at least 4 s per stop (F5).")
+    parser.add_argument("--search-model", choices=("default","t10","temporal","mobile","t26"), default=None,
+                        help="Hidden walker search (default: t26 = F5, three stops with at least 4 s per stop; "
+                             "'default' is the original T06 search, F4).")
     parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--demo", action="store_true", help="the scripted presentation story (slam/demo_scenario.py)")
@@ -719,7 +816,10 @@ def main():
     parser.add_argument("--t5-locator", action="store_true",
                         help="opt-in: Transfer 05 temporal Wi-Fi locator (experimental; one hidden person; key L)")
     args = parser.parse_args()
-    if args.search_model != "default" and (not args.walk_assist or args.t5_locator or args.system != "multi"):
+    comparable = args.walk_assist and not args.t5_locator and args.system == "multi"
+    if args.search_model is None:                          # F5 (T26) at startup; original search where F5 cannot run
+        args.search_model = "t26" if comparable else "default"
+    if args.search_model != "default" and not comparable:
         parser.error("Search model comparison needs the multi system without --classic or --t5-locator")
     if args.window is None or args.tx is None:            # per-building defaults (the windows the missions use)
         win_d, tx_d = AREA_DEFAULTS.get(args.area, (None, None))
@@ -748,6 +848,8 @@ def main():
     win = Window(args)
     while win.sim.cond_name != args.condition:
         win.sim.next_condition()
+    if not args.selftest and args.record is None:          # animated Kiroshi loading screen until the radio is ready
+        win.intro()
     if args.demo:                                           # start the story only when the radio simulation is ready
         while win.sim.csi["state"] == "starting":
             win.sim._poll_worker()

@@ -20,6 +20,7 @@ The only setup inputs are where the robot starts and where the Tx is (as before)
 from __future__ import annotations
 
 import json
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -153,7 +154,10 @@ class MultiPersonFusion:
         self.p_localization_net = float(pk[0, 2]) if len(pk) else 0.0
         self.localization_peak = pk[0, :4].copy() if len(pk) else None
         self.belief = torch.sigmoid(center.float()).numpy().ravel()
-        self.funnel = self._funnel(robot, frame[0] > 0.5, (lidar[0] > 0) | (lidar[1] > 0))
+        # The live tracker uses _report_funnel. Only older diagnostics request
+        # the separate 90-degree summary, so invalidate it once per scan.
+        self.__dict__.pop("funnel", None)
+        self._summary_robot = robot.copy()
         self._blind = (~(frame[0] > 0.5) & ~((lidar[0] > 0) | (lidar[1] > 0))).ravel()
         self._t = t
         if streaming:
@@ -167,6 +171,10 @@ class MultiPersonFusion:
             self._track(pk[:n])
 
     FUNNEL_DIRS = np.deg2rad(np.arange(0, 360, 15))
+
+    @cached_property
+    def funnel(self):
+        return self._funnel(self._summary_robot, ~self._blind, np.bool_(False))
 
     def _funnel(self, robot, occupied, seen_now):
         """Most likely direction of a hidden person (12 Dec): the 90 deg funnel from the robot holding the most of

@@ -66,8 +66,18 @@ class ScanMatchingSlam:
     # ----------------------------------------------------------------- matching
     def _refresh_field(self):
         occupied = self.logodds > 0.5
-        dist = ndimage.distance_transform_edt(~occupied) * self.res
-        self.field = np.exp(-0.5 * (dist / self.sigma) ** 2).astype(np.float32)
+        # exp(-16**2/2) rounds to zero in float32. Include every occupied
+        # cell plus this margin, preserving the full EDT for an empty grid.
+        roi = np.s_[:, :]
+        if occupied.any():
+            pad = int(np.ceil(16 * self.sigma / self.res))
+            rows = np.flatnonzero(occupied.any(axis=1))
+            cols = np.flatnonzero(occupied.any(axis=0))
+            roi = np.s_[max(0, rows[0]-pad):rows[-1]+pad+1,
+                        max(0, cols[0]-pad):cols[-1]+pad+1]
+        dist = ndimage.distance_transform_edt(~occupied[roi]) * self.res
+        self.field = np.zeros_like(occupied, dtype=np.float32)
+        self.field[roi] = np.exp(-0.5 * (dist / self.sigma) ** 2)
         self.since_field = 0
 
     def _score_int(self, pose, a, r, dths):

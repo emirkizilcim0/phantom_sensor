@@ -6,7 +6,7 @@ assigns display cells to their nearest track and never changes a detection.
 import numpy as np
 from models.funnel import dynamic_funnel
 
-COLORS=((32,86,190),(0,129,95),(162,70,148),(169,85,5))
+COLORS=((255,160,64),(64,214,255),(255,64,170),(168,92,255))   # neon on the dark map (kiroshi_theme)
 
 def displayed(report,fusion):
     robot=np.asarray(report['robot'])

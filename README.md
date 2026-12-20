@@ -1,4 +1,58 @@
+> **This project is completed for the SE4009 Software Engineering Capstone Design I course at Muğla Sıtkı Koçman University under the supervision of Assoc. Prof. Dr. Selim Yılmaz.**
+
+![Kiroshi Optics](docs/assets/kiroshi_banner.png)
+
 # kiroshi_optics
+
+A search robot with a 2-D LiDAR and one Wi-Fi receiver that finds people in smoke, fog and unfamiliar buildings,
+including people hidden behind walls. Every decision about people is made by trained neural networks; physics
+lives only in the simulator. **Semester 1 results and what was learned:
+[final summary (20 Dec 2026)](docs/reports/final_summary_2026-12-20/README.md).**
+
+## Run the simulator
+
+```powershell
+python -B slam/robot_rx_pygame.py
+```
+
+<p align="center"><img src="docs/assets/kiroshi_loading.gif" width="720" alt="Kiroshi Optics loading screen"></p>
+
+The Kiroshi loading screen runs while the models load and the radio simulation (Sionna ray tracing) starts.
+The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link is ready.
+
+![Astra showing a single funnel in a recorded validation scene](docs/reports/kiroshi_smooth/astra.png)
+
+* **Best models load by default.** The tracker is multi-person v4 (seven networks). The hidden-walker
+  search is **Astra (T26, F5)**. Drive a little, stop and listen for 4 s at each of three stops. The orange funnel and
+  three numbered 2 m search circles then appear. Circle 1 is the main estimate.
+* **Keys.** W/A/S/D drive. Stop to listen. H rotates the view, +/− zooms and Space pauses. T shows or hides
+  the truth, M opens the model signals and V is presentation mode. C changes smoke or fog and 0–4 sets
+  people on the field. The map starts dim. **B** toggles the brighter palette. Hover over a model to see its shortcut and version.
+
+| Key | Search model | How it works | `--search-model` |
+|---|---|---|---|
+| F1 | Pulse (T10) | Uses one 4 s listen | `t10` |
+| F2 | Echo (T11) | Combines windows over up to 8 s | `temporal` |
+| F3 | Orbit (T12) | Uses evidence across stops | `mobile` |
+| F4 | Origin (T06) | Runs the original search | `default` |
+| F5 | Astra (T26) | Shows one funnel after three stops | `t26` |
+
+* **Header eye.** The circular iris pulses while the robot listens. The Wi-Fi presence score controls the brightness.
+* **Performance.** F9 toggles FPS, simulation speed, drawing time and the share of wall time spent
+  processing sensor updates. See the [Windows preview and performance notes](docs/reports/kiroshi_smooth/README.md).
+* **Options.** `--search-model default` starts with the original search. `--on-field 3 --come-and-go
+  --condition smoke_medium` gives a harder scene. `--demo` runs the scripted presentation story.
+
+| Model signals (M) | Two tracked people, one funnel each |
+|---|---|
+| ![Signals page](docs/assets/simulator_signals.png) | ![Two tracks](docs/assets/simulator_tracks.png) |
+
+The artwork is drawn in code (`slam/kiroshi_theme.py` and `slam/optic_iris.py`). Regenerate it with
+`python -B scripts/brand/render_assets.py` (banner, logo, GIFs). Run
+`python -B scripts/brand/render_screenshots.py` for the display fixtures and regression test.
+The Astra example above uses three recorded validation stops. The two-track screenshot uses simulated track outputs.
+
+<p align="center"><img src="docs/assets/kiroshi_eye.gif" width="360" alt="Kiroshi eye animation"></p>
 
 ## Multi-person system (December 2026, current default)
 

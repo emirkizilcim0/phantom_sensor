@@ -29,17 +29,18 @@ Run `python -B slam/robot_rx_pygame.py` from the project root.
   * an ID linker.
 
   The installation record is `slam_out/installed_system.json`. v3 is kept for rollback.
-* **Hidden-walker search.** Startup uses the original walking assistant (`--search-model default`). The keys select experimental options:
+* **Search display: heatmap contours (20 December).** The purple area, cut from the T26 heatmap at the funnel's size, held the walker 82% vs 66% for the funnel on the T26 test walks (re-analysis, [report](../heatmap_display_2026-12-20/README.md)). A pink core (about 12 m²) holds it about 4 times in 10. The funnel stays as an outline.
+* **Hidden-walker search: T26 / F5 is the startup default (since 20 December).** It is the T26 single funnel with the T24 first point. It shows one orange funnel and three numbered 2 m search circles after three 4 s listens on an L route. Other searches are on keys:
 
   | Key | Option |
   |---|---|
   | F1 | T10 gated fusion |
   | F2 | T11 temporal |
   | F3 | T12 mobile receiver |
-  | F4 | original |
-  | F5 | T26 single funnel with the T24 first point (`--search-model t26`) |
+  | F4 | original T06 search (`--search-model default`) |
+  | F5 | T26 single funnel (default) |
 
-  F5 is the best tested configuration. It shows one orange funnel and three numbered 2 m search circles after three 4 s listens on an L route.
+* **Interface.** The simulator uses the Kiroshi dark neon theme (`slam/kiroshi_theme.py`). An animated eye loading screen runs while the radio simulation starts, and a live eye sits in the panel header.
 * **Not installed:** the B3c Wi-Fi presence model, and every T29–T31 checkpoint. Their weights stay in `slam_out/` as research artifacts.
 
 ### How F5 performs on fresh buildings
@@ -48,7 +49,7 @@ These results come from the T28–T31 fresh tests. Each test used 288 ordinary a
 
 | | Ordinary | Range-matched |
 |---|---:|---:|
-| Walker inside the funnel | 61–73% | 48–57% |
+| Walker inside the funnel | 61–73% | 48–60% |
 | First point within 2 m | 33–35% | 21–32% |
 | Any of three points within 2 m | 60–69% | about 50% |
 | First point on clear floor (>30 cm) | 72–80% | 66–84% |
