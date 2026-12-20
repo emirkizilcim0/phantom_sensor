@@ -1,0 +1,8 @@
+{
+  "rooms": 8,
+  "walks": 64,
+  "visible": 0,
+  "intersections": 0,
+  "min_route_clearance": 0.38078865529319544,
+  "median_endpoint_displacement": 0.9158006961508895
+}

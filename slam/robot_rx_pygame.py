@@ -9,6 +9,10 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --on-field 2 --come-and-go      # up to 4 people, 2 at start, they come and go
     python slam/robot_rx_pygame.py --system installed               # the earlier single-person system
     python slam/robot_rx_pygame.py --classic                       # original multi-person tracker alone
+    python slam/robot_rx_pygame.py --search-model t10              # gated four-second comparison
+    python slam/robot_rx_pygame.py --search-model temporal         # rolling evidence at 4, 6 and 8 seconds
+    python slam/robot_rx_pygame.py --search-model mobile           # T12 with history across stops
+    python slam/robot_rx_pygame.py --search-model t26              # F5, single funnel after 3 stops
 
 People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
 or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
@@ -67,7 +71,11 @@ class Window:
         self.title = pygame.font.SysFont("segoeui", 30, bold=True)
         self.subtitle = pygame.font.SysFont("segoeui", 19)
         self.caption, self.frame_no = None, 0
+        self.paused=False
+        args.compare_search=True
         self.sim = Simulator(args, status=self.status)
+        from rx_dashboard import Dashboard
+        self.ui=Dashboard(self,MAP)
 
     def status(self, message):
         print(message, flush=True)
@@ -94,7 +102,9 @@ class Window:
         world = np.column_stack([gx.ravel(), gy.ravel()]) @ R + robot
         r, c = S.slam.pixel(S.map_to_slam(world))
         gray = S.slam.raw_map()[r, c].reshape(n, n)
-        self.screen.blit(pg.transform.scale(pg.surfarray.make_surface(np.repeat(gray.T[:, :, None], 3, 2)), (MAP, MAP)), (0, 0))
+        palette=np.array([[25,43,63],[167,184,201],[245,249,252]])
+        colors=np.stack([np.interp(gray.T,[0,127,255],v) for v in palette.T],axis=2).astype('uint8')
+        self.screen.blit(pg.transform.scale(pg.surfarray.make_surface(colors), (MAP, MAP)), (0, 0))
         s = MAP / (2 * v)
         for m in range(-int(v), int(v) + 1, 2):
             x, y = MAP / 2 + m * s, MAP / 2 - m * s
@@ -104,7 +114,8 @@ class Window:
             self.screen.blit(self.small.render(f"{m}", True, (90, 90, 110)), (2, y + 2))
         # Where the person can be (the localization network's heatmap) while they are reported NLoS.
         search = o.get("walk", {})
-        if not search.get("active") and any(q["status"] == "NLoS" for q in o.get("people", [])):
+        self.ui.layers(rel,world,search)
+        if self.ui.heat and not search.get("active") and any(q["status"] == "NLoS" for q in o.get("people", [])):
             b = o["belief"] / max(o["belief"].max(), 1e-12)
             cs = int(np.ceil(s * S.fusion.cell))
             shade = pg.Surface((MAP, MAP), pg.SRCALPHA)
@@ -116,29 +127,9 @@ class Window:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
-        # Hidden person's most likely direction (12 Dec): 90 deg funnel from the localization network's heatmap over
-        # what the LiDAR cannot see now; shown only while the decision reports a hidden person.
-        fn = o.get("funnel")
-        if fn is not None:
-            half = np.deg2rad(fn.get("width_deg", 90.0) / 2)
-            ang = fn["direction"] + np.linspace(-half, half, 25)
-            near, far = fn.get("near", 0.3), min(fn.get("far", 6.0), 12.0)
-            ring = lambda r: robot + r * np.column_stack([np.cos(ang), np.sin(ang)])
-            band = np.vstack([ring(near), ring(far)[::-1]])
-            pts = self.px(rel(band))
-            fresh = fn.get("state", "fresh") == "fresh"
-            surf = pg.Surface((MAP, MAP), pg.SRCALPHA)
-            pg.draw.polygon(surf, (245, 158, 11, 70 if fresh else 30), pts)
-            if fresh:
-                pg.draw.lines(surf, (217, 119, 6, 220), True, pts, 2)
-            else:                                           # remembered from the last stop: dashed outline
-                for a_, b_ in zip(pts[:-1:2], pts[1::2]):
-                    pg.draw.line(surf, (217, 119, 6, 160), a_, b_, 2)
-            self.screen.blit(surf, (0, 0))
-            mid = self.px(rel(robot + (near + far) / 2 * np.array([np.cos(fn["direction"]), np.sin(fn["direction"])])))[0]
-            text = (f"search sector (±{fn.get('width_deg', 90) / 2:.0f}°, {near:.1f}-{far:.1f} m)" if fresh else
-                    f"remembered from the last stop ({fn.get('age', 0):.0f} s ago)")
-            self.screen.blit(self.small.render(text, True, (146, 64, 14), (255, 251, 235)), (mid[0] - 120, mid[1] - 8))
+        from rx_funnels import displayed
+        self.funnels=displayed(o,S.fusion)
+        self.draw_funnels(rel)
         if self.show_t5 and o.get("t5") is not None:
             self.draw_t5(rel, o["t5"])
         # CSI sensing zone while still: soft rings that fade with the measured Wi-Fi catch rate (drawing only).
@@ -165,10 +156,6 @@ class Window:
             pg.draw.circle(self.screen, (37, 99, 235), sp, 9, 3)
             self.screen.blit(self.small.render(f"checking {info['coverage']:.0%} of the orange area", True, (37, 99, 235),
                                                (255, 255, 255)), (sp[0] + 12, sp[1] - 8))
-        if self.show_truth:
-            for q in o.get("people_truth", []):
-                pg.draw.circle(self.screen, (110, 200, 140) if q["status"] == "LoS" else (240, 150, 150),
-                               self.px(rel(q["xy"]))[0], 7)
         # The LiDAR detector's most person-like shape (may be furniture: the decision networks judge it).
         bc = S.fusion.best_candidate
         if bc is not None and o["lidar_score"] is not None and o["lidar_score"] >= 0.3:
@@ -178,23 +165,31 @@ class Window:
                     pg.draw.line(self.screen, self.C_LIDAR, (cx + d[0], cy + d[1]), (cx + d[2], cy + d[3]), 3)
                 self.screen.blit(self.small.render(f"LiDAR best shape {o['lidar_score']:.0%}", True, self.C_LIDAR,
                                                    (255, 255, 255)), (cx + 10, cy + 6))
-        for q in o.get("people", []):
+        for index,q in enumerate(o.get("people", [])):
             if search.get("active"):
                 continue  # never draw a precise track over an uncertain search region
             ep = self.px(rel(q["xy"]))[0]
             col = GREEN if q["status"] == "LoS" else RED
+            if len(self.funnels)>1:col=self.funnels[index]['color']
             pg.draw.line(self.screen, col, (MAP / 2, MAP / 2), ep, 2)
             pg.draw.circle(self.screen, col, ep, 13, 3)
             unc = "" if q["status"] == "LoS" or o.get("spread") is None else f" +-{o['spread']:.1f}"
-            tag = "Human " if S.multi else ""
-            self.screen.blit(self.big.render(f"{tag}{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
-                                             (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
+            if len(self.funnels)>1:
+                rec=self.funnels[index]
+                label=f"ID {rec['track']}   {q['status']}   {q['dist']:.1f} m"
+                badge=self.ui.font(15,True).render(label,True,(255,255,255),rec['color'])
+                left=ep[0]+18 if ep[0]+badge.get_width()+18<MAP else ep[0]-18-badge.get_width()
+                self.screen.blit(badge,(left,ep[1]-badge.get_height()/2))
+            else:
+                self.screen.blit(self.big.render(f"{q['status']} ({o['source']})  {q['dist']:.1f}{unc} m", True, col,
+                                                 (255, 255, 255)), (ep[0] + 14, ep[1] - 26))
         if search.get("active"):
             self.draw_search(rel, search)
         f = self.px(rel(robot + 0.8 * np.array([np.cos(o["heading"]), np.sin(o["heading"])])))[0]
         pg.draw.line(self.screen, BLUE, (MAP / 2, MAP / 2), f, 4)
         pg.draw.circle(self.screen, BLUE, (MAP / 2, MAP / 2), 11)
-        self.panel()
+        self.ui.map_controls(rel)
+        self.ui.panel()
         if self.caption is not None:                       # demo: what this moment shows
             head, line = self.caption
             band = pg.Surface((MAP, 78), pg.SRCALPHA)
@@ -210,6 +205,30 @@ class Window:
             if self.frame_no % 2 == 0:
                 Path(rec).mkdir(parents=True, exist_ok=True)
                 pg.image.save(self.screen, str(Path(rec) / f"frame_{self.frame_no // 2:05d}.png"))
+
+    def draw_funnels(self,rel):
+        pg=self.pg
+        for f in self.funnels:
+            half=np.deg2rad(f['width_deg']/2)
+            angle=f['direction']+np.linspace(-half,half,64)
+            rays=np.column_stack((np.cos(angle),np.sin(angle)))
+            band=f['origin']+np.vstack([rays*f['near'],rays[::-1]*f['far']])
+            pts=self.px(rel(band))
+            layer=pg.Surface((MAP,MAP),pg.SRCALPHA)
+            fresh=f.get('state','fresh')=='fresh'
+            color=f['color']
+            pg.draw.polygon(layer,(*color,56 if fresh else 26),pts)
+            if fresh:
+                pg.draw.lines(layer,(*color,240),True,pts,3)
+            else:
+                for a,b in zip(pts,np.roll(pts,-1,axis=0)):
+                    if np.linalg.norm(b-a)>14:
+                        segments=np.linspace(a,b,2*int(np.linalg.norm(b-a)//14)+2)
+                        for u,v in zip(segments[::2],segments[1::2]):
+                            pg.draw.line(layer,(*color,180),u,v,2)
+                for i in range(0,len(pts),4):
+                    pg.draw.lines(layer,(*color,180),False,pts[i:i+3],2)
+            self.screen.blit(layer,(0,0))
 
     def draw_search(self, rel, search):
         """One possible target, three alternatives. Numbers give the order to search."""
@@ -227,6 +246,13 @@ class Window:
             layer.blit(number, number.get_rect(center=xy))
         self.screen.blit(layer, (0, 0))
         basis = "Wi-Fi ranked" if search["ranked"] else "tracker + scan" if self.sim.out["people"] else "scan ranked"
+        if "trust" in search:
+            basis = {'t10':'T10','temporal':f"T11   {search['windows']}/3 windows",
+                     'mobile':f"T12   {search['windows']}/3 stops",
+                     't26':'T26   3 stops'}[search['policy']]
+            if self.sim.out["people"] and not search.get('sectors'):
+                basis += " + track"
+            basis += f"   |   Wi-Fi weight {search['trust']:.0%}"
         self.screen.blit(self.font.render(f"Search 1, 2, 3   |   2 m radius   |   {basis}", True,
                                           (64, 38, 108), (250, 246, 255)), (12, MAP - 32))
 
@@ -322,8 +348,11 @@ class Window:
         c = S.csi_view()
         pg.draw.rect(self.screen, (246, 247, 249), (MAP, 0, W - MAP, H))
         x, y = MAP + 16, 12
-        mode = ("driving - Wi-Fi off" if o["driving"] else
-                "standing still - Wi-Fi sensing" if c["state"] == "streaming" else "standing still")
+        mode = ("Driving" if o["driving"] else
+                "Listening" if c["state"] == "streaming" else "Stopped")
+        assistant = getattr(S, "walk_assist", None)
+        if assistant is not None:
+            mode += "  /  " + dict(t10="T10", temporal="T11", mobile="T12", t26="T26", default="Original")[assistant.mode]
         y = self.text(f"t = {S.t:.0f} s   {mode}", self.font, (70, 70, 70), x, y)
         if getattr(S, "listen_hint", False) and o["driving"] and S.keys:
             y = self.text("Tip: stop ~6 s every few metres so the Wi-Fi can listen", self.small, (180, 83, 9), x, y)
@@ -349,7 +378,8 @@ class Window:
                 y = self.text(msg, self.huge, (100, 48, 148), x, y)
                 y = self.text("Broad search only. Circle centres may be obstructed.", self.small, GRAY, x, y)
             elif not ppl:
-                y = self.text("No person", self.huge, GRAY, x, y)
+                message = "No detection" if getattr(assistant, "experimental", None) is not None else "No person"
+                y = self.text(message, self.huge, GRAY, x, y)
             else:
                 v = sum(q["status"] == "LoS" for q in ppl)
                 y = self.text(f"{len(ppl)} {'person' if len(ppl) == 1 else 'people'}: {v} visible, {len(ppl) - v} hidden",
@@ -390,12 +420,17 @@ class Window:
         if walk:
             if walk["blocked"]:
                 y = self.text("Interference suspected. Extra walking alert paused.", self.small, (155, 75, 14), x, y)
-            for key, label in (("wifi", "Walking / Wi-Fi only"), ("fusion", "Walking / fused evidence")):
+            label_fused = "Temporal walking activity" if walk.get("policy") == "temporal" else "Walking / fused evidence"
+            for key, label in (("wifi", "Walking / Wi-Fi only"), ("fusion", label_fused)):
+                if key=='fusion' and walk.get('policy') in ('mobile','t10'):continue
                 chosen = walk["head"] == key
                 if chosen or self.detail:
                     bars.append((label, walk[key], walk["threshold"] if chosen else None, (112, 55, 165), ""))
-        elif getattr(S, "walk_assist", None) is not None and c["state"] == "streaming":
-            y = self.text(f"Walking check   {min(c['packets'], 400)} / 400 packets", self.small, GRAY, x, y)
+        elif assistant is not None and c["state"] == "streaming":
+            hint = f"Walking check   {min(c['packets'], 400)} / 400 packets"
+            if assistant.interference is not None and assistant.interference >= assistant.guard_threshold:
+                hint = "Interference suspected. Walking search paused."
+            y = self.text(hint, self.small, GRAY, x, y)
         bars += [("Tracker: someone there", o["p_person"], th, self.C_VOTE,
                   "fusion network" if S.multi else "vote of presence + localization nets"),
                  ("DECISION: visible to LiDAR", o["p_visible"] if o["status"] != "none" else None, 0.5, self.C_VIS,
@@ -538,7 +573,23 @@ class Window:
                 for e in pg.event.get():
                     if e.type == pg.QUIT or (e.type == pg.KEYDOWN and e.key in (pg.K_ESCAPE, pg.K_q)):
                         running = False
+                    elif e.type == pg.MOUSEBUTTONDOWN:
+                        self.ui.click(e.pos,e.button)
                     elif e.type == pg.KEYDOWN:
+                        if e.key in (pg.K_F1,pg.K_F2,pg.K_F3,pg.K_F4,pg.K_F5):
+                            self.ui.select({pg.K_F1:'t10',pg.K_F2:'temporal',pg.K_F3:'mobile',pg.K_F4:'default',pg.K_F5:'t26'}[e.key])
+                        elif e.key==pg.K_v:
+                            self.ui.action('show')
+                        elif e.key==pg.K_SPACE and script is None and not self.args.demo:
+                            self.paused=not self.paused
+                            if self.paused:
+                                S.keys=set()
+                        elif e.key==pg.K_m and not self.ui.presentation:
+                            self.detail=not self.detail
+                            self.ui.page='Signals' if self.detail else 'Decisions'
+                            self.ui.placement=None
+                        elif e.key==pg.K_t and not self.ui.presentation:
+                            self.ui.action('truth')
                         if e.key == pg.K_p:
                             S.set_present(not S.present)
                         elif e.key == pg.K_n:
@@ -549,14 +600,10 @@ class Window:
                             S.toggle_come_and_go()
                         elif e.key == pg.K_c:
                             S.next_condition()
-                        elif e.key == pg.K_m:
-                            self.detail = not self.detail
                         elif e.key == pg.K_f:
                             S.next_device()
                         elif e.key == pg.K_g:
                             S.look()
-                        elif e.key == pg.K_t:
-                            self.show_truth = not self.show_truth
                         elif e.key == pg.K_l:
                             self.show_t5 = not self.show_t5
                         elif e.key == pg.K_h:
@@ -565,6 +612,16 @@ class Window:
                             self.args.view = max(3.0, self.args.view - 1)
                         elif e.key in (pg.K_MINUS, pg.K_KP_MINUS):
                             self.args.view = min(15.0, self.args.view + 1)
+                        if e.key in NUM_KEYS or e.key in (pg.K_p,pg.K_n,pg.K_r):
+                            S.scene_changed()
+                            self.paused=False
+                            self.ui.placement=None
+                if self.paused:
+                    # Backpressure the worker instead of accumulating an unbounded queue.
+                    self.draw()
+                    last=time.perf_counter()
+                    clock.tick(20)
+                    continue
                 held = pg.key.get_pressed()
                 S.keys = {k for k, on in (("w", held[pg.K_w] or held[pg.K_UP]), ("s", held[pg.K_s] or held[pg.K_DOWN]),
                                           ("a", held[pg.K_a] or held[pg.K_LEFT]), ("d", held[pg.K_d] or held[pg.K_RIGHT]))
@@ -653,6 +710,8 @@ def main():
     parser.add_argument("--csi", type=Path, default=None, help="Wi-Fi network checkpoint (default: the installed one)")
     parser.add_argument("--classic", dest="walk_assist", action="store_false",
                         help="Use the original tracker without the stationary walking assistant")
+    parser.add_argument("--search-model", choices=("default","t10","temporal","mobile","t26"), default="default",
+                        help="Hidden walker search. T26 uses three stops with at least 4 s per stop (F5).")
     parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--demo", action="store_true", help="the scripted presentation story (slam/demo_scenario.py)")
@@ -660,6 +719,8 @@ def main():
     parser.add_argument("--t5-locator", action="store_true",
                         help="opt-in: Transfer 05 temporal Wi-Fi locator (experimental; one hidden person; key L)")
     args = parser.parse_args()
+    if args.search_model != "default" and (not args.walk_assist or args.t5_locator or args.system != "multi"):
+        parser.error("Search model comparison needs the multi system without --classic or --t5-locator")
     if args.window is None or args.tx is None:            # per-building defaults (the windows the missions use)
         win_d, tx_d = AREA_DEFAULTS.get(args.area, (None, None))
         if win_d is None:                                  # any other building: all of it, Tx in the middle

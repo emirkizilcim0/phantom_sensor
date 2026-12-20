@@ -1,0 +1,50 @@
+[
+  {
+    "name": "W9_7301",
+    "seed": 626701,
+    "digest": "1f6ebe58927cabf8cead7ec539214ccb55d204e6a6fb453cffeeee40468ef2ae",
+    "window_hash": "1382e16a2a99fab7417ce9b2deb35b1926c4516c7e04bd617a9057f2df89fae6"
+  },
+  {
+    "name": "W9_7302",
+    "seed": 626702,
+    "digest": "03849c5faa326acc3637ad4f1f58706672f5089089a5fd35d8f455a227156d9b",
+    "window_hash": "2455f5df474ea401a47b4528fcbc866425f7dc7820ae9cf2559bf197205f363c"
+  },
+  {
+    "name": "W9_7303",
+    "seed": 626703,
+    "digest": "0aebff5c1148b40f677d4d86aaebb3616a754d82bd4c71af46dda9e9a42468f2",
+    "window_hash": "1ab40f8fab00b057aad26f04900519e37fd3393dace08c85eb714d1eff753569"
+  },
+  {
+    "name": "W9_7304",
+    "seed": 626704,
+    "digest": "4067efe1a8b3175ca17c0dc3321505c54478b5ade5bf205fafb6a4b9c93ba8af",
+    "window_hash": "1be5bb48bb8a53859742c698b5f7c633d2d41ac79386cedcd44ae4f4bd19b936"
+  },
+  {
+    "name": "W9_7305",
+    "seed": 626705,
+    "digest": "4004cf048c4d8a53afb3bbef531201a9cb0523d3c16cee480ce5666af77fa88f",
+    "window_hash": "041b6c3faa700b77b46ec57cc85950c992fe630064d6c55703717982a6d120d6"
+  },
+  {
+    "name": "W9_7306",
+    "seed": 626706,
+    "digest": "088973837cb60339938e0893c627d1752da10cde29a3ea49476e92c6269ec02a",
+    "window_hash": "15318c396d4ead3a27fa2c2e252fe310ceb72f738728be89f074501c360c18dc"
+  },
+  {
+    "name": "W9_7307",
+    "seed": 626707,
+    "digest": "16f6dd92a818f986429e220e1b7b681edc050ddf172d24109b85c88508a75a49",
+    "window_hash": "04d1e59601436bea9ba2ca3257663ebb8b954bc6645fdbf9ca961c0278579e17"
+  },
+  {
+    "name": "W9_7310",
+    "seed": 626710,
+    "digest": "1b73586b7a5afcbc1f7b09abdcf0812933f06d9bf63a63b2bd9255afd8465c45",
+    "window_hash": "030e7713dc46378c62df81252d49917d2d9b4e10c49acb04e122f249f38855c1"
+  }
+]

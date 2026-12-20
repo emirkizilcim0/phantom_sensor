@@ -20,7 +20,7 @@ def radio(conn,area,box,tx,rays,depth,people):
             conn.send(('empty',msg[-1],None))
             for chunk in np.split(a,16):conn.send(('seg',msg[-1],chunk))
 
-def main(live):
+def main(live, inspect_window=None, after_drive=None):
     import torch
     torch.set_num_threads(2)
     import robot_rx_interactive as ri
@@ -72,9 +72,11 @@ def main(live):
         for truth in (True,False):
             w.show_truth=truth;w.detail=True;w.heading_up=truth;w.draw()
             assert np.array_equal(before,s.out['walk']['regions'])
-            if not live and not truth:w.pg.image.save(w.screen,str(DOC/'pygame.png'))
+            if not live and not truth and inspect_window is None:w.pg.image.save(w.screen,str(DOC/'pygame.png'))
+        if inspect_window:inspect_window(w)
         s.keys={'w'};s.step(ri.SCAN_DT)
         assert 'walk' not in s.out and not s.walk_assist.history
+        if after_drive:after_drive(w)
         print('PASS',seen,'reset after motion, both overlays, active search',flush=True)
     finally:
         s.close();w.pg.quit()

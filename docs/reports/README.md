@@ -17,7 +17,9 @@ The project asks whether one robot carrying a single Wi-Fi receiver can locate a
 | 17 Dec 2026 | [Transfer 08 phase 1: T7 channel audit, matched streams, funnel](t8_2026-12-17/README.md) | T7 channel unconverged; no spatial gain over old worker; learned funnel failed; nothing promoted |
 | 17 Dec 2026 | [Transfer 08 phase 2: multi-stop feasibility, original worker](t8_phase2_2026-12-17/README.md) | Multi-stop not established; walking single-position cue beats nuisance (63%); small motions decisive negative; breathing unobservable |
 
-For the final capstone document, start with the [review notes](through_e2_0_2026-12-15/REVIEW.md). They explain which comparisons use the same task, which results came from simulation, and which questions remain open. Earlier presentation material is available in the [meeting brief](../meeting_briefing.pdf).
+| 20 Dec 2026 | [Semester 1 final summary](final_summary_2026-12-20/README.md) | What works, what doesn't, why localization training stopped, and semester 2 plan (covers everything through Transfer 31) |
+
+For the final capstone document, start with the [semester 1 final summary](final_summary_2026-12-20/README.md), then the [review notes](through_e2_0_2026-12-15/REVIEW.md). They explain which comparisons use the same task, which results came from simulation, and which questions remain open. Earlier presentation material is available in the [meeting brief](../meeting_briefing.pdf).
 
 ## Evidence to add after E2-0
 

@@ -92,7 +92,7 @@ class PlanMap:
 
 
 # --------------------------------------------------------------------------- CSI worker process
-def csi_worker(conn, area, window, tx, rays, depth, people):
+def csi_worker(conn, area, window, tx, rays, depth, people, *, packet_schedule=None):
     """Owns the Sionna scene (one body per person; ``people`` = list of walks at 100 Hz). Protocol:
     in : ("start", spot_xy, k0, present, stop_id) | ("stop",) | ("present", mask) | None
          (present / mask: one bool per person, or one bool for everyone)
@@ -145,7 +145,11 @@ def csi_worker(conn, area, window, tx, rays, depth, people):
             return
         if msg[0] != "start":
             continue
-        _, spot, k, present, stop_id = msg
+        _, spot, k, present, stop_id = msg[:5]
+        segments = iter(packet_schedule) if packet_schedule is not None else None
+        if len(msg)>5:
+            for slot,cycle in msg[5].items():
+                people[slot]=np.resize(cycle,people[slot].shape)
         present = mask(present)
         try:
             robot.position = [float(spot[0]), float(spot[1]), zr]
@@ -168,18 +172,27 @@ def csi_worker(conn, area, window, tx, rays, depth, people):
                 if command is not None:
                     pending = command if command[0] == "start" else None
                     break
+                size = SEG if segments is None else next(segments)
+                if size < 1:
+                    raise ValueError("A segment must contain at least one packet")
                 for (body, zh), walk, here in zip(bodies, people, present):
                     h = walk[k % len(walk)]
-                    v = (walk[(k + 10) % len(walk)] - h) / 0.1
+                    if segments is None:
+                        v = (walk[(k + 10) % len(walk)] - h) / 0.1
+                    else:
+                        # Avoid reading beyond the current listen or into the next walk.
+                        step = min(10, size - 1) if size > 1 else -1
+                        v = (walk[(k + step) % len(walk)] - h) * (sim.FS / step)
                     if here:
                         body.position = [float(h[0]), float(h[1]), zh]
                         body.velocity = [float(v[0]), float(v[1]), 0.0]
                     else:
                         body.position = [0.0, 0.0, -50.0]
                         body.velocity = [0.0, 0.0, 0.0]
-                seg = trace(SEG)
-                conn.send(("seg", stop_id, np.abs(seg + rng.normal(0, noise, seg.shape)).astype(np.float32)))
-                k += SEG
+                seg = trace(size)
+                payload = ("seg", stop_id, np.abs(seg + rng.normal(0, noise, seg.shape)).astype(np.float32))
+                conn.send(payload if segments is None else (*payload, k))
+                k += size
         except (EOFError, OSError):
             return
         except Exception as error:                            # report, keep serving
@@ -229,6 +242,9 @@ class Simulator:
         self.schedules = (list(args.schedules) if getattr(args, "schedules", None) is not None else
                           [sim.presence_schedule(len(w), sched_rng) for w in self.walks])
         self._sent_mask = None
+        self.manual_slots=None
+        self.behaviors=['Walk']*self.K
+        self.path_edits={}
         self.cond_name = "clear"
         self.cond_rng = np.random.default_rng(args.seed + 5)
         self.surf = lc.Surfaces(self.win, {}, self.cond_rng, people=self.K)
@@ -267,8 +283,13 @@ class Simulator:
             if all((HOME / name).is_file() for name in ("policy.json", "search.pt", "listen.pt", "interference.pt")):
                 from walk_assist import WalkAssist
                 try:
-                    self.walk_assist = WalkAssist(self.tx)
-                    status(f"Walking assistance enabled ({self.walk_assist.policy} search regions)")
+                    mode=getattr(args, "search_model", "default")
+                    try:
+                        self.walk_assist = WalkAssist(self.tx, mode,compare=getattr(args,'compare_search',False))
+                    except (OSError,RuntimeError) as exc:
+                        status(f"Comparison unavailable ({exc}), using original search")
+                        self.walk_assist = WalkAssist(self.tx)
+                    status(f"Walking assistance enabled ({self.walk_assist.mode} search regions)")
                 except FileNotFoundError as exc:
                     status(f"Search weights missing ({exc.filename}), continuing with the classic tracker")
             else:
@@ -344,8 +365,49 @@ class Simulator:
     def mask(self):
         """Who is in the area now (one bool per person)."""
         k = int(self.t * sim.FS) % len(self.person)
-        return [bool(self.present and j < self.active and (not self.come_and_go or self.schedules[j][k]))
+        return [bool(self.present and (j < self.active if self.manual_slots is None else j in self.manual_slots)
+                     and (not self.come_and_go or self.schedules[j][k]))
                 for j in range(self.K)]
+
+    def scene_changed(self):
+        if self.csi['state']=='streaming':
+            self._stop_stream()
+        if self.walk_assist is not None:
+            self.walk_assist.clear_scene()
+        self.last_drive=time.perf_counter()
+
+    def edit_person(self,slot,xy=None,behavior='Still'):
+        """Edit simulator truth only. Restart the radio stream before using the edited scene."""
+        if not 0<=slot<self.K or getattr(self.args,'demo',False):
+            raise ValueError('Person editing unavailable')
+        active={i for i,on in enumerate(self.mask()) if on}
+        if xy is None:
+            active.discard(slot)
+        else:
+            from scene_editor import make_cycle
+            xy=np.asarray(xy,float)
+            k=int(self.t*sim.FS)%len(self.person)
+            if any(np.linalg.norm(self.walks[i][k]-xy)<.7 for i in active-{slot}):
+                raise ValueError('Too close to another person')
+            cycle=make_cycle(self,xy,behavior)
+            cycle=np.roll(cycle,k%len(cycle),axis=0)
+            self.path_edits[slot]=cycle
+            self.walks[slot]=np.resize(cycle,self.walks[slot].shape)
+            step=np.roll(self.walks[slot],-1,axis=0)-self.walks[slot]
+            heading=np.arctan2(step[:,1],step[:,0])
+            phase=2*np.pi*np.cumsum(np.linalg.norm(step,axis=1))/1.2
+            if behavior!='Walk':
+                heading.fill(0);phase.fill(0)
+            self.gait[slot]=(heading,phase)
+            self.person=self.walks[0]
+            self.walk_heading,self.walk_phase=self.gait[0]
+            self.behaviors[slot]=behavior
+            active.add(slot)
+        self.present=True
+        self.come_and_go=False
+        self.manual_slots=active
+        self.active=len(active)
+        self.scene_changed()
 
     def _send_mask(self):
         """Tell the radio simulation who is in the area (only when it changed)."""
@@ -360,12 +422,14 @@ class Simulator:
 
     def next_people(self):
         """N key: 1, 2, ... K people on the field, then 1 again."""
+        self.manual_slots=None
         self.active = self.active % self.K + 1
         self._send_mask()
         return self.active
 
     def set_people(self, n):
         """0-4 keys: exactly n people on the field (0 = nobody; at most the people generated at start)."""
+        self.manual_slots=None
         self.active = min(self.K, max(0, int(n)))
         self._send_mask()
         return self.active
@@ -398,7 +462,9 @@ class Simulator:
         self.csi.update(state="streaming", t0=self.t, packets=0, buffer=[], queue=[], ready=False, done=0,
                         rx=self.out["robot"].copy())
         self._sent_mask = self.mask()
-        self.conn.send(("start", self.pose[:2].copy(), int(self.t * sim.FS), self._sent_mask, self.stop_id))
+        msg=("start", self.pose[:2].copy(), int(self.t * sim.FS), self._sent_mask, self.stop_id)
+        self.conn.send(msg+(self.path_edits,) if self.path_edits else msg)
+        self.path_edits.clear()
         if self.t5 is not None:                                 # SLAM pose and heading, never the true pose
             self.t5.listen_start(self.stop_id, self.t, self.out["robot"], self.out["heading"])
 
@@ -521,7 +587,7 @@ class Simulator:
             if here[j]:
                 xy = self.walks[j][k]
                 d = float(np.linalg.norm(xy - self.pose[:2]))
-                people_truth.append(dict(xy=xy, dist=d, status="LoS" if (plab == j).any() and d <= 10.0 else "NLoS"))
+                people_truth.append(dict(slot=j,xy=xy, dist=d, status="LoS" if (plab == j).any() and d <= 10.0 else "NLoS"))
         people_truth.sort(key=lambda q: q["dist"])
         person = people_truth[0]["xy"] if people_truth else self.person[k]
         truth = people_truth[0]["status"] if people_truth else "none"
