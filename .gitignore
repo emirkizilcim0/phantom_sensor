@@ -2,3 +2,6 @@
 /slam_out/*
 *.pt
 *.ini
+/docs/*
+/calibration/*
+localization_test.png

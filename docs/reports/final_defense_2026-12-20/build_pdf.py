@@ -39,7 +39,7 @@ def generate(name,dst,guide):
   title=chunk.strip().splitlines()[0][2:];toc.append([1,title,i])
   sec='PRESENTATION GUIDE' if guide else 'OVERVIEW' if i<4 else 'SYSTEM' if i<9 else 'RADIO RESEARCH' if i<15 else 'TRANSFER STUDIES' if i<24 else 'ANALYSIS' if i<27 else 'FIELD PLAN & RECORDS'
   rect(p,(0,0,595,6),ink);rect(p,(0,0,130,6),teal);rect(p,(130,0,162,6),pink)
-  txt(p,39,34,"KIROSHI   /   OPTICS",10,ink);txt(p,203,34,sec,9,teal);txt(p,482,34,"20 DEC 2026",9,grey)
+  txt(p,39,34,"KIROSHI   /   OPTICS",10,ink);txt(p,203,34,sec,9,teal);txt(p,482,34,"21 DEC 2026",9,grey)
   rect(p,(39,46,556,47),rgb('d8e2e7'));rect(p,(39,791,556,792),rgb('d8e2e7'))
   txt(p,39,812,"ROBOT PERCEPTION     /     SEMESTER 1                                     SIMULATION STUDY",8,grey)
   txt(p,511,812,f"{i:02} / {len(chunks):02}",10,teal)
@@ -55,7 +55,7 @@ def generate(name,dst,guide):
   if 'https://' in chunk:
    links=re.findall(r'\[([^\]]+)\]\((https://[^)]+)\)',chunk)
    for key,url in links:
-    hit=p.search_for(key.split(',')[0].split(' ')[0])
+    hit=p.search_for(key.split(',')[0].split(' ')[0],clip=f.Rect(38,165,218,725))
     if hit:
      r=hit[0];p.insert_link({'kind':f.LINK_URI,'from':f.Rect(39,r.y0-3,200,r.y1+10),'uri':url})
  doc.set_toc(toc);doc.set_metadata({'title':'Kiroshi Optics | '+('Tuesday presentation guide' if guide else 'Semester 1 research report'),'author':'Kiroshi Optics'})

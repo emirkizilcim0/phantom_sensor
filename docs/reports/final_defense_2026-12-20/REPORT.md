@@ -1,15 +1,15 @@
 # Kiroshi Optics
 ## Can a robot find someone it has never seen?
 
-**Semester 1 research report | 20 December 2026 | Simulation and recorded-data studies**
+**Semester 1 research report | 21 December 2026 | Simulation and recorded-data studies**
 
-![Astra. Recorded validation walk in the simulator.](../kiroshi_smooth/astra.png)
+![Orbit on one recorded development listen](orbit.png)
 
 **Short answer**  
 The simulated robot can track visible people, detect some hidden movement and recommend a search area. It still makes large errors when asked to place a never-seen walker on a map. A strong signal that someone is present can coexist with several plausible positions.
 
 **Scope**  
-One fixed transmitter, one mobile receiver, online 2-D LiDAR and learned inference. This account covers the early pipelines, v1 through v6 research, all 31 Transfer studies, the current simulator and the hardware decision. The image is a replay, not an accuracy measurement.
+One fixed transmitter, one mobile receiver, online 2-D LiDAR and learned inference. This account covers the early pipelines, v1 through v6 research, all 31 Transfer studies, the current simulator and the hardware decision. This one-stop replay shows a miss. Orbit and the combined tracker can give different estimates.
 
 ---
 
@@ -21,14 +21,14 @@ One fixed transmitter, one mobile receiver, online 2-D LiDAR and learned inferen
 |---|---|
 | Does the system work? | Yes for simulated mapping, visible tracking and search assistance. Performance depends heavily on visibility, movement and the room. |
 | Can it detect an unseen person? | In one controlled simulation, a dedicated research classifier detected 511 of 540 occupied missions. This is separate from the installed tracker and from the current walking search. |
-| Can it locate them? | Partly. In T28, Astra's first suggestion was within 2 m on 34.4% of ordinary walks. Trying all three covered 64.9%. A person inside the sector can still be far from point one. |
+| Can it locate them? | Orbit had a 3.03 m median error on 192 occupied walks. Its first point hit within 2 m on 33.3% and its three suggestions covered 60.4%, balancing the two sides. |
 | Is Wi-Fi useful? | Yes on some walking tasks, especially distance. When candidate ranges are similar, directional evidence is often weak. |
 | Can we build it? | A supervised hardware feasibility study makes sense. An operational rescue claim would require substantially more evidence. |
 | Was stopping reasonable? | Yes. T31's available corrections could recover at most 9 of 288 ordinary walks, even with perfect choices. Its target required at least 15 net gains. |
 
 ## How to read this report
 
-Pages 3 to 8 cover the prototype and its measurement contract. Pages 9 to 14 explain the radio experiments. Pages 15 to 23 follow the Transfers. Pages 24 to 30 audit the last result, assess novelty, and set out the demonstration and hardware plan. Pages 31 and 32 give historical context and a defense card.
+Pages 3 to 8 cover the prototype and its measurement contract. Pages 9 to 14 explain the radio experiments. Pages 15 to 23 follow the Transfers. Pages 24 to 30 audit the last result, assess novelty, and set out the demonstration and hardware plan. Pages 31 to 34 give historical context, the Orbit audit and a defense card.
 
 **The key distinction for Tuesday**  
 Detecting occupancy, selecting a region and locating a coordinate are separate predictions. None of their percentages can substitute for the other two. No single project-wide accuracy is defensible.
@@ -89,15 +89,15 @@ The networks learn detection, spatial scores, fusion and association. SLAM, timi
 
 # What actually runs in Pygame
 
-**Multi-person v4** remains the tracker. **Astra** adds a single-sector search using T26 and a T24 first choice. The T28 integration controls the display. Later research checkpoints do not automatically replace these components.
+**Multi-person v4** remains the tracker. **Orbit** is the startup hidden-walker search. It updates its ranked suggestions across up to three stops. Later studies examined alternative objectives and failure modes. Their checkpoints do not automatically replace Orbit.
 
 | Key | Search | What changes |
 |---|---|---|
 | F1 | Pulse / T10 | One four-second observation with a learned radio gate |
 | F2 | Echo / T11 | Overlapping observations at a stop, up to eight seconds |
-| F3 | Orbit / T12 | Evidence from successive listening positions |
+| F3 | Orbit / T12 | Default. One to three stopped observations |
 | F4 | Origin / T06 | Original walking alert and search suggestions |
-| F5 | Astra / T26 | Startup choice in standard mode. Three stops, one funnel and three ranked circles |
+| F5 | Astra / T26 | Heatmap search area and priority core after three stops |
 
 ## What an operator sees
 
@@ -105,11 +105,11 @@ The robot stops to collect 400 packets at a nominal 100 Hz. The comparison code 
 
 The heatmap expresses relative model support. A numbered circle has a 2 m radius. Circle 1 is the primary recommendation, and 2 and 3 are alternatives for the same search. The displayed distance is to an estimate. The colored sector is a search suggestion with an area budget. Its width is neither a confidence interval nor a calibrated probability.
 
-One detected track gets one funnel. A Wi-Fi-only alert can provide a provisional funnel. There is no guarantee every suggested center is on traversable floor. Hidden ground-truth drawings are controlled independently, so a visible estimate can remain when the simulated person is hidden from the presenter.
+A sector can accompany each detected track. A Wi-Fi-only alert can provide a provisional funnel. There is no guarantee every suggested center is on traversable floor. Hidden ground-truth drawings are controlled independently, so a visible estimate can remain when the simulated person is hidden from the presenter.
 
-**Version trap** | The explicit option `--search-model default` selects Origin. Launch without that option for Astra. Legacy or incompatible modes can fall back to the original behavior.
+**Version trap** | The explicit option `--search-model default` selects Origin. Use F3 or launch without that option for Orbit. Legacy or incompatible modes can fall back to the original behavior.
 
-**Evidence** | slam/robot_rx_pygame.py, slam/search_compare.py, models/dual_funnel.py, Transfer 28 integration checks.
+**Evidence** | slam/robot_rx_pygame.py, slam/search_compare.py, models/mobile_locator.py, Transfer 28 integration checks.
 
 ---
 
@@ -182,7 +182,7 @@ The last row of time groups mixes old tracks and never-seen people. It cannot se
 
 A first listening-policy audit found 40 of 392 drives crossed occupied cells and 33 of 120 occupied runs had a LiDAR sighting. Only seven scenarios stayed hidden under every policy. That subset's AUC of 0.467 was unconvincing. Route clearance, travel time and full scan histories became necessary experimental controls. On development data a GRU with concatenated context reached AUC 0.752 versus 0.732 for the earlier gated GRU. FiLM did not establish a spatial gain.
 
-**Do not report** a jump from 0.50% to an Astra hit rate. The network, visibility cohort, scoring unit and distance tolerance all changed.
+**Do not report** a jump from 0.50% to an Orbit hit rate. The network, visibility cohort, scoring unit and distance tolerance all changed.
 
 **Evidence** | slam_out/eval_hidden.json, pre-E1 baseline and the listening audit. Earlier contaminated policy comparisons are diagnostic only.
 
@@ -259,7 +259,7 @@ Dynamic normalization reduced the dominance of static room signatures. A deliber
 | Person present, 540 | 511 | 29 |
 | Empty room, 144 | 9 | 135 |
 
-**94.6% recall, 6.25% false alarms and AUC 0.978.** One mission means three 10 s listens, about 39 s with travel. Static empty simulations are favorable. This research run saved predictions. Its result belongs to that protocol, separate from the running v4 and Astra models.
+**94.6% recall, 6.25% false alarms and AUC 0.978.** One mission means three 10 s listens, about 39 s with travel. Static empty simulations are favorable. This research run saved predictions. Its result belongs to that protocol, separate from the running v4 and Orbit models.
 
 **Evidence** | E1 report, E1.5 decision, E2-0 B3c verification and review notes.
 
@@ -522,7 +522,7 @@ In larger 12 to 13 m square windows, bearing hits rose from 53.5% to 55.9% on or
 | Two sectors, swapped Wi-Fi | 61.5% | 56.3% |
 | Two sectors, correct Wi-Fi | 75.7% | 57.6% |
 
-Two sectors won the containment test against the original. The three candidate points stayed fixed. The union is helpful when plausible directions are separated. **75.7% is a two-sector result.** The current one-funnel display deliberately trades some coverage for a clearer association between each track and its search area.
+Two sectors won the containment test against the original. The three candidate points stayed fixed. The union is helpful when plausible directions are separated. **75.7% is a two-sector result.** The historical one-funnel display deliberately trades some coverage for a clearer association between each track and its search area.
 
 ## T27 | Choose which sector to inspect first
 
@@ -534,7 +534,7 @@ First-sector coverage moved from 45.8% to 49.0% ordinary and 43.8% to 47.2% matc
 
 ## T28 | Separate interface success from model success
 
-The Pygame change passed checks for zero through four track outputs, display toggles and 24 comparisons with the single-sector reference. Multiple tracks were injected for part of this check. The new T28 network missed promotion. The **baseline columns below represent the Astra search configuration** on T28's occupied walks.
+The Pygame change passed checks for zero through four track outputs, display toggles and 24 comparisons with the single-sector reference. Multiple tracks were injected for part of this check. The new T28 network missed promotion. The **baseline columns below represent the historical single-sector Astra configuration** on T28's occupied walks.
 
 | T28 evaluation | Astra ordinary | New ordinary | Astra matched | New matched |
 |---|---:|---:|---:|---:|
@@ -579,7 +579,7 @@ The model had little useful choice. An ideal selector among its proposed sectors
 
 The first point never changed. For 34 of 108 missed ordinary cases the audited fixed-area sector family could not cover both person and point one. For 74 a solution existed, but the model rarely proposed it. A further data issue remains. At the extension boundary, 340 of 512 training walks turned over 45 degrees versus zero of 288 fresh ordinary walks.
 
-**Decision** | Preserve Astra. A future experiment should fix motion continuity and broaden the candidate set before spending time on a new selector.
+**Decision** | T31 did not replace the T26 reference. Orbit remains the final main choice. A future experiment should fix motion continuity and broaden the candidate set before spending time on a new selector.
 
 ---
 
@@ -667,7 +667,7 @@ The Windows preview at 1340 by 840 with live Sionna synthesis averaged 59.8 disp
 
 An ordered worker computes sensor steps while the screen draws the latest completed snapshot. Camera smoothing affects display coordinates. In the headless recorded Origin replay rerun for this report, all 279 compared arrays matched exactly over 54 steps. This supports the threading change on that input. It does not verify new-room accuracy or guarantee sustained 60 FPS.
 
-**Evidence** | kiroshi_smooth timing.csv and live.png, simulation/v6next/ui_parity.py. The cover shows a recorded Astra validation scene.
+**Evidence** | kiroshi_smooth timing.csv and live.png, simulation/v6next/ui_parity.py. The cover is a separate Orbit development replay. Performance figures predate the final model choice.
 
 ---
 
@@ -681,7 +681,7 @@ An ordered worker computes sensor steps while the screen draws the latest comple
 2. **Synchronize.** Log robot motion, settling, listening boundaries and LiDAR scans. Verify clock alignment at each endpoint. Reject missing scans, target annotations, packet gaps, wrong window order, visible targets and aborted trials under the written quality rules.
 3. **Use the v2 design.** Two rooms, preferably in distinct buildings, eight hidden marks per room, two activities and straight versus L routes. Three randomized blocks yield 96 occupied trials per room. Add 12 empty and eight visible-passerby trials per room. Each route has three 10 s listening stops.
 4. **Separate the tasks.** Test repeat visits to a mark, leave-one-position-out in a familiar room, then train on one room and test on the other in both directions. Keep all data from the same trial together. Report actual false alarms and uncertainty. Two rooms establish feasibility only.
-5. **Add a separate walking study.** The v2 activities are seated breathing and small standing shifts. A direct Astra validation needs continuous walks, three 4 s stops, timestamped endpoints, realistic clutter and empty periods. Freeze this extension before collecting its test data.
+5. **Add a separate walking study.** The v2 activities are seated breathing and small standing shifts. A direct Orbit validation needs continuous walks, three 4 s stops, timestamped endpoints, realistic clutter and empty periods. Freeze this extension before collecting its test data.
 
 **Conditions for proceeding** | Use consenting participants in controlled spaces. Obtain the required institutional clearance before human recordings. Provide a manual stop and independent verification. Never use an empty prediction to clear a building. Do not run a hazardous smoke trial to imitate the simulator.
 
@@ -693,7 +693,7 @@ An ordered worker computes sensor steps while the screen draws the latest comple
 
 ## Keep the current demonstration stable
 
-Preserve v4 and Astra as a known working combination. Keep a copy of the weights, the configuration, the environment and a labelled recorded replay. The repository excludes many weights and caches. A clean source checkout alone may not reproduce the demo. Run the actual launch path on the presentation machine before the session.
+Preserve v4 and Orbit as a known working combination. Keep a copy of the weights, the configuration, the environment and a labelled recorded replay. The repository excludes many weights and caches. A clean source checkout alone may not reproduce the demo. Run the actual launch path on the presentation machine before the session.
 
 ## A decision tree for the next semester
 
@@ -717,11 +717,11 @@ Predeclare a primary endpoint such as reduction in first errors over 6 m while r
 
 # Evidence and reproducibility
 
-This report summarizes the project state on 20 December 2026. It uses the working tree, including local records that may not exist in a clean clone. The accompanying evidence index links the project sources by stage. Original decisions remain preserved, including older conclusions superseded by errata.
+This report summarizes the project state on 21 December 2026. It uses the working tree, including local records that may not exist in a clean clone. The accompanying evidence index links the project sources by stage. Original decisions remain preserved, including older conclusions superseded by errata.
 
 | Question | Start here, relative to the repository |
 |---|---|
-| What runs? | README.md, slam_out/installed_system.json, slam/robot_rx_pygame.py and models/dual_funnel.py |
+| What runs? | README.md, slam_out/installed_system.json, slam/robot_rx_pygame.py and models/mobile_locator.py |
 | Earlier tracking and radio baselines | docs/reports/pre_e1_2026-12-14, slam_out/eval_hidden.json |
 | Visibility, policies and FiLM | slam_out/active/report.md and adaptive_sensing/report.md under slam_out |
 | Geometry through E2-0 | docs/reports/through_e2_0_2026-12-15, its CATALOGUE and REVIEW |
@@ -732,10 +732,10 @@ This report summarizes the project state on 20 December 2026. It uses the workin
 
 ## What was checked for this synthesis
 
-The review reconciled installed versions, source code, archived summaries and corrections. The new T31 cross-tabulation uses all 432 saved rows. The synchronous versus threaded replay was rerun. The report does not claim an independent rerun of every historical model, ray trace, split audit or bootstrap. External technical sources are linked in the originality section.
+The review reconciled installed versions, source code, archived summaries and corrections. The Orbit audit rescored 192 saved predictions. The T31 audit uses 432 rows. The synchronous versus threaded replay was rerun. The report does not claim an independent rerun of every historical model, ray trace, split audit or bootstrap. External technical sources are linked in the originality section.
 
 **How to reproduce the two lightweight checks**  
-From the project root, run `python -B simulation/v6next/ui_parity.py` with the local simulator dependencies and recorded stream. The report folder contains the T31 walk data snapshot and check script. Run `python check_walks.py` from that folder. The published results remain traceable even when large training artifacts are offline.
+From the project root, run `python -B simulation/v6next/ui_parity.py` with the local simulator dependencies and recorded stream. The report folder contains the T31 walk data snapshot and check script. Run `python check_walks.py` and `python check_orbit.py` there. The published results remain traceable even when large training artifacts are offline.
 
 ---
 
@@ -760,24 +760,74 @@ Historical antenna and beacon studies explored whether extra spatial information
 
 ---
 
+# Orbit | Why I chose this model
+
+**Orbit suits an operator who needs a suggestion after the first listening pause and an update as the robot explores.** It has a clear sensing schedule and can run on partial history. The choice rests on that behavior and the measured median error. The project never established a universal ranking across all Transfers.
+
+## What the model remembers
+
+A four-second listen supplies 400 packets on 52 amplitude channels, a two-channel 96 by 96 local scan representation, the transmitter offset and a timestamp. The per-stop encoder supplies a spatial prior, standing suitability and gated radio features. The T12 model shifts earlier spatial evidence by the robot's translation in a common map frame, then learns what to retain based on the new input, motion and elapsed time.
+
+That alignment is important. If the robot moves one meter, a stationary wall should not appear to be a walking person. The walker may also move between stops. Training supervises endpoint location and displacement. Three trained models contribute to the result. The decoder ranks three suggestions on a 24 by 24 grid with 0.6 m spacing. Each choice is returned in map coordinates.
+
+## Recreate the research route
+
+| Simulated time | Robot and observations |
+|---|---|
+| 0 to 4 s | Stop at A. Receive 400 packets and a scan. |
+| 4 to 7 s | Move 1 m and settle. |
+| 7 to 11 s | Listen at B. |
+| 11 to 16.25 s | Turn 90 degrees, move 1 m and settle. |
+| 16.25 to 20.25 s | Listen at C. Score the walker at the endpoint. |
+
+The walkers continued during travel. The training, validation and test splits had 24, eight and 24 layouts respectively, with eight walks per layout. Fingerprints were checked and models locked. The audit found no scheduled LiDAR exposure or body intersection in this test. The routes were feasible by construction and pose registration was assumed accurate. Arbitrary driving, SLAM drift and false alarms need separate tests.
+
+**Evidence** | T12 PLAN, METHOD and lock, models/mobile_search.py and mobile_locator.py. The local checkpoint and network source both matched the T12 hashes.
+
+---
+
+# Orbit | What the measurements support
+
+**I rescored all 192 saved T12 walks.** This is an audit of the original experiment. First and any-three percentages balance the two lateral sides. Median and P90 use the actual distances without reweighting. Each case contains a walker.
+
+| Same endpoints | First under 2 m | Any three | Median | P90 |
+|---|---:|---:|---:|---:|
+| Last scan only | 21.3% | 56.0% | 4.70 m | 7.17 m |
+| Pulse at C | 26.8% | 61.3% | 4.17 m | 7.39 m |
+| Orbit at C only | 26.2% | 59.6% | 4.26 m | 7.24 m |
+| Three listens at C | 32.1% | 60.2% | 3.75 m | 7.42 m |
+| Orbit at B and C | 35.1% | 64.7% | 3.42 m | 7.45 m |
+| Orbit at A, B and C | 33.3% | 60.4% | 3.03 m | 7.32 m |
+| Earlier radio swapped | 29.6% | 57.0% | 3.55 m | 7.25 m |
+
+**Raw counts** | The first point was close on 63 walks. Point two added 29 more and point three another 24. That left 76 with no close suggestion. The first estimate was over 6 m away on 48 walks. A clear hit among all three reached 54.6% with side balancing. Floor clearance alone does not prove accessibility.
+
+## Which result is solid?
+
+Across 10,000 paired building resamples, the median reduction versus Pulse was 1.14 m with a 95% interval of 0.25 to 1.72 m. The corresponding reduction versus staying put was 0.73 m with an interval of 0.04 to 1.45. The primary first-hit gain over Pulse was +6.46 points with an interval of -0.13 to +13.24. Versus stationary it was +1.15 points, interval -4.58 to +7.14. The promotion rule failed.
+
+Earlier scans also changed. Shuffling earlier radio alone produced an uncertain first-hit difference. Two stops did well in an exploratory comparison. The later timing audit found historical label lag. Claim a lower median in this benchmark. Whether movement helps through Wi-Fi alone remains unsettled.
+
+---
+
 # Defense card | Four results to remember
 
-**Read each row within its own experiment.** The reported denominators, hardware assumptions and test populations differ across panels. The chart is a visual memory aid, not a ranking of versions.
+## 1. Seeing a person and locating a hidden walker
 
-## A. Can Wi-Fi detect a person in controlled simulation?
+The v4 multi-person benchmark recovered 92% of visible people with two to four present. It does not answer the hidden-walker question. The separate B3c presence study detected 511 of 540 occupied missions with nine alarms in 144 empty ones. That research result used three ten-second listens.
 
-B3c detected 511 of 540 occupied missions. It triggered on 9 of 144 empty missions. Each mission used three ten-second windows.
+## 2. What Orbit adds on its own test
 
-## B. How often does Astra suggest the right area?
+Orbit reduced the median first-point error from Pulse's 4.17 m to 3.03 m. On the same walks, Pulse had 61.3% any-three coverage versus Orbit's 60.4%. This explains the decision honestly. Orbit had better typical point error and supported history. It did not win every metric.
 
-On T28 ordinary walks, one guess was within 2 m in 34.4% of cases. Any of three covered 64.9%. Searching extra places costs time.
+## 3. What the operator gains by checking alternatives
 
-## C. Does moving improve direction at similar ranges?
+Of 192 walks, the first point was within 2 m on 63. Checking the second and third as well increased that to 116. The alternatives added 53 recoverable cases. There is no evidence the operator always knows which alternative is correct.
 
-In T22, moving and staying each scored 93 of 256 bearings within 45 degrees. The paired interval for the difference was -4.69 to +4.69 points.
+## 4. What later Transfers taught us
 
-## D. Could a fourth listen repair the funnel?
+At matched ranges, T22 found 93 of 256 bearings within 45 degrees for both routes. T31 showed that its proposed sector replacements had too little potential to reach their target. These tests explain why selecting the last experiment number would be a poor version policy.
 
-On T31 ordinary walks at 24.24 seconds, keeping the original covered 180 of 288. The learned policy covered 179. Five rescues came at the cost of six new misses.
+**Optional display comparison** | F3 Orbit focus highlights blue high-scoring cells using roughly 70% of its standalone sector area. F5 Astra has a separate purple heatmap area and pink priority core. On previously used T26 walks, the drawn heatmap covered 82.3% ordinary versus 66.0% for the equal-area wedge, and 65.3% versus 53.5% matched. The area can break into several pieces. This was a display reanalysis with no new training. None of those values is Orbit accuracy.
 
-**Say this at the end** | The measurements supported detection and a prioritized search. Reliable localization of an unseen person is still open.
+**Closing line** | “I built a robot that recommends where to search, then tested whether the recommendation comes from the map, recent history or Wi-Fi. The limits of that evidence are part of my result.”
