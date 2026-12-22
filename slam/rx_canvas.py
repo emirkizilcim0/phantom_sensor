@@ -112,6 +112,7 @@ class Chart:
                 glaze(img,.105*rate,pts,lambda layer,offset: cv2.fillPoly(layer,[fixed(pts-offset)],(236,141,251),AA,SHIFT))
                 glaze(img,.46,pts,lambda layer,offset: stroke(layer,pts-offset,(252,176,254),1,True))
                 bands.append((pts[pts[:,1].argmin()],rate))
+        outlines=[]
         for f in w.funnels:
             half = np.deg2rad(f['width_deg']/2)
             ang = np.linspace(-half,half,161)+f['direction']
@@ -122,11 +123,7 @@ class Chart:
             # With heatmap contours on (rx_dashboard.draw_contours) the funnel stays as a light outline only.
             fill = .05 if getattr(w.ui,'contour',None) else .21 if fresh else .10
             glaze(img,fill,pts,lambda layer,offset: cv2.fillPoly(layer,[fixed(pts-offset)],col,AA,SHIFT))
-            if fresh:
-                stroke(img,pts,col,2,True)
-            else:
-                for path in (pts[:161],pts[161:],pts[[160,161]],pts[[-1,0]]):
-                    self.dashes(img,path,col,8,2)
+            outlines.append((pts,col,fresh))
         if search.get('active'):
             radius = n/w.args.view
             centers = w.px(rel(search['regions']))
@@ -135,6 +132,13 @@ class Chart:
                 color = (255,107,187) if not i else (202,192,255)
                 glaze(img,.20 if not i else .065,[xy-radius,xy+radius],lambda layer,offset: circle(layer,xy-offset,radius,color))
                 circle(img,xy,radius,color,2 if not i else 1)
+        # Draw last so translucent search circles cannot recolor a track's edge.
+        for pts,col,fresh in outlines:
+            if fresh:
+                stroke(img,pts,col,2,True)
+            else:
+                for path in (pts[:161],pts[161:],pts[[160,161]],pts[[-1,0]]):
+                    self.dashes(img,path,col,8,2)
         tx = w.px(rel(w.sim.tx[:2]))[0]
         self.dashes(img,[origin,tx],(255,161,222),6,1)
         cv2.fillPoly(img,[fixed(tx+[[-10,8],[0,-11],[10,8]])],(235,61,153),AA,SHIFT)

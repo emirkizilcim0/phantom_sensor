@@ -169,7 +169,7 @@ class Dashboard:
         elif key=='heat':self.heat=not self.heat
         elif key=='focus':
             self.focus=not self.focus
-            if self.focus:self.notify('Orbit priority cells appear during an active search. Orange stays visible.')
+            if self.focus:self.notify('Orbit priority cells appear during an active search. The funnel stays visible.')
         elif key=='stops':self.history=not self.history
         elif key=='reset':
             if self.compare:
@@ -213,7 +213,7 @@ class Dashboard:
                     break
 
     def draw_contours(self,heat,funnel,edge,center):
-        """Search area cut from the Astra (T26) heatmap: the most likely cells with the funnel's own area, and a
+        """Search area cut from the Lunar (T26) heatmap: the most likely cells with the funnel's own area, and a
         brighter core holding half the probability. On saved T26 test walks the area held the walker 82% of the
         time vs 66% for the funnel (docs/reports/heatmap_display_2026-12-20). Drawing only."""
         from models.heat_contours import regions,funnel_area
@@ -375,7 +375,7 @@ class Dashboard:
                 if self.pointer[0]<self.size:self.pg.draw.circle(self.screen,TEAL,self.pointer,14,3)
         if self.focus_area is not None and self.placement is None:
             self.box((16,67,428,30),CARD,8,BLUE)
-            self.text(27,82,f'Blue   Orbit priority   {self.focus_area:.1f} m²      /      Orange   Search sector',14,INK,True)
+            self.text(27,82,f'Blue   Orbit priority   {self.focus_area:.1f} m²      /      Outline   Search sector',14,INK,True)
         self.callouts(rel)
         if not self.s.out.get('walk',{}).get('active') and not (self.w.show_t5 and self.s.out.get('t5')):
             length=1 if self.w.args.view<6 else 2
@@ -384,9 +384,14 @@ class Dashboard:
             self.pg.draw.lines(self.screen,BLUE,False,[(30,804),(30,811),(30+width,811),(30+width,804)],2)
             self.text(42+width,808,f'{length} m',14,INK,True)
             self.box((488,790,336,36),HEAD,3)
-            for x,col,label in ((504,BLUE,'Robot'),(591,PURPLE,'Wi-Fi TX'),(697,'#FFB45F','Search funnel')):
+            funnels=self.w.funnels
+            for x,col,label in ((504,BLUE,'Robot'),(591,PURPLE,'Wi-Fi TX')):
                 self.box((x,804,9,9),col,5)
                 self.text(x+16,808,label,14,INK,True)
+            swatches=[f['color'] for f in funnels] or ['#FFA040']
+            for i,col in enumerate(swatches):
+                self.box((697,808-3*len(swatches)+6*i,10,5),col,2)
+            self.text(713,808,'Search funnel',14,INK,True)
         if time.monotonic()<self.until:
             self.box((16,758,635,36),CARD,8,PURPLE)
             self.text(30,776,self.note,15,INK,True)
@@ -533,10 +538,10 @@ class Dashboard:
             hint=(self.compare.dual_error or
                   (('Pink core: look first (about 4 in 10).  Purple area: about 8 in 10.' if getattr(self,'contour',None)
                     else '1 is the main estimate. 2 and 3 are alternate search areas.') if o.get('walk',{}).get('active')
-                  else 'Astra ready. Waiting for an eligible hidden walker.' if 't26' in self.compare.outputs
-                  else f'Astra   {len(self.compare.stops)}/3 stops    ·    Move, then listen for 4 s at each stop'))
+                  else 'Lunar ready. Waiting for an eligible hidden walker.' if 't26' in self.compare.outputs
+                  else f'Lunar   {len(self.compare.stops)}/3 stops    ·    Move, then listen for 4 s at each stop'))
         elif not self.compare.outputs:hint='Stop for 4 s   ·   Echo uses up to 8 s   ·   Orbit uses 3 stops'
-        self.text(865,496,hint.replace('T26','Astra'),14,MUTED,limit=450)
+        self.text(865,496,hint.replace('T26','Lunar'),14,MUTED,limit=450)
         self.box((856,521,468,225),CARD,4)
         self.box((856,521,58,2),PURPLE,0)
         self.text(873,544,'SENSOR & NETWORK SCORES',14,MUTED,True)

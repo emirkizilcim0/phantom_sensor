@@ -8,10 +8,24 @@ from models.funnel import dynamic_funnel
 
 COLORS=((255,160,64),(64,214,255),(255,64,170),(168,92,255))   # neon on the dark map (kiroshi_theme)
 
-def displayed(report,fusion):
+class TrackColors:
+    """Window-local colors keyed by detector ID, independent of list order."""
+    def __init__(self):
+        self.active={}
+
+    def assign(self,ids):
+        keep={k:self.active[k] for k in ids if k in self.active}
+        for k in sorted(set(ids)-keep.keys()):
+            keep[k]=next((c for c in COLORS if c not in keep.values()),COLORS[len(keep)%len(COLORS)])
+        self.active=keep
+        return keep
+
+def displayed(report,fusion,palette=None):
     robot=np.asarray(report['robot'])
     people=report.get('people',[])
     walk=report.get('walk',{})
+    ids=[p['id'] if p.get('id') is not None else i+1 for i,p in enumerate(people)]
+    colors=(palette or TrackColors()).assign(ids)
     if walk.get('active') and len(people)<=1:
         f=report.get('funnel')
         origin=walk['origin'] if walk.get('sectors') else robot
@@ -22,7 +36,8 @@ def displayed(report,fusion):
             f=dict(direction=angle,width_deg=12.,near=max(0.,dist-.2),far=dist+.2,state='track')
         if not walk.get('sectors'):
             f=dict(f,direction=angle,near=max(0.,min(f['near'],dist-1e-8)),far=max(f['far'],dist+1e-8))
-        return [dict(f,origin=origin,track=people[0].get('id') if people else None,color=COLORS[0])]
+        return [dict(f,origin=origin,track=people[0].get('id') if people else None,
+                     color=colors[ids[0]] if ids else COLORS[0])]
     if not people:return []
     centers=np.array([p['xy'] for p in people])
     cells=getattr(fusion,'cells',None)
@@ -50,13 +65,8 @@ def displayed(report,fusion):
         # representing its map-only sector as a fresh Wi-Fi measurement.
         if hidden:
             f.setdefault('state',(report.get('funnel') or {}).get('state','track'))
-        track=person.get('id')
-        if track is None:track=i+1
-        color=COLORS[0]
-        if len(people)>1:
-            used={v['color'] for v in result}
-            palette=[COLORS[(int(track)-1+j)%len(COLORS)] for j in range(len(COLORS))]
-            color=next((c for c in palette if c not in used),palette[0])
+        track=ids[i]
+        color=colors[track]
         f.update(direction=angle,near=max(0.,min(f['near'],dist-1e-8)),far=max(f['far'],dist+1e-8),
                  origin=robot,track=track,color=color)
         result.append(f)

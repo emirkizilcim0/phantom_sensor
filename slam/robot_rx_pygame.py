@@ -13,7 +13,7 @@ One fixed ESP32 Tx on a wall, one ESP32 Rx on the robot, a person walking on the
     python slam/robot_rx_pygame.py --search-model temporal         # rolling evidence at 4, 6 and 8 seconds
     python slam/robot_rx_pygame.py --search-model mobile           # Orbit (T12, F3): history across stops (the default)
     python slam/robot_rx_pygame.py --search-model default          # original T06 search (F4); startup default is Orbit
-    python slam/robot_rx_pygame.py --search-model t26              # Astra (T26, F5): heatmap search area after 3 stops
+    python slam/robot_rx_pygame.py --search-model t26              # Lunar (T26, F5): heatmap search area after 3 stops
 
 People on the field: --people = how many can be there (1-4, default 4), --on-field = how many at start (default 1,
 or --people when given). Keys 0-4 set how many are on the field (0 = nobody), R lets them come and go on their own.
@@ -228,8 +228,9 @@ class Window:
                 lo = np.asarray(o["region"], float)
                 corners = [lo, (lo[0] + 1, lo[1]), lo + 1, (lo[0], lo[1] + 1)]
                 pg.draw.polygon(self.screen, RED, self.px(rel(corners)), 2)
-        from rx_funnels import displayed
-        self.funnels=displayed(o,S.fusion)
+        from rx_funnels import displayed, TrackColors
+        if not hasattr(self,'track_colors'):self.track_colors=TrackColors()
+        self.funnels=displayed(o,S.fusion,self.track_colors)
         if self.show_t5 and o.get("t5") is not None:
             self.draw_t5(rel, o["t5"])
         # CSI sensing zone while still. This overlay never changes the signal.
@@ -808,7 +809,7 @@ def main():
                         help="Use the original tracker without the stationary walking assistant")
     parser.add_argument("--search-model", choices=("default","t10","temporal","mobile","t26"), default=None,
                         help="Hidden walker search (default: mobile = Orbit, F3, history across up to three stops; "
-                             "t26 = Astra, F5; 'default' is the original T06 search, F4).")
+                             "t26 = Lunar, F5; 'default' is the original T06 search, F4).")
     parser.add_argument("--condition", choices=("clear", "fog_light", "smoke_medium", "smoke_dense", "stress"), default="clear")
     parser.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--demo", action="store_true", help="the scripted presentation story (slam/demo_scenario.py)")

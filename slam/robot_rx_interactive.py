@@ -374,6 +374,10 @@ class Simulator:
             self._stop_stream()
         if self.walk_assist is not None:
             self.walk_assist.clear_scene()
+            # The next inference may arrive after the next display frame.
+            out=getattr(self,'out',None)
+            if out is not None and out.pop('walk',{}).get('active'):
+                out['funnel']=None
         self.last_drive=time.perf_counter()
 
     def edit_person(self,slot,xy=None,behavior='Still'):
@@ -389,7 +393,7 @@ class Simulator:
             k=int(self.t*sim.FS)%len(self.person)
             if any(np.linalg.norm(self.walks[i][k]-xy)<.7 for i in active-{slot}):
                 raise ValueError('Too close to another person')
-            cycle=make_cycle(self,xy,behavior)
+            cycle=make_cycle(self,xy,behavior,[self.walks[i] for i in active-{slot}],k)
             cycle=np.roll(cycle,k%len(cycle),axis=0)
             self.path_edits[slot]=cycle
             self.walks[slot]=np.resize(cycle,self.walks[slot].shape)

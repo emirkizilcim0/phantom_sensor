@@ -58,12 +58,14 @@ def main():
         s.keys=set()
         s.step(ri.SCAN_DT)
         assert len(s.out['people_truth'])==2 and not ui.compare.stops
+        k=int(s.t*100)%len(s.person)
+        assert np.linalg.norm(s.walks[0][k]-s.walks[1][k])>=.7
         ui.until=0
         draw(w)
         if not live:w.pg.image.save(w.screen,str(smoke.DOC/'people.png'))
         for mode in ('Still','Breathe'):
             ui.action('cycle:1')
-            assert s.behaviors[1]==mode
+            assert s.behaviors[1]==mode,ui.note
         ui.action('remove:0')
         assert s.mask()==[False,True,False,False]
         if live:

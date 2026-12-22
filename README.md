@@ -20,12 +20,12 @@ python -B slam/robot_rx_pygame.py
 The Kiroshi loading screen runs while the models load and the radio simulation (Sionna ray tracing) starts.
 The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link is ready.
 
-![Astra showing a single funnel in a recorded validation scene](docs/reports/kiroshi_smooth/astra.png)
+![Lunar showing a single funnel in the simulator](docs/assets/simulator_t26.png)
 
 * **Default models.** The tracker is multi-person v4 (seven networks). The hidden-walker search is
   **Orbit (T12, F3)**: stop and listen for 4 s, and its three numbered 2 m search circles appear. It keeps
   evidence from up to three stops, so drive about a metre and listen again. Circle 1 is the main estimate.
-  **Astra (T26, F5)** shows a heatmap search area (purple) with a "look first" core (pink) after three stops.
+  **Lunar (T26, F5)** shows a heatmap search area (purple) with a "look first" core (pink) after three stops.
 * **Keys.** W/A/S/D drive. Stop to listen. H rotates the view, +/− zooms and Space pauses. T shows or hides
   the truth, M opens the model signals and V is presentation mode. C changes smoke or fog and 0–4 sets
   people on the field. The map starts dim. **B** toggles the brighter palette. Hover over a model to see its shortcut and version.
@@ -36,7 +36,7 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 | F2 | Echo (T11) | Combines windows over up to 8 s | `temporal` |
 | F3 | Orbit (T12), default | Uses evidence across stops | `mobile` |
 | F4 | Origin (T06) | Runs the original search | `default` |
-| F5 | Astra (T26) | Heatmap search area after three stops | `t26` |
+| F5 | Lunar (T26) | Heatmap search area after three stops | `t26` |
 
 * **Header eye.** The circular iris pulses while the robot listens. The Wi-Fi presence score controls the brightness.
 * **Performance.** F9 toggles FPS, simulation speed, drawing time and the share of wall time spent
@@ -51,7 +51,7 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 The artwork is drawn in code (`slam/kiroshi_theme.py` and `slam/optic_iris.py`). Regenerate it with
 `python -B scripts/brand/render_assets.py` (banner, logo, GIFs). Run
 `python -B scripts/brand/render_screenshots.py` for the display fixtures and regression test.
-The Astra example above uses three recorded validation stops. The two-track screenshot uses simulated track outputs.
+The Lunar example uses one recorded listen and two simulated earlier stops. The two-track screenshot uses simulated track outputs.
 
 <p align="center"><img src="docs/assets/kiroshi_eye.gif" width="360" alt="Kiroshi eye animation"></p>
 

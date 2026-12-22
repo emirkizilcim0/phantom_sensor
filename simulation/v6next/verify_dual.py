@@ -88,6 +88,16 @@ def ui(w):
             w.draw()
             w.pg.image.save(w.screen,str(DOC/'two_tracks_fixture.png'))
             w.caption=None
+            colors={f['track']:f['color'] for f in w.funnels}
+            # Keep the second track when the first leaves, then introduce
+            # another ID that used to collide with it in the four-color palette.
+            other=dict(people[0],id=6)
+            for group in ([people[1]],[other,people[1]],[people[1],other]):
+                s.out['people']=group
+                w.draw()
+                for f in w.funnels:
+                    assert f['color']==colors.setdefault(f['track'],f['color'])
+                assert len({f['color'] for f in w.funnels})==len(group)
     s.out.update(saved)
     w.ui.heat=saved_heat
     for mode in ('default','t10','temporal','mobile','t26'):
@@ -98,7 +108,12 @@ def ui(w):
         if s.out.get('walk',{}).get('active'):
             f,=w.funnels
             assert contains(f,f['origin'],s.out['walk']['regions'][0])
+    assistant.last_seen=s.t
+    assistant.previous_visible=True
+    assistant.tracker_sector={'state':'track'}
     assistant.clear_scene()
+    assert np.isneginf(assistant.last_seen) and not assistant.previous_visible
+    assert assistant.tracker_sector is None and assistant.current is None
     assert not c.stops and not c.scans and not c.outputs
 if __name__=='__main__':
     import sys

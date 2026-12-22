@@ -54,6 +54,9 @@ class WalkAssist:
 
     def clear_scene(self):
         self.reset()
+        self.last_seen=-np.inf
+        self.previous_visible=False
+        self.tracker_sector=None
         if self.compare is not None:self.compare.clear()
 
     def reset(self):

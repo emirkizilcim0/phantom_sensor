@@ -26,7 +26,7 @@ AMBER = (255, 176, 64)
 ALERT = (255, 134, 148)
 
 # Display aliases only. Saved checkpoints, comparison IDs and CLI flags stay stable.
-MODEL_NAMES = dict(default="Origin", t10="Pulse", temporal="Echo", mobile="Orbit", t26="Astra")
+MODEL_NAMES = dict(default="Origin", t10="Pulse", temporal="Echo", mobile="Orbit", t26="Lunar")
 MODEL_INFO = {
     'default': ('F4', 'T06', 'Original search'),
     't10': ('F1', 'T10', 'Single listen'),
