@@ -3,7 +3,7 @@
 # Starts when every t1 build exists OR slam_out/mp_v2/GO exists (then with the t1 builds made so far).
 # Writes only to slam_out/mp_v2/ (the installed v1 networks are never touched). Each training keeps its best
 # validation checkpoint, and step 0 = the v1 weights, so v2 can only equal or beat v1 on validation.
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/day.progress
 log() { echo "$1 $(date +%H:%M)" >> $P; }
 mkdir -p slam_out/mp_v2

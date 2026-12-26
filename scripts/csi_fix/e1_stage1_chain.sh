@@ -1,6 +1,6 @@
 #!/bin/bash
 # E1 Stage 1 chain (14 Dec 2026). Do not edit while running. Total GPU budget 7.7 h (render + training).
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 L=slam_out/v6/e1/stage1_chain.log
 R=slam_out/v6/e1/stage1_render.log
 until grep -q STAGE1_RENDER_EXIT $R; do sleep 30; done

@@ -1,4 +1,4 @@
-# Kiroshi Optics · Capstone research records
+# Phantom Sensor · Capstone research records
 
 **[Final Orbit report and Tuesday presentation guide](final_defense_2026-12-20/README.md)** | All 31 Transfers, Orbit rescoring, a T31 walk audit, prior work and the hardware plan.
 

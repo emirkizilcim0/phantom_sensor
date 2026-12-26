@@ -1,8 +1,10 @@
 > **This project is completed for the SE4009 Software Engineering Capstone Design I course at Muğla Sıtkı Koçman University under the supervision of Assoc. Prof. Dr. Selim Yılmaz.**
 
-![Kiroshi Optics](docs/assets/kiroshi_banner.png)
+![Phantom Sensor: Map-free Mobile Wi-Fi CSI and LiDAR Human Search and Location Detection](docs/assets/phantom_banner.png)
 
-# kiroshi_optics
+# Phantom Sensor
+
+**Map-free Mobile Wi-Fi CSI and LiDAR Human Search and Location Detection**
 
 A search robot with a 2-D LiDAR and one Wi-Fi receiver that finds people in smoke, fog and unfamiliar buildings,
 including people hidden behind walls. Every decision about people is made by trained neural networks; physics
@@ -15,10 +17,10 @@ lives only in the simulator. **Semester 1 results and what was learned:
 python -B slam/robot_rx_pygame.py
 ```
 
-<p align="center"><img src="docs/assets/kiroshi_loading.gif" width="720" alt="Kiroshi Optics loading screen"></p>
+<p align="center"><img src="docs/assets/phantom_loading.gif" width="720" alt="Phantom Sensor loading screen"></p>
 
-The Kiroshi loading screen runs while the models load and the radio simulation (Sionna ray tracing) starts.
-The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link is ready.
+The loading screen runs while the models load and the radio simulation (Sionna ray tracing) starts.
+The mark's two orbits turn, and its pupil is a live Wi-Fi icon. Press any key to enter once the radio link is ready.
 
 ![Lunar showing a single funnel in the simulator](docs/assets/simulator_t26.png)
 
@@ -38,9 +40,9 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 | F4 | Origin (T06) | Runs the original search | `default` |
 | F5 | Lunar (T26) | Heatmap search area after three stops | `t26` |
 
-* **Header eye.** The circular iris pulses while the robot listens. The Wi-Fi presence score controls the brightness.
+* **Header mark.** The Wi-Fi icon in its pupil pulses while the robot listens. The Wi-Fi presence score controls the brightness.
 * **Performance.** F9 toggles FPS, simulation speed, drawing time and the share of wall time spent
-  processing sensor updates. See the [Windows preview and performance notes](docs/reports/kiroshi_smooth/README.md).
+  processing sensor updates. See the [Windows preview and performance notes](docs/reports/ui_smooth/README.md).
 * **Options.** `--search-model default` starts with the original search. `--on-field 3 --come-and-go
   --condition smoke_medium` gives a harder scene. `--demo` runs the scripted presentation story.
 
@@ -48,12 +50,12 @@ The eye's pupil is a live Wi-Fi icon. Press any key to enter once the radio link
 |---|---|
 | ![Signals page](docs/assets/simulator_signals.png) | ![Two tracks](docs/assets/simulator_tracks.png) |
 
-The artwork is drawn in code (`slam/kiroshi_theme.py` and `slam/optic_iris.py`). Regenerate it with
+The artwork is drawn in code (`slam/phantom_theme.py`, `slam/optic_iris.py` and `slam/phantom_mark.py`). Regenerate it with
 `python -B scripts/brand/render_assets.py` (banner, logo, GIFs). Run
 `python -B scripts/brand/render_screenshots.py` for the display fixtures and regression test.
 The Lunar example uses one recorded listen and two simulated earlier stops. The two-track screenshot uses simulated track outputs.
 
-<p align="center"><img src="docs/assets/kiroshi_eye.gif" width="360" alt="Kiroshi eye animation"></p>
+<p align="center"><img src="docs/assets/phantom_eye.gif" width="360" alt="Phantom Sensor mark, animated"></p>
 
 ## Multi-person system (December 2026, current default)
 

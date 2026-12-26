@@ -1,7 +1,7 @@
 #!/bin/bash
 # 13 Dec: rerun ONLY the listening-policy experiment (same settings as final_chain.sh), with failure checks.
 # The three-stop spatial evaluation in final_chain.sh is not touched. Progress: slam_out/listening/rerun.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/listening/rerun.progress; log() { echo "$(date +%H:%M) $1" >> $P; }
 fail() { log "FAILED: $1"; exit 1; }
 LP=simulation/robot_testing/listening_policy.py; WIFI=slam_out/csi_fix/csi_presence_free_v5e.pt

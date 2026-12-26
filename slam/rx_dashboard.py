@@ -1,9 +1,9 @@
 """Pygame operator console. Rendering and scenario controls only."""
 import time
 import numpy as np
-import kiroshi_theme as th
+import phantom_theme as th
 
-# Kiroshi dark neon theme (kiroshi_theme.py). INK is the main text colour, CARD the card fill.
+# Phantom Sensor dark neon theme (phantom_theme.py). INK is the main text colour, CARD the card fill.
 INK=th.hexc(th.TEXT)
 MUTED=th.hexc(th.SUB)
 DIMC=th.hexc(th.DIM)
@@ -418,8 +418,8 @@ class Dashboard:
         self.pg.draw.line(self.screen,LINE,(x,0),(x,840),1)
         state='Driving' if o['driving'] else {'streaming':'Listening','idle':'Stopped','starting':'Starting','error':'Radio error'}.get(c['state'],'Offline')
         self.header_eye(x+38,34,state=='Listening',c.get('score'))
-        self.text(left+56,23,'K I R O S H I',20,INK,True)
-        self.text(left+190,24,'O P T I C S',15,PURPLE,True)
+        self.text(left+56,23,'P H A N T O M',20,INK,True)
+        self.text(left+212,24,'S E N S O R',15,PURPLE,True)
         self.box((x+1,0,3,68),PURPLE,0)
         self.text(left+56,48,f"{w.args.area}   ·   {s.t:05.1f} s   ·   {s.cond_name}",14,MUTED)
         self.text(x+478,22,state,16,TEAL if state=='Listening' else INK,True,'right')

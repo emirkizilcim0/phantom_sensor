@@ -2,7 +2,7 @@
 
 **20 December 2026 · Simulation · No training**
 
-**Decision: show the heatmap as the main search display.** The rule in [RULE.md](RULE.md) was written before any comparison was computed, and it passed. The Astra (T26, F5) funnel stays on screen as a thin outline.
+**Decision: show the heatmap as the main search display.** The rule in [RULE.md](RULE.md) was written before any comparison was computed, and it passed. The Lunar (T26, F5) funnel stays on screen as a thin outline.
 
 ![Simulator with the heatmap search area and core](../../assets/simulator_t26.png)
 

@@ -1,6 +1,6 @@
 # Claude Opus 5.5 — Finish GPU-B-lite and diagnose unseen-room localization
 
-Work in the existing kiroshi_optics checkout. Read the current files first. Preserve all active processes, caches, checkpoints, experiment histories and the original acceptance criteria. Keep chat output short. Put the detailed evidence, reproducible commands and next experiment design in the project reports.
+Work in the existing Phantom Sensor checkout. Read the current files first. Preserve all active processes, caches, checkpoints, experiment histories and the original acceptance criteria. Keep chat output short. Put the detailed evidence, reproducible commands and next experiment design in the project reports.
 
 ## Objective and limits
 

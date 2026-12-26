@@ -1,7 +1,7 @@
 # Tuesday | The talk in five minutes
 
 **Opening, 30 seconds**  
-“If I show a dot behind a wall, how do I know the robot detected someone there? Perhaps it remembers a person who disappeared a second ago. Perhaps the map leaves only one likely hiding place. I built Kiroshi Optics to separate those explanations from the contribution of Wi-Fi.”
+“If I show a dot behind a wall, how do I know the robot detected someone there? Perhaps it remembers a person who disappeared a second ago. Perhaps the map leaves only one likely hiding place. I built Phantom Sensor to separate those explanations from the contribution of Wi-Fi.”
 
 ## 0:30 to 1:15 | What I built
 
@@ -38,7 +38,7 @@ From the project root run `python -B slam/robot_rx_pygame.py`. Start before your
 | 5 | Reveal truth. If there is a miss, explain it. | “The sector can be wrong. A good distance estimate can still point through the wrong wall.” |
 | 6 | Use C to change the condition and 0 to 4 to change people. | “This evaluates a different difficulty. Visible tracking does not imply hidden multi-person localization.” |
 
-**Useful keys** | Space pauses. H rotates the view. Plus and minus zoom. B changes map brightness. F9 shows performance. F1 Pulse, F2 Echo, F3 Orbit, F4 Origin, F5 Astra. A cold start may take time.
+**Useful keys** | Space pauses. H rotates the view. Plus and minus zoom. B changes map brightness. F9 shows performance. F1 Pulse, F2 Echo, F3 Orbit, F4 Origin, F5 Lunar. A cold start may take time.
 
 ## If a result does not appear
 

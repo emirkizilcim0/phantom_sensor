@@ -6,7 +6,7 @@ assigns display cells to their nearest track and never changes a detection.
 import numpy as np
 from models.funnel import dynamic_funnel
 
-COLORS=((255,160,64),(64,214,255),(255,64,170),(168,92,255))   # neon on the dark map (kiroshi_theme)
+COLORS=((255,160,64),(64,214,255),(255,64,170),(168,92,255))   # neon on the dark map (phantom_theme)
 
 class TrackColors:
     """Window-local colors keyed by detector ID, independent of list order."""

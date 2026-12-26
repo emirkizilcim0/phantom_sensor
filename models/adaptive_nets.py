@@ -1,4 +1,4 @@
-"""Context-conditioned networks for Kiroshi v6 (13 Dec 2026, PROTOTYPES; nothing installed). Rules:
+"""Context-conditioned networks for Phantom Sensor v6 (13 Dec 2026, PROTOTYPES; nothing installed). Rules:
 slam_out/adaptive_sensing/rules.txt. All human-related outputs are network outputs; no propagation formula, detour,
 wall count, Bayesian update or fixed coefficient. models/active_sensing_nets.py is kept unchanged for comparison.
 

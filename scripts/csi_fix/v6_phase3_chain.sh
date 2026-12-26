@@ -1,6 +1,6 @@
 #!/bin/bash
 # v6 Phase 3 GPU chain (13 Dec 2026). Do not edit while running. Each step has its own budget (minutes).
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 L=slam_out/v6/phase3_observability/chain.log
 S=simulation/robot_testing/v6_geometry_audit.py
 echo "$(date +%T) START candidates" >> $L

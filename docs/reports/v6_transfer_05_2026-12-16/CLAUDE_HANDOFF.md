@@ -2,7 +2,7 @@
 
 Take ownership of Transfer 05 now. Implement, train, test and document it. Do not stop at a research proposal. Keep updates short and milestone-based to conserve usage. Emir wants the localization model itself and an opt-in integration in the existing simulator, not a new web replay.
 
-Work in C:\Users\Emir\Desktop\Capstone Project\project\kiroshi_optics. Read the latest docs/reports/v6_transfer_05_2026-12-16 files, the Transfer 04 report, and simulation/v6next/t5_*.py. Inspect the actual files in slam_out/v6_next/transfer_05, the ledger and running processes before doing anything. Resume from the first missing verified stage. Do not overwrite prior results, rerun finished jobs, or compete for GPU.
+Work in the Phantom Sensor checkout. Read the latest docs/reports/v6_transfer_05_2026-12-16 files, the Transfer 04 report, and simulation/v6next/t5_*.py. Inspect the actual files in slam_out/v6_next/transfer_05, the ledger and running processes before doing anything. Resume from the first missing verified stage. Do not overwrite prior results, rerun finished jobs, or compete for GPU.
 
 Emir wants improved unseen-room localization with a learned temporal Wi-Fi model and learned fusion that can defer to the map, usable from slam/robot_rx_pygame.py. Focus on model quality and that interface. No separate HTML demo. Simulation only, one transmitter and single mobile Rx. No empty-room input, prior plan, calibration, ground truth, future observations, math location solver or formula teacher in inference. Preserve installed models, sealed Area_6 and Proc_49–56, and defaults. No hardware, commits or deployment.
 

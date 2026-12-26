@@ -1,4 +1,4 @@
-# Kiroshi Optics | Model baseline before E1
+# Phantom Sensor | Model baseline before E1
 
 14 December 2026  ·  Istanbul  ·  Historical results only
 

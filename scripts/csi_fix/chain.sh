@@ -1,6 +1,6 @@
 #!/bin/bash
 # 13 Dec: CSI parsing fix -> caches -> Wi-Fi v5e (v5 recipe) -> comparison. Progress: slam_out/csi_fix/progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/csi_fix/progress; log() { echo "$(date +%H:%M) $1" >> $P; }
 export KIROSHI_CSI_LAYOUT=espressif
 log "caches start"

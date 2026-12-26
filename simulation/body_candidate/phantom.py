@@ -1,4 +1,4 @@
-"""Standing, source-independent mesh candidates for the Kiroshi radio simulator.
+"""Standing, source-independent mesh candidates for the Phantom Sensor radio simulator.
 
 Metres, +Z up, origin between the feet. At yaw zero the chest faces +Y.
 All dimensions are simulation assumptions. See README.md for limitations.

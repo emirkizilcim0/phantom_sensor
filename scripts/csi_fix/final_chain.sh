@@ -1,7 +1,7 @@
 #!/bin/bash
 # 13 Dec: after the pilot render -> Task 1 dev evaluation, (expand dev if promising), test renders,
 # Task 5 travel-cost tuning (dev) and test closed loop, then Task 1 final test (once). Progress: slam_out/final_chain.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/final_chain.progress; log() { echo "$(date +%H:%M) $1" >> $P; }
 SF=simulation/robot_testing/spatial_feasibility.py; LP=simulation/robot_testing/listening_policy.py
 WIFI=slam_out/csi_fix/csi_presence_free_v5e.pt

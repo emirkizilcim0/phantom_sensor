@@ -1,6 +1,6 @@
 #!/bin/bash
 # 6 Dec: everything after the renders, resumable (each step skips what is done). Progress: slam_out/day.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/day.progress
 log() { echo "$1 $(date +%H:%M)" >> $P; }
 export KIROSHI_BUILD_GPU=1

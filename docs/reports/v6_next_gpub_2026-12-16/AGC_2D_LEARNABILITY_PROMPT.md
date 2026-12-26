@@ -1,6 +1,6 @@
 # Claude Opus 5.5 — Can the V6 training pipeline learn two independent coordinates from CSI?
 
-I approve **one diagnostic learnability experiment only**, with a hard cap of **600 additional GPU seconds total**. Work in the existing kiroshi_optics checkout. Preserve GPU-B-lite and do not restart it. Proceed through the approved CPU checks, bounded GPU diagnostic and report without requesting routine confirmations. Stop at the decision point. Keep chat concise and put detailed findings in the project reports.
+I approve **one diagnostic learnability experiment only**, with a hard cap of **600 additional GPU seconds total**. Work in the existing Phantom Sensor checkout. Preserve GPU-B-lite and do not restart it. Proceed through the approved CPU checks, bounded GPU diagnostic and report without requesting routine confirmations. Stop at the decision point. Keep chat concise and put detailed findings in the project reports.
 
 ## 1. The question
 

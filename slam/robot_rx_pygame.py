@@ -51,7 +51,7 @@ for p in (ROOT, ROOT / "slam"):
 from robot_rx_interactive import SCAN_DT, Simulator  # noqa: E402
 from simulation import s3dis_robot_mission as sim  # noqa: E402
 from rx_canvas import Chart
-import kiroshi_theme as th  # noqa: E402
+import phantom_theme as th  # noqa: E402
 
 W, H, MAP = 1340, 840, 840
 GREEN, RED, BLUE, TX_COL, GRAY = (40, 220, 140), (255, 84, 112), th.CYAN, (255, 64, 170), th.SUB
@@ -66,7 +66,7 @@ class Window:
 
         self.pg, self.args = pygame, args
         pygame.init()
-        pygame.display.set_caption("Kiroshi Optics  ·  Robot Rx simulator  ·  W/A/S/D drive, stop to listen")
+        pygame.display.set_caption("Phantom Sensor  ·  Robot Rx simulator  ·  W/A/S/D drive, stop to listen")
         self.screen = pygame.display.set_mode((W, H))
         pygame.display.set_icon(th.icon(pygame))
         self.splash, self.t0 = th.Splash(pygame, self.screen), time.monotonic()
@@ -849,7 +849,7 @@ def main():
     win = Window(args)
     while win.sim.cond_name != args.condition:
         win.sim.next_condition()
-    if not args.selftest and args.record is None:          # animated Kiroshi loading screen until the radio is ready
+    if not args.selftest and args.record is None:          # animated loading screen until the radio is ready
         win.intro()
     if args.demo:                                           # start the story only when the radio simulation is ready
         while win.sim.csi["state"] == "starting":

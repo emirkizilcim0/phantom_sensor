@@ -4,7 +4,7 @@
 # whose file already exists, so this renders only the missing 268 at the same locked settings.
 # Budget: render cap 5.9 h total, render + training 7.7 h total (unchanged).
 # Up to 3 render attempts in case the CUDA fault recurs; each attempt's wall time is counted.
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 L=slam_out/v6/e1/stage1_chain.log
 R=slam_out/v6/e1/stage1_render_resume.log
 USED=3.54

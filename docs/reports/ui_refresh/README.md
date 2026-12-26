@@ -1,10 +1,10 @@
-# Kiroshi Optics | Simulator refresh
+# Phantom Sensor | Simulator refresh
 
-Run `python -B slam/robot_rx_pygame.py` from the project root. **Astra** remains the default. F1–F5 select Pulse, Echo, Orbit, Origin and Astra. Hover to see the transfer number. B toggles brightness, F9 toggles performance, T toggles ground truth, V enters presentation mode, and M opens the signals page. A numbered circle is a proposed search area. Three circles can represent one hidden person.
+Run `python -B slam/robot_rx_pygame.py` from the project root. **Lunar** remains the default. F1–F5 select Pulse, Echo, Orbit, Origin and Lunar. Hover to see the transfer number. B toggles brightness, F9 toggles performance, T toggles ground truth, V enters presentation mode, and M opens the signals page. A numbered circle is a proposed search area. Three circles can represent one hidden person.
 
 [Original scene](before.png) · [Updated scene](astra.png) · [Presentation](presentation.png) · [People](people.png) · [Signals](signals.png) · [Startup](boot.png)
 
-![Astra validation replay](astra.png)
+![Lunar validation replay](astra.png)
 
 The first two screenshots show the same W9_22007 validation walk with three recorded listens. Its search sector was unchanged at 150°, 1.25–5.44 m. There was no training, threshold change or promotion. No external artwork was embedded.
 

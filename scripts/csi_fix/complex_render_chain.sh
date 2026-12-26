@@ -1,7 +1,7 @@
 #!/bin/bash
 # 13 Dec: complex-CSI and multi-frequency simulator renders (DEVELOPMENT rooms only) - start only after the
 # protected pipeline (final_chain + two-window/three-state) has finished. Progress: slam_out/complex_csi/render.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/complex_csi/render.progress; log() { echo "$(date +%H:%M) $1" >> $P; }
 until grep -q "FINAL_CHAIN_DONE\|FAILED" slam_out/final_chain.progress 2>/dev/null && grep -q "^saved" slam_out/three_state/run.log 2>/dev/null; do sleep 120; done
 log "protected pipeline finished; complex renders start"

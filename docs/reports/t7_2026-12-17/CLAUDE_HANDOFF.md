@@ -1,6 +1,6 @@
 # Claude Opus 5.5 continuation prompt
 
-Continue the Wi-Fi robot capstone in the current kiroshi_optics workspace. Read docs/reports/t7_2026-12-17/README.md, docs/reports/walking_2026-12-17/README.md and slam_out/v6_next/transfer_07/{rules.txt,rooms.json,audit.json,validation.json,test.json} before editing. Treat Transfer 07 as a completed conditional experiment. Do not repeat it or overwrite these files. Keep the existing Pygame default operational and preserve all unrelated edits.
+Continue the Wi-Fi robot capstone in the current Phantom Sensor workspace. Read docs/reports/t7_2026-12-17/README.md, docs/reports/walking_2026-12-17/README.md and slam_out/v6_next/transfer_07/{rules.txt,rooms.json,audit.json,validation.json,test.json} before editing. Treat Transfer 07 as a completed conditional experiment. Do not repeat it or overwrite these files. Keep the existing Pygame default operational and preserve all unrelated edits.
 
 The goal is joint detection and localization of never-seen humans in unfamiliar simulated indoor buildings. One robot-mounted single-antenna Rx, one registered Tx, no empty-room reference supplied to inference, no prior floor plan, no labels or privileged scene inputs at inference. Use supervised learned decisions. Physical calculations belong in simulation and offline checks. No hardware, sealed Area 6, Proc_49–56, checkpoint replacement or commits. Check C and D first. Use D for bulky output if C runs low. Keep an auditable compute log and stop at a decision point.
 

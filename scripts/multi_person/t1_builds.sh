@@ -1,7 +1,7 @@
 #!/bin/bash
 # 6 Dec evening: a second training build per training mission, always harsh (smoke / fog / glass / sun ...),
 # CPU-only. PROCS = workers. Writes T1_BUILDS_DONE only when every t1 build exists.
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 export KIROSHI_BUILD_GPU=0 CUDA_VISIBLE_DEVICES=""
 python -u -m models.multi_frames build --set train --train-tag t1 --procs ${PROCS:-2} >> slam_out/build_mp_t1.log 2>&1 \
   || { echo "t1 builder stopped $(date +%H:%M)" >> slam_out/build_mp_t1.log; exit 1; }

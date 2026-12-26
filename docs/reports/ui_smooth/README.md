@@ -1,10 +1,10 @@
-# Kiroshi Optics | Live frame pacing and inference checks
+# Phantom Sensor | Live frame pacing and inference checks
 
-[Live simulator capture](live.png) · [Astra replay](astra.png) · [Eye animation](../../assets/kiroshi_eye.gif) · [Loading animation](../../assets/kiroshi_loading.gif) · [Raw frame times](timing.csv)
+[Live simulator capture](live.png) · [Lunar replay](astra.png) · [Eye animation](../../assets/phantom_eye.gif) · [Loading animation](../../assets/phantom_loading.gif) · [Raw frame times](timing.csv)
 
 ## Windows test
 
-A 1340 × 840 window ran the simulator on Area_1 with Astra and live Sionna radio synthesis. The preview injected turn input for three seconds and forward input for three more, then released the keys to start listening. Startup time is excluded.
+A 1340 × 840 window ran the simulator on Area_1 with Lunar and live Sionna radio synthesis. The preview injected turn input for three seconds and forward input for three more, then released the keys to start listening. Startup time is excluded.
 
 | Phase | Display FPS | Median frame | P95 | P99 |
 |---|---:|---:|---:|---:|

@@ -2,7 +2,7 @@
 # Step 2 (12 Dec 2026), unattended: builds -> Wi-Fi network v5 -> presence / localization / fusion -> tests.
 # Rule written before training: slam_out/step2/install_rule.txt. Nothing is installed here.
 # Progress: slam_out/step2/chain.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/step2/chain.progress
 log() { echo "$(date +%H:%M) $1" >> $P; }
 mkdir -p slam_out/step2

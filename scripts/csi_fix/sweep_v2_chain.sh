@@ -1,6 +1,6 @@
 #!/bin/bash
 # 13 Dec: observability sweep v2 - starts only after the multi-frequency renders finished (GPU free). Budget-guarded.
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/observability_sweep/v2.progress; log() { echo "$(date +%H:%M) $1" >> $P; }
 until grep -q "multi-frequency renders:" slam_out/complex_csi/render.progress 2>/dev/null; do sleep 60; done
 log "GPU free (multi-frequency renders done); smoke test"

@@ -406,7 +406,7 @@ class View:
         self.pg, self.size, self.span = pygame, size, span
         pygame.init()
         self.screen = pygame.display.set_mode((size, size + 60))
-        pygame.display.set_caption("Kiroshi robot - live")
+        pygame.display.set_caption("Phantom Sensor - live")
         self.font = pygame.font.SysFont("consolas", 15)
 
     def px(self, xy, robot):

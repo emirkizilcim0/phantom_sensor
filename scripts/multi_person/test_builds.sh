@@ -1,7 +1,7 @@
 #!/bin/bash
 # 6 Dec: test builds CPU-only (GPU build workers reserved ~4.3 GB of commit each). PROCS = workers (default 2).
 # Stops if a builder is stopped (memory watchdog) and writes TEST_BUILDS_DONE only when every test build exists.
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 export KIROSHI_BUILD_GPU=0 CUDA_VISIBLE_DEVICES=""
 SETS=${SETS:-"test_area6 test_procedural test_rooms"}
 for s in $SETS; do

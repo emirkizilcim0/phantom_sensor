@@ -1,4 +1,4 @@
-# Kiroshi Optics
+# Phantom Sensor
 ## Can a robot find someone it has never seen?
 
 **Semester 1 research report | 21 December 2026 | Simulation and recorded-data studies**
@@ -97,7 +97,7 @@ The networks learn detection, spatial scores, fusion and association. SLAM, timi
 | F2 | Echo / T11 | Overlapping observations at a stop, up to eight seconds |
 | F3 | Orbit / T12 | Default. One to three stopped observations |
 | F4 | Origin / T06 | Original walking alert and search suggestions |
-| F5 | Astra / T26 | Heatmap search area and priority core after three stops |
+| F5 | Lunar / T26 | Heatmap search area and priority core after three stops |
 
 ## What an operator sees
 
@@ -507,7 +507,7 @@ With 152 new layouts across splits, the model used early geometry, causal accumu
 
 ## T24 | A safer first region
 
-On 384 ordinary walks, reordering an existing list reduced severe errors from 90 to 71. It saved 23 and introduced four. Median error fell from 2.82 to 2.38 m and first hits rose from 40.6% to 43.5%. The primary rule passed. On 192 range-matched walks, P90 increased by about 0.053 m, triggering the deployment hold. The later Astra display uses this ordering as a component.
+On 384 ordinary walks, reordering an existing list reduced severe errors from 90 to 71. It saved 23 and introduced four. Median error fell from 2.82 to 2.38 m and first hits rose from 40.6% to 43.5%. The primary rule passed. On 192 range-matched walks, P90 increased by about 0.053 m, triggering the deployment hold. The later Lunar display uses this ordering as a component.
 
 ## T25 | Pay attention to area
 
@@ -534,9 +534,9 @@ First-sector coverage moved from 45.8% to 49.0% ordinary and 43.8% to 47.2% matc
 
 ## T28 | Separate interface success from model success
 
-The Pygame change passed checks for zero through four track outputs, display toggles and 24 comparisons with the single-sector reference. Multiple tracks were injected for part of this check. The new T28 network missed promotion. The **baseline columns below represent the historical single-sector Astra configuration** on T28's occupied walks.
+The Pygame change passed checks for zero through four track outputs, display toggles and 24 comparisons with the single-sector reference. Multiple tracks were injected for part of this check. The new T28 network missed promotion. The **baseline columns below represent the historical single-sector Lunar configuration** on T28's occupied walks.
 
-| T28 evaluation | Astra ordinary | New ordinary | Astra matched | New matched |
+| T28 evaluation | Lunar ordinary | New ordinary | Lunar matched | New matched |
 |---|---:|---:|---:|---:|
 | Funnel contains target | 60.8% | 62.5% | 59.7% | 56.9% |
 | First within 2 m | 34.4% | 33.3% | 22.9% | 23.6% |
@@ -564,7 +564,7 @@ T31 tried to detect a wrong sector, generate alternatives and decide whether ano
 
 | Coverage at 24.24 s | Ordinary, 36 buildings | Matched, 18 buildings |
 |---|---:|---:|
-| Keep original Astra sector | 180 / 288 | 69 / 144 |
+| Keep original Lunar sector | 180 / 288 | 69 / 144 |
 | Correct with three listens | 178 / 288 | 71 / 144 |
 | Always use four | 180 / 288 | 71 / 144 |
 | Learned decision | 179 / 288 | 71 / 144 |
@@ -575,7 +575,7 @@ The miss detector's AUC was 0.544 ordinary and 0.533 matched. On ordinary walks 
 
 ## Why the stop decision was justified
 
-The model had little useful choice. An ideal selector among its proposed sectors could cover only nine more ordinary cases, a maximum +3.13 points. A perfect choice between its skip and listen outcomes would reach 181 of 288, just one above keeping Astra. These are limits of the candidates and trained actions tested here.
+The model had little useful choice. An ideal selector among its proposed sectors could cover only nine more ordinary cases, a maximum +3.13 points. A perfect choice between its skip and listen outcomes would reach 181 of 288, just one above keeping Lunar. These are limits of the candidates and trained actions tested here.
 
 The first point never changed. For 34 of 108 missed ordinary cases the audited fixed-area sector family could not cover both person and point one. For 74 a solution existed, but the model rarely proposed it. A further data issue remains. At the extension boundary, 340 of 512 training walks turned over 45 degrees versus zero of 288 fresh ordinary walks.
 
@@ -585,7 +585,7 @@ The first point never changed. For 34 of 108 missed ordinary cases the audited f
 
 # A fresh audit of the 432 saved walks
 
-I regrouped the T31 walk-level file by whether the original Astra sector covered the person at 24.24 seconds. No predictions or thresholds were changed. These are descriptive checks of previously evaluated cases. The analysis uses the true endpoint after the fact.
+I regrouped the T31 walk-level file by whether the original Lunar sector covered the person at 24.24 seconds. No predictions or thresholds were changed. These are descriptive checks of previously evaluated cases. The analysis uses the true endpoint after the fact.
 
 | Original sector at scoring | Walks | First under 2 m | First over 6 m | Median |
 |---|---:|---:|---:|---:|
@@ -657,7 +657,7 @@ This is a project contribution. It does not assert priority over the field. The 
 
 # What the simulator proves on screen
 
-![A live simulated scene from the Windows performance preview](../kiroshi_smooth/live.png)
+![A live simulated scene from the Windows performance preview](../ui_smooth/live.png)
 
 **Read the image in layers.** The map comes from sensing and display state. A visible track can be strongly supported by LiDAR. The radio indicator describes activity. The sector and circles are search hypotheses. Turning off the ground-truth overlay removes the evaluator's answer from view.
 
@@ -667,7 +667,7 @@ The Windows preview at 1340 by 840 with live Sionna synthesis averaged 59.8 disp
 
 An ordered worker computes sensor steps while the screen draws the latest completed snapshot. Camera smoothing affects display coordinates. In the headless recorded Origin replay rerun for this report, all 279 compared arrays matched exactly over 54 steps. This supports the threading change on that input. It does not verify new-room accuracy or guarantee sustained 60 FPS.
 
-**Evidence** | kiroshi_smooth timing.csv and live.png, simulation/v6next/ui_parity.py. The cover is a separate Orbit development replay. Performance figures predate the final model choice.
+**Evidence** | ui_smooth timing.csv and live.png, simulation/v6next/ui_parity.py. The cover is a separate Orbit development replay. Performance figures predate the final model choice.
 
 ---
 
@@ -728,7 +728,7 @@ This report summarizes the project state on 21 December 2026. It uses the workin
 | Body models and E2 caveats | slam_out/v6/e2_pilots, body_rf under v6 and docs/reports/body_candidates_2026-12-15 |
 | GPU-A, GPU-B and controls | slam_out/v6_next, its GPU-B erratum and the corresponding docs/reports/v6_next folders |
 | T01 to T31 | The companion index maps each number to the actual study folder, including T08's three phases. |
-| Current simulator and hardware | docs/reports/kiroshi_smooth and real_esp32_pilot_2026-12-15 under docs/reports |
+| Current simulator and hardware | docs/reports/ui_smooth and real_esp32_pilot_2026-12-15 under docs/reports |
 
 ## What was checked for this synthesis
 
@@ -828,6 +828,6 @@ Of 192 walks, the first point was within 2 m on 63. Checking the second and thir
 
 At matched ranges, T22 found 93 of 256 bearings within 45 degrees for both routes. T31 showed that its proposed sector replacements had too little potential to reach their target. These tests explain why selecting the last experiment number would be a poor version policy.
 
-**Optional display comparison** | F3 Orbit focus highlights blue high-scoring cells using roughly 70% of its standalone sector area. F5 Astra has a separate purple heatmap area and pink priority core. On previously used T26 walks, the drawn heatmap covered 82.3% ordinary versus 66.0% for the equal-area wedge, and 65.3% versus 53.5% matched. The area can break into several pieces. This was a display reanalysis with no new training. None of those values is Orbit accuracy.
+**Optional display comparison** | F3 Orbit focus highlights blue high-scoring cells using roughly 70% of its standalone sector area. F5 Lunar has a separate purple heatmap area and pink priority core. On previously used T26 walks, the drawn heatmap covered 82.3% ordinary versus 66.0% for the equal-area wedge, and 65.3% versus 53.5% matched. The area can break into several pieces. This was a display reanalysis with no new training. None of those values is Orbit accuracy.
 
 **Closing line** | “I built a robot that recommends where to search, then tested whether the recommendation comes from the map, recent history or Wi-Fi. The limits of that evidence are part of my result.”

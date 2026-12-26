@@ -2,7 +2,7 @@
 # 6 Dec evening: after round-2 training, (1) validation gate: the v2 fusion network must beat v1's validation score
 # (presence / localization start from v1, so their best checkpoint is never below v1 on validation);
 # (2) only then the unseen test, two evaluators in parallel, compared run by run with v1 (models/compare_mp.py).
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/day.progress
 log() { echo "$1 $(date +%H:%M)" >> $P; }
 until grep -q "v2 fusion:" $P || grep -q "v2 .*FAILED" $P; do sleep 30; done

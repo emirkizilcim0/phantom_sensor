@@ -1,4 +1,4 @@
-"""Headless screenshots of the Kiroshi-themed simulator for the README (recorded radio, no GPU).
+"""Headless screenshots of the Phantom Sensor simulator for the README (recorded radio, no GPU).
 
     python -B scripts/brand/render_screenshots.py
 

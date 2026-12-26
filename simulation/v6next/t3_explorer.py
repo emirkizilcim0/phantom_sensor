@@ -41,7 +41,7 @@ input[type=range]{width:100%;accent-color:teal}b{font-weight:650}button{font:inh
 #result{background:#e9f3ee;padding:11px;border-radius:6px;font-weight:600}.legend{font-size:14px;margin:10px 0}.legend span{white-space:nowrap;margin-right:14px}
 @media(max-width:770px){main{display:flex;flex-direction:column}body{padding:17px}aside{order:-1}.metrics{margin:7px 0}}
 </style>
-<small>KIROSHI OPTICS &nbsp; / &nbsp; SIMULATED SEARCH &nbsp; / &nbsp; TRANSFER 03</small>
+<small>PHANTOM SENSOR &nbsp; / &nbsp; SIMULATED SEARCH &nbsp; / &nbsp; TRANSFER 03</small>
 <h1>Where would the robot search?</h1>
 <p>Explore 54 unseen buildings. Each mission has one hidden person. The robot receives only its own LiDAR observations, measured poses and, for selected models, Wi-Fi.</p>
 <main><div><canvas id="scene" width="864" height="864" aria-label="Route, online map, prediction circles and optional true position"></canvas>

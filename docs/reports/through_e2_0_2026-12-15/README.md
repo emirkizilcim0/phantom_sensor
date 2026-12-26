@@ -1,6 +1,6 @@
 # Through-wall sensing · Results through E2-0
 
-**15 December 2026 · Kiroshi Optics · Development experiments**
+**15 December 2026 · Phantom Sensor · Development experiments**
 
 [All 63 reports, plans and verdicts](CATALOGUE.md) · [Review notes](REVIEW.md) · [Comparison CSV](comparison.csv) · [Checkpoint index](checkpoint_index.csv) · [Source inventory](sources.json)
 

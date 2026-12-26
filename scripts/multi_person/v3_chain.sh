@@ -7,7 +7,7 @@
 #   gate 2: v3 fusion validation score must beat the installed system's (1.0142)
 #   test: the unseen test runs, compared run by run with the installed system (models/compare_mp.py)
 # Nothing installed here; the installed system and its builds are never touched. Progress: slam_out/day.progress
-cd "/c/Users/Emir/Desktop/Capstone Project/project/kiroshi_optics"
+cd "$(dirname "$0")/../.."
 P=slam_out/day.progress
 log() { echo "$1 $(date +%H:%M)" >> $P; }
 export KIROSHI_MP_CACHE=D:/kiroshi_cache/mp_det2 KIROSHI_DETECTOR=slam_out/det_smoke/lidar_person.pt

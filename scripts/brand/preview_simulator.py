@@ -19,7 +19,7 @@ def main():
             if t<3:held[pg.K_a]=True
             elif t<6:held[pg.K_w]=True
         return held
-    output=ROOT/'docs/reports/kiroshi_smooth'
+    output=ROOT/'docs/reports/ui_smooth'
     output.mkdir(parents=True,exist_ok=True)
     draw=app.Window.draw
     start=None
