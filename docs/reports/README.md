@@ -1,6 +1,6 @@
 # Phantom Sensor · Capstone research records
 
-**[Final Orbit report and Tuesday presentation guide](final_defense_2026-12-20/README.md)** | All 31 Transfers, Orbit rescoring, a T31 walk audit, prior work and the hardware plan.
+**[Final Orbit report](final_defense_2026-12-20/REPORT.md)** | All 31 Transfers, Orbit rescoring, a T31 walk audit, prior work and the hardware plan.
 
 The project asks whether one robot carrying a single Wi-Fi receiver can locate a person who has stayed behind a wall throughout a mission in an unfamiliar building. The receiver uses one transmitter, its own pose and the LiDAR map built so far. The robot gets no prior floor plan or empty-room reference.
 

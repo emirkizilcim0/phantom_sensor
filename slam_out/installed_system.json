@@ -1,0 +1,31 @@
+{
+ "installed": "2026-12-07 21:55",
+ "system": "multi-person v4: v3 with a better-trained fusion network (all 95 training missions, 400-scan sequences, checkpoint picked at the deployed operating point); detector, cleaner, Wi-Fi v4, presence, localization, ID linker unchanged",
+ "fusion": "slam_out/fusion_mp.pt (= slam_out/mp_v4/fusion_mp.pt = slam_out/fusion_sweep/m95_s1_h48_L400.pt)",
+ "detector": "slam_out/det_smoke/lidar_person.pt",
+ "wifi": "slam_out\\csi_presence_free_v4.pt",
+ "nobody_bias": -0.7,
+ "builds": "D:/kiroshi_cache/mp_det2",
+ "why": "best of 24 fusion variants on validation at the deployed point (1.111 vs v3 1.072; the same setting averaged over 3 seeds 1.084 vs v3's setting 1.068). Install rule written before the unseen test (slam_out/mp_v4/gate_rule.txt): on the 162 unseen runs mean score 1.011 -> 1.031, found / count / people found up in 5 of 6 conditions, one person in medium smoke false alarms 22.0% -> 15.8%: PASS. Cost: more false alarms in 5 of 6 conditions (clear 10.8 -> 13.3%, dense smoke 8.9 -> 20.7%), precision down 1-5 points.",
+ "revert": "cp slam_out/best_2026-12-07/v3/fusion_mp.pt slam_out/fusion_mp.pt",
+ "previous": "v3: slam_out/best_2026-12-07/v3 (and D:/Capstone Project Datasets/kiroshi_backup/2026-12-07/v3)",
+ "history": [
+  {
+   "installed": "2026-12-07 18:25",
+   "system": "multi-person v3: smoke-trained person detector + fine-tuned presence, localization (= v1), new fusion",
+   "detector": "slam_out/det_smoke/lidar_person.pt",
+   "wifi": "slam_out\\csi_presence_free_v4.pt",
+   "nobody_bias": -0.7,
+   "builds": "D:/kiroshi_cache/mp_det2",
+   "why": "validation at the deployed operating point: score 1.072 vs 1.014 (found 71.4 vs 67.3%, false 9.7 vs 9.3%, count 52.7 vs 44.9%); unseen test (162 runs): more people found and counted in every condition, more false alarms with one person in smoke. The gate at bias 0 (1.001 vs 1.014) compared v3 at a setting it is not used at; corrected after seeing it (stated in the report).",
+   "previous": "slam_out/best_2026-12-06/multi_v1 (and D:/Capstone Project Datasets/kiroshi_backup/2026-12-07)"
+  }
+ ],
+ "tried_after": [
+  {
+   "name": "v5 = v4's network at nobody bias -0.3 (chosen so validation false alarms <= 10% in every weather: clear, harsh mix, fog, medium smoke, dense smoke; new builds tagged v_<condition>)",
+   "file": "slam_out/mp_v5/fusion_mp.pt",
+   "result": "KEEP v4 (rule slam_out/mp_v5/gate_rule.txt written first; slam_out/mp_v5/gate.txt). Unseen, all missions: mean false alarms 15.4% -> 8.8%, dense smoke 20.7% -> 10.8%, but found / count fall back to v3 level (clear: found 73.3 -> 67.0%, count 59.9 -> 57.4%; v3 68.2 / 59.1%); mean score 1.031 -> 1.011 (v3 1.011). A cautious alternative, not an improvement: the setting moves along the same trade-off."
+  }
+ ]
+}

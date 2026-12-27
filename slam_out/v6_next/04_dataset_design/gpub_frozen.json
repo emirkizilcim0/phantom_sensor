@@ -1,0 +1,578 @@
+{
+ "created": "16 Dec 2026, before any GPU-B-lite extraction",
+ "split": {
+  "test": [
+   "dev_15",
+   "dev_05",
+   "dev_10",
+   "proc_03",
+   "proc_04",
+   "proc_07"
+  ],
+  "val": [
+   "dev_00",
+   "dev_20",
+   "proc_12",
+   "proc_30",
+   "proc_16",
+   "proc_18"
+  ],
+  "train": [
+   "dev_21",
+   "dev_22",
+   "dev_17",
+   "dev_12",
+   "dev_09",
+   "proc_15",
+   "proc_20",
+   "proc_34",
+   "proc_44",
+   "proc_47",
+   "proc_01",
+   "proc_02",
+   "proc_05",
+   "proc_06",
+   "proc_08",
+   "proc_09",
+   "proc_10",
+   "proc_11",
+   "proc_13",
+   "proc_14",
+   "proc_19",
+   "proc_21",
+   "proc_22",
+   "proc_25"
+  ]
+ },
+ "rooms": {
+  "dev_15": {
+   "part": "test",
+   "building": "Area_4",
+   "e1_cluster": "dev_15",
+   "design": "C",
+   "n_pos": 30,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_05": {
+   "part": "test",
+   "building": "Area_4",
+   "e1_cluster": "dev_19",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_10": {
+   "part": "test",
+   "building": "Area_4",
+   "e1_cluster": "dev_19",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "proc_03": {
+   "part": "test",
+   "building": "Proc_03",
+   "e1_cluster": "Proc_03",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_04": {
+   "part": "test",
+   "building": "Proc_04",
+   "e1_cluster": "Proc_04",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_07": {
+   "part": "test",
+   "building": "Proc_07",
+   "e1_cluster": "Proc_07",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "dev_00": {
+   "part": "val",
+   "building": "Area_2",
+   "e1_cluster": "dev_20",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_20": {
+   "part": "val",
+   "building": "Area_2",
+   "e1_cluster": "dev_20",
+   "design": "C",
+   "n_pos": 28,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "proc_12": {
+   "part": "val",
+   "building": "Proc_12",
+   "e1_cluster": "Proc_12",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_30": {
+   "part": "val",
+   "building": "Proc_30",
+   "e1_cluster": "Proc_30",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_16": {
+   "part": "val",
+   "building": "Proc_16",
+   "e1_cluster": "Proc_16",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_18": {
+   "part": "val",
+   "building": "Proc_18",
+   "e1_cluster": "Proc_18",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "dev_21": {
+   "part": "train",
+   "building": "Area_1",
+   "e1_cluster": "dev_21",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_22": {
+   "part": "train",
+   "building": "Area_5",
+   "e1_cluster": "dev_22",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_17": {
+   "part": "train",
+   "building": "Area_5",
+   "e1_cluster": "dev_17",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_12": {
+   "part": "train",
+   "building": "Area_1",
+   "e1_cluster": "dev_12",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "dev_09": {
+   "part": "train",
+   "building": "Area_5",
+   "e1_cluster": "dev_18",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "S3DIS scan"
+  },
+  "proc_15": {
+   "part": "train",
+   "building": "Proc_15",
+   "e1_cluster": "Proc_15",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_20": {
+   "part": "train",
+   "building": "Proc_20",
+   "e1_cluster": "Proc_20",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_34": {
+   "part": "train",
+   "building": "Proc_34",
+   "e1_cluster": "Proc_34",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_44": {
+   "part": "train",
+   "building": "Proc_44",
+   "e1_cluster": "Proc_44",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_47": {
+   "part": "train",
+   "building": "Proc_47",
+   "e1_cluster": "Proc_47",
+   "design": "C",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3",
+    "nwC",
+    "nwS3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_01": {
+   "part": "train",
+   "building": "Proc_01",
+   "e1_cluster": "Proc_01",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_02": {
+   "part": "train",
+   "building": "Proc_02",
+   "e1_cluster": "Proc_02",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_05": {
+   "part": "train",
+   "building": "Proc_05",
+   "e1_cluster": "Proc_05",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_06": {
+   "part": "train",
+   "building": "Proc_06",
+   "e1_cluster": "Proc_06",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_08": {
+   "part": "train",
+   "building": "Proc_08",
+   "e1_cluster": "Proc_08",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_09": {
+   "part": "train",
+   "building": "Proc_09",
+   "e1_cluster": "Proc_09",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_10": {
+   "part": "train",
+   "building": "Proc_10",
+   "e1_cluster": "Proc_10",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_11": {
+   "part": "train",
+   "building": "Proc_11",
+   "e1_cluster": "Proc_11",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_13": {
+   "part": "train",
+   "building": "Proc_13",
+   "e1_cluster": "Proc_13",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_14": {
+   "part": "train",
+   "building": "Proc_14",
+   "e1_cluster": "Proc_14",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_19": {
+   "part": "train",
+   "building": "Proc_19",
+   "e1_cluster": "Proc_19",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_21": {
+   "part": "train",
+   "building": "Proc_21",
+   "e1_cluster": "Proc_21",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_22": {
+   "part": "train",
+   "building": "Proc_22",
+   "e1_cluster": "Proc_22",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  },
+  "proc_25": {
+   "part": "train",
+   "building": "Proc_25",
+   "e1_cluster": "Proc_25",
+   "design": "A",
+   "n_pos": 32,
+   "stops": [
+    "s1",
+    "c",
+    "s3"
+   ],
+   "lineage": "procedural generator v6 (shared generator family)"
+  }
+ },
+ "grid": {
+  "out": 48,
+  "cell_out": 0.3,
+  "map": 96,
+  "cell_map": 0.15,
+  "extent_m": 14.4
+ },
+ "yaw": {
+  "train_sectors_deg": "all except [0,45) and [180,225)",
+  "unseen_sectors_deg": [
+   [
+    0,
+    45
+   ],
+   [
+    180,
+    225
+   ]
+  ]
+ },
+ "snr_primary": "15-30 dB uniform",
+ "snr_sensitivity": [
+  15,
+  25,
+  35
+ ],
+ "gain_statistic": "G = median_err(baseline*) - median_err(V6 full), identical test samples; baseline* = deployable non-CSI model (map-only V6, training-mean prior) with lower VALIDATION median; 95% CI by cluster bootstrap over test building groups",
+ "acceptance": "G >= 0.30 m and CI lower > 0; swap toward donor >= 0.60; no-person control does not explain the gain (no-person median not better than baseline* - 0.10 m); planted cue learned (median < 1.0 m on validation)",
+ "sha256": "e3fcc0b487c9fa547e5084ca99716259654e49479c24466f8e724ebb0d5f177b"
+}

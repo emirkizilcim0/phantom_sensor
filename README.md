@@ -97,8 +97,10 @@ live in `D:/kiroshi_cache/mp_det2` (the defaults of `models/multi_frames.py`); t
 Run time: `slam/person_fusion_mp.py` (`MultiPersonFusion`). SLAM (`slam/scan_matching_slam.py`) is classical
 infrastructure fed with cleaned scans.
 
-**Trained models are not in git** (`slam_out/` and `*.pt` are ignored). Backups: `slam_out/best_2026-12-06/`,
-`slam_out/best_2026-12-07/` and `D:\Capstone Project Datasets\kiroshi_backup\`.
+**The models the app uses are in git**: the seven tracker networks above and the five search models (F1–F5).
+Older and experimental models, datasets, videos and presentations are not (see `.gitignore`). The floor plan
+`datasets/lidar_scans/s3edis_maps/Area_1.npz` comes from S3DIS and must be added separately. Older model backups:
+`slam_out/best_2026-12-06/`, `slam_out/best_2026-12-07/` and `D:\Capstone Project Datasets\kiroshi_backup\`.
 
 ### On the real robot
 
